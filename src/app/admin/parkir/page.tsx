@@ -11,6 +11,23 @@ import {
 import { useParkingStore } from '../../../store/useParkingStore';
 import { useAuthStore } from '../../../store/useAuthStore';
 import { TicketBook, WardenHandover } from '../../../types/parking';
+import { formatRupiah } from '@/utils/formatCurrency';
+
+// Helper format angka dengan pemisah ribuan rupiah
+const formatNumberWithDots = (val: number | string | undefined | null): string => {
+  if (val === undefined || val === null || val === '' || val === 0 || val === '0') return '';
+  const clean = typeof val === 'string' ? val.replace(/\D/g, '') : String(val);
+  if (!clean) return '';
+  const num = parseInt(clean, 10);
+  if (isNaN(num) || num === 0) return '';
+  return num.toLocaleString('id-ID');
+};
+
+// Helper parse murni angka bulat
+const parseCleanNumber = (val: string): number => {
+  const clean = val.replace(/\D/g, '');
+  return clean ? parseInt(clean, 10) : 0;
+};
 
 export default function AdminParkirManualPage() {
   const { user } = useAuthStore();
@@ -185,11 +202,11 @@ export default function AdminParkirManualPage() {
     if (!selectedHandoverToSettle) return;
     setFormFeedback(null);
 
-    // If deficit, notes is strictly required
-    if (settleCalculations.discrepancy < 0 && (!settleData.notes || settleData.notes.trim() === '')) {
+    // Kebijakan Ketat: Zero Discrepancy (Tidak Boleh Ada Selisih)
+    if (settleCalculations.discrepancy !== 0) {
       setFormFeedback({
         type: 'error',
-        message: 'Wajib mengisi alasan/keterangan selisih kurang (defisit) sebelum menyelesaikan setoran!'
+        message: `Tidak boleh ada selisih! Petugas parkir wajib menyerahkan uang pas sebesar Rp ${settleCalculations.expectedAmount.toLocaleString('id-ID')} sesuai karcis yang dibawa/terjual (${settleCalculations.soldQty} lembar).`
       });
       return;
     }
@@ -846,7 +863,7 @@ export default function AdminParkirManualPage() {
                 <ul className="text-[12px] text-[#555] list-disc list-inside mt-2 space-y-1.5">
                   <li>Setiap karcis disobek bernilai tunai dan menjadi tanggung jawab juru parkir terkait.</li>
                   <li>Karcis sobek/cacat fisik harus diserahkan lembar fisiknya ke bendahara saat rekonsiliasi.</li>
-                  <li>Selisih setoran wajib dibubuhi berita acara singkat pada kolom alasan.</li>
+                  <li>Kebijakan Zero Discrepancy: Tidak boleh ada selisih setoran. Petugas parkir wajib menyerahkan uang pas 100% sesuai karcis yang dibawa/terjual.</li>
                 </ul>
               </div>
               <div className="mt-4 p-3 bg-blue-50 border border-blue-200 text-[12px] text-[#3c8dbc]">
@@ -915,43 +932,51 @@ export default function AdminParkirManualPage() {
                 <div>
                   <label className="text-[12px] font-semibold text-slate-700 block mb-1">Nomor Seri Awal *</label>
                   <input 
-                    type="number" 
+                    type="text" 
+                    inputMode="numeric"
                     required
-                    min={1}
-                    value={newBook.seri_awal}
-                    onChange={(e) => setNewBook({ ...newBook, seri_awal: parseInt(e.target.value, 10) || 1 })}
-                    className="w-full border border-slate-300 px-3 py-2 text-[13px] font-mono rounded focus:border-blue-500 focus:outline-none"
+                    value={newBook.seri_awal || ''}
+                    onChange={(e) => setNewBook({ ...newBook, seri_awal: parseCleanNumber(e.target.value) })}
+                    placeholder="Contoh: 1"
+                    className="w-full border border-slate-300 px-3 py-2 text-[13px] font-mono font-semibold text-slate-800 rounded focus:border-blue-500 focus:outline-none"
                   />
                 </div>
                 <div>
                   <label className="text-[12px] font-semibold text-slate-700 block mb-1">Nomor Seri Akhir *</label>
                   <input 
-                    type="number" 
+                    type="text" 
+                    inputMode="numeric"
                     required
-                    min={newBook.seri_awal}
-                    value={newBook.seri_akhir}
-                    onChange={(e) => setNewBook({ ...newBook, seri_akhir: parseInt(e.target.value, 10) || newBook.seri_awal })}
-                    className="w-full border border-slate-300 px-3 py-2 text-[13px] font-mono rounded focus:border-blue-500 focus:outline-none"
+                    value={newBook.seri_akhir || ''}
+                    onChange={(e) => setNewBook({ ...newBook, seri_akhir: parseCleanNumber(e.target.value) })}
+                    placeholder="Contoh: 100"
+                    className="w-full border border-slate-300 px-3 py-2 text-[13px] font-mono font-semibold text-slate-800 rounded focus:border-blue-500 focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
                 <label className="text-[12px] font-semibold text-slate-700 block mb-1">Nominal per Lembar (Rp) *</label>
-                <input 
-                  type="number" 
-                  required
-                  min={1}
-                  value={newBook.nominal_per_lembar}
-                  onChange={(e) => setNewBook({ ...newBook, nominal_per_lembar: parseFloat(e.target.value) || 0 })}
-                  className="w-full border border-slate-300 px-3 py-2 text-[13px] font-mono font-bold text-slate-800 rounded focus:border-blue-500 focus:outline-none"
-                />
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 font-bold text-[13px]">
+                    Rp
+                  </span>
+                  <input 
+                    type="text" 
+                    inputMode="numeric"
+                    required
+                    value={formatNumberWithDots(newBook.nominal_per_lembar)}
+                    onChange={(e) => setNewBook({ ...newBook, nominal_per_lembar: parseCleanNumber(e.target.value) })}
+                    placeholder="2.000"
+                    className="w-full border border-slate-300 pl-10 pr-3 py-2 text-[14px] font-mono font-bold text-slate-800 rounded focus:border-blue-500 focus:outline-none"
+                  />
+                </div>
               </div>
 
               <div className="p-3 bg-slate-50 border border-slate-200 rounded text-[12px] flex justify-between font-mono">
                 <span className="text-slate-500">Kapasitas Buku:</span>
                 <span className="font-bold text-slate-800">
-                  {Math.max(0, (newBook.seri_akhir - newBook.seri_awal) + 1)} Lembar (Rp {(Math.max(0, (newBook.seri_akhir - newBook.seri_awal) + 1) * newBook.nominal_per_lembar).toLocaleString('id-ID')})
+                  {Math.max(0, (newBook.seri_akhir - newBook.seri_awal) + 1)} Lembar ({formatRupiah(Math.max(0, (newBook.seri_akhir - newBook.seri_awal) + 1) * newBook.nominal_per_lembar)})
                 </span>
               </div>
 
@@ -1015,7 +1040,7 @@ export default function AdminParkirManualPage() {
                 <input 
                   type="text" 
                   required
-                  placeholder="Contoh: Yohanes Kogoya"
+                  placeholder="Contoh: Budi Santoso"
                   value={dispatchData.warden_name}
                   onChange={(e) => setDispatchData({ ...dispatchData, warden_name: e.target.value })}
                   className="w-full border border-slate-300 px-3 py-2 text-[13px] rounded focus:border-blue-500 focus:outline-none font-semibold text-slate-800"
@@ -1030,11 +1055,12 @@ export default function AdminParkirManualPage() {
                   </label>
                   <div className="relative">
                     <input 
-                      type="number" 
+                      type="text" 
+                      inputMode="numeric"
                       required
                       readOnly
                       disabled
-                      value={dispatchData.dispatched_serial_start}
+                      value={dispatchData.dispatched_serial_start || ''}
                       className="w-full border border-slate-300 bg-slate-100 pl-3 pr-8 py-2 text-[13px] font-mono font-bold text-slate-700 rounded cursor-not-allowed"
                     />
                     <span title="Terkunci otomatis dari sisa karcis fisik" className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center">
@@ -1048,27 +1074,47 @@ export default function AdminParkirManualPage() {
                     Nomor Seri Akhir *
                   </label>
                   <input 
-                    type="number" 
+                    type="text" 
+                    inputMode="numeric"
                     required
-                    value={dispatchData.dispatched_serial_end}
-                    onChange={(e) => setDispatchData({ ...dispatchData, dispatched_serial_end: parseInt(e.target.value, 10) || dispatchData.dispatched_serial_start })}
+                    value={dispatchData.dispatched_serial_end || ''}
+                    onChange={(e) => setDispatchData({ ...dispatchData, dispatched_serial_end: parseCleanNumber(e.target.value) })}
                     className="w-full border border-slate-300 px-3 py-2 text-[13px] font-mono font-bold text-slate-800 rounded focus:border-blue-500 focus:outline-none"
                   />
                   <span className="text-[11px] text-slate-500 mt-1 block">Batas akhir alokasi shift</span>
                 </div>
               </div>
 
-              <div className="p-3 bg-slate-50 border border-slate-200 rounded text-[12px] text-slate-700">
-                <div className="flex justify-between font-mono">
-                  <span>Total Lembar Dibawa:</span>
-                  <span className="font-bold text-slate-900">
-                    {Math.max(0, (dispatchData.dispatched_serial_end - dispatchData.dispatched_serial_start) + 1)} Lembar
-                  </span>
-                </div>
-                <p className="text-[11px] text-slate-500 mt-1">
-                  * Buku ini akan otomatis berstatus <strong>ACTIVE</strong> dan tidak dapat dialokasikan ke juru parkir lain sebelum diselesaikan (Settle).
-                </p>
-              </div>
+              {/* Ringkasan Lembar & Potensi Rupiah */}
+              {(() => {
+                const selectedBook = availableBooks.find(b => b.id === dispatchData.book_id);
+                const tarif = parseFloat(String(selectedBook?.nominal_per_lembar || 0));
+                const lembar = Math.max(0, (dispatchData.dispatched_serial_end - dispatchData.dispatched_serial_start) + 1);
+                const totalPotensi = lembar * tarif;
+
+                return (
+                  <div className="p-3 bg-slate-50 border border-slate-200 rounded text-[12px] text-slate-700 space-y-2">
+                    <div className="flex justify-between font-mono items-center">
+                      <span className="text-slate-600">Total Lembar Dibawa:</span>
+                      <span className="font-bold text-slate-900 text-[14px]">
+                        {lembar} Lembar
+                      </span>
+                    </div>
+                    {selectedBook && (
+                      <div className="flex justify-between font-mono items-center pt-2 border-t border-slate-200">
+                        <span className="text-slate-600">Estimasi Potensi Nilai Tunai:</span>
+                        <span className="font-bold text-emerald-600 text-[15px]">
+                          {formatRupiah(totalPotensi)}
+                          <span className="text-[11px] text-slate-500 font-normal ml-1.5">(@{formatRupiah(tarif)})</span>
+                        </span>
+                      </div>
+                    )}
+                    <p className="text-[11px] text-slate-500 pt-1 border-t border-slate-200/60">
+                      * Buku ini akan otomatis berstatus <strong>ACTIVE</strong> dan tidak dapat dialokasikan ke juru parkir lain sebelum diselesaikan (Settle).
+                    </p>
+                  </div>
+                );
+              })()}
 
               <div className="flex justify-end gap-2.5 pt-3 border-t border-slate-100">
                 <button
@@ -1111,6 +1157,17 @@ export default function AdminParkirManualPage() {
             </div>
 
             <form onSubmit={handleSettleSubmit} className="p-5 sm:p-6 overflow-y-auto space-y-4 flex-1 text-slate-700">
+              {/* Kebijakan Zero Discrepancy Alert */}
+              <div className="bg-amber-50 border border-amber-200 rounded p-3 text-[12px] text-amber-900 flex items-start gap-2.5">
+                <ShieldCheck className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
+                <div>
+                  <span className="font-bold">Aturan Tegas: Zero Discrepancy (Wajib Pas Tanpa Selisih)</span>
+                  <p className="text-amber-800 text-[11px] mt-0.5 leading-relaxed">
+                    Petugas parkir wajib menyerahkan uang tunai pas sesuai jumlah karcis yang dibawa/terjual. Sistem menolak rekonsiliasi jika terjadi selisih (kurang maupun lebih).
+                  </p>
+                </div>
+              </div>
+
               {/* Petugas & Buku Info Box */}
               <div className="bg-slate-50 p-3.5 rounded border border-slate-200 flex justify-between items-center">
                 <div>
@@ -1139,25 +1196,43 @@ export default function AdminParkirManualPage() {
                   </label>
                   <button
                     type="button"
-                    onClick={() => setSettleData({
-                      ...settleData,
-                      last_returned_serial: selectedHandoverToSettle.dispatched_serial_end + 1
-                    })}
+                    onClick={() => {
+                      const lastRet = selectedHandoverToSettle.dispatched_serial_end + 1;
+                      const start = selectedHandoverToSettle.dispatched_serial_start;
+                      const end = selectedHandoverToSettle.dispatched_serial_end;
+                      const nominal = parseFloat(String(selectedHandoverToSettle.ticket_books?.nominal_per_lembar || 0));
+                      const soldQty = (end - start) + 1;
+                      const expected = soldQty * nominal;
+                      setSettleData({
+                        ...settleData,
+                        last_returned_serial: lastRet,
+                        actual_cash_settled: expected
+                      });
+                    }}
                     className="text-[11px] text-blue-600 hover:underline font-semibold"
                   >
                     Habis Terjual Total
                   </button>
                 </div>
                 <input 
-                  type="number" 
+                  type="text" 
+                  inputMode="numeric"
                   required
-                  min={selectedHandoverToSettle.dispatched_serial_start}
-                  max={selectedHandoverToSettle.dispatched_serial_end + 1}
-                  value={settleData.last_returned_serial}
-                  onChange={(e) => setSettleData({
-                    ...settleData,
-                    last_returned_serial: parseInt(e.target.value, 10) || selectedHandoverToSettle.dispatched_serial_start
-                  })}
+                  value={settleData.last_returned_serial || ''}
+                  onChange={(e) => {
+                    const val = parseCleanNumber(e.target.value);
+                    const lastRet = val || selectedHandoverToSettle.dispatched_serial_start;
+                    const start = selectedHandoverToSettle.dispatched_serial_start;
+                    const end = selectedHandoverToSettle.dispatched_serial_end;
+                    const nominal = parseFloat(String(selectedHandoverToSettle.ticket_books?.nominal_per_lembar || 0));
+                    const soldQty = Math.max(0, Math.min(lastRet - start, (end - start) + 1));
+                    const expected = soldQty * nominal;
+                    setSettleData(prev => ({
+                      ...prev,
+                      last_returned_serial: val,
+                      actual_cash_settled: expected
+                    }));
+                  }}
                   className="w-full border border-slate-300 px-3 py-2 text-[14px] font-mono font-bold text-slate-800 rounded focus:border-blue-500 focus:outline-none"
                 />
                 <span className="text-[11px] text-slate-500 mt-1 block">
@@ -1174,8 +1249,8 @@ export default function AdminParkirManualPage() {
                   </div>
                 </div>
                 <div className="text-right">
-                  <span className="text-[11px] text-slate-500 uppercase font-semibold block">Ekspektasi Uang</span>
-                  <div className="text-[20px] font-bold font-mono text-blue-600 whitespace-nowrap">
+                  <span className="text-[11px] text-slate-500 uppercase font-semibold block">Uang Wajib Disetor</span>
+                  <div className="text-[20px] font-bold font-mono text-emerald-600 whitespace-nowrap">
                     Rp {settleCalculations.expectedAmount.toLocaleString('id-ID')}
                   </div>
                 </div>
@@ -1195,57 +1270,66 @@ export default function AdminParkirManualPage() {
                     })}
                     className="text-[11px] text-emerald-600 hover:underline font-semibold"
                   >
-                    Setor Sesuai Ekspektasi
+                    Samakan Sesuai Karcis (Pas)
                   </button>
                 </div>
-                <input 
-                  type="number" 
-                  required
-                  min={0}
-                  value={settleData.actual_cash_settled}
-                  onChange={(e) => setSettleData({
-                    ...settleData,
-                    actual_cash_settled: parseFloat(e.target.value) || 0
-                  })}
-                  className="w-full border border-slate-300 px-3 py-2 text-[15px] font-mono font-bold text-emerald-700 rounded focus:border-emerald-500 focus:outline-none"
-                />
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 font-bold text-[14px]">
+                    Rp
+                  </span>
+                  <input 
+                    type="text" 
+                    inputMode="numeric"
+                    required
+                    value={formatNumberWithDots(settleData.actual_cash_settled)}
+                    onChange={(e) => setSettleData({
+                      ...settleData,
+                      actual_cash_settled: parseCleanNumber(e.target.value)
+                    })}
+                    placeholder="0"
+                    className={`w-full border pl-10 pr-3 py-2 text-[15px] font-mono font-bold rounded focus:outline-none ${
+                      settleCalculations.discrepancy !== 0
+                        ? 'border-rose-400 bg-rose-50/30 text-rose-700 focus:border-rose-500'
+                        : 'border-slate-300 text-emerald-700 focus:border-emerald-500'
+                    }`}
+                  />
+                </div>
               </div>
 
-              {/* Discrepancy Live Box */}
+              {/* Status Validasi Zero Discrepancy */}
               <div className={`p-3 rounded border flex justify-between items-center font-mono ${
-                settleCalculations.discrepancy < 0 ? 'bg-rose-50 border-rose-200 text-rose-800' :
-                settleCalculations.discrepancy > 0 ? 'bg-blue-50 border-blue-200 text-blue-800' :
-                'bg-emerald-50 border-emerald-200 text-emerald-800'
+                settleCalculations.discrepancy !== 0
+                  ? 'bg-rose-50 border-rose-200 text-rose-800'
+                  : 'bg-emerald-50 border-emerald-200 text-emerald-800'
               }`}>
                 <div>
-                  <span className="text-[11px] uppercase font-semibold block">Status Rekonsiliasi</span>
+                  <span className="text-[11px] uppercase font-semibold block">Status Validasi Selisih</span>
                   <span className="text-[12px] font-sans font-semibold">
-                    {settleCalculations.discrepancy < 0 ? '⚠️ Terjadi Selisih Kurang (Defisit)' :
-                     settleCalculations.discrepancy > 0 ? 'ℹ️ Terjadi Surplus (Lebih Setor)' :
-                     '✓ Setoran Seimbang & Klop'}
+                    {settleCalculations.discrepancy !== 0
+                      ? '⛔ DITOLAK: Terjadi Selisih! Wajib setor pas tanpa selisih'
+                      : '✓ Setoran Pas Sesuai Karcis (Bebas Selisih)'}
                   </span>
                 </div>
                 <div className="text-[18px] font-bold whitespace-nowrap">
-                  {settleCalculations.discrepancy < 0 ? `-Rp ${Math.abs(settleCalculations.discrepancy).toLocaleString('id-ID')}` :
-                   settleCalculations.discrepancy > 0 ? `+Rp ${settleCalculations.discrepancy.toLocaleString('id-ID')}` : 'Rp 0'}
+                  {settleCalculations.discrepancy < 0
+                    ? `-Rp ${Math.abs(settleCalculations.discrepancy).toLocaleString('id-ID')}`
+                    : settleCalculations.discrepancy > 0
+                    ? `+Rp ${settleCalculations.discrepancy.toLocaleString('id-ID')}`
+                    : 'Rp 0'}
                 </div>
               </div>
 
-              {/* Alasan / Keterangan (WAJIB JIKA DEFISIT) */}
+              {/* Catatan Operasional Shift (Opsional) */}
               <div>
                 <label className="text-[12px] font-semibold text-slate-700 block mb-1">
-                  Keterangan / Berita Acara Selisih {settleCalculations.discrepancy < 0 && <span className="text-rose-600 font-bold">*Wajib Diisi</span>}
+                  Catatan Operasional Shift <span className="text-slate-400 font-normal">(Opsional)</span>
                 </label>
                 <textarea
                   rows={2}
-                  placeholder={settleCalculations.discrepancy < 0 ? "Contoh: 2 lembar karcis robek/rusak kena hujan, sisa disobek tapi fisik terlampir..." : "Keterangan opsional..."}
+                  placeholder="Catatan tambahan kondisi shift, cuaca, atau fisik karcis..."
                   value={settleData.notes}
                   onChange={(e) => setSettleData({ ...settleData, notes: e.target.value })}
-                  className={`w-full border rounded px-3 py-2 text-[12px] focus:outline-none ${
-                    settleCalculations.discrepancy < 0 && (!settleData.notes || settleData.notes.trim() === '')
-                      ? 'border-rose-400 bg-rose-50/20 focus:border-rose-500'
-                      : 'border-slate-300 focus:border-emerald-500'
-                  }`}
+                  className="w-full border border-slate-300 focus:border-emerald-500 rounded px-3 py-2 text-[12px] focus:outline-none"
                 />
               </div>
 
@@ -1259,8 +1343,12 @@ export default function AdminParkirManualPage() {
                 </button>
                 <button
                   type="submit"
-                  disabled={isLoading}
-                  className="px-5 py-2 text-[13px] font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded flex items-center gap-1.5 shadow-xs"
+                  disabled={isLoading || settleCalculations.discrepancy !== 0}
+                  className={`px-5 py-2 text-[13px] font-semibold text-white rounded flex items-center gap-1.5 shadow-xs transition-colors ${
+                    settleCalculations.discrepancy !== 0
+                      ? 'bg-slate-400 cursor-not-allowed'
+                      : 'bg-emerald-600 hover:bg-emerald-700'
+                  }`}
                 >
                   <CheckCircle2 className="w-4 h-4" /> Konfirmasi & Kunci Setoran
                 </button>
