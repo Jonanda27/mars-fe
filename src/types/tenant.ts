@@ -3,6 +3,7 @@ export interface Tenant {
   user_id: number | null;
   tenant_id_str: string | null;
   nama_perusahaan: string;
+  jenis_tenant?: string | null;
   nib: string | null;
   npwp: string | null;
   pic: string | null;
@@ -11,6 +12,7 @@ export interface Tenant {
   alamat: string | null;
   status_verifikasi: string;
   status_pembayaran?: string | null;
+  alasan_penolakan?: string | null;
   created_at: string;
   legalitas?: Record<string, string>;
   informasi_bank?: {

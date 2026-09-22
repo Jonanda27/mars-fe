@@ -43,8 +43,30 @@ export const contractService = {
     return response.data.data;
   },
 
-  extendContract: async (id: number, durationMonths: number): Promise<any> => {
-    const response = await api.post(`/contracts/tenant/${id}/extend`, { duration_months: durationMonths });
+  extendContract: async (id: number, newEndDate: string): Promise<any> => {
+    const response = await api.post(`/contracts/tenant/${id}/extend`, { new_end_date: newEndDate });
+    return response.data;
+  },
+
+  uploadSignature: async (id: number, formData: FormData): Promise<any> => {
+    const response = await api.post(`/contracts/tenant/${id}/upload-signature`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+    return response.data;
+  },
+
+  verifyContract: async (id: number): Promise<any> => {
+    const response = await api.put(`/contracts/${id}/verify`);
+    return response.data;
+  },
+
+  approveContractByKadis: async (id: number): Promise<any> => {
+    const response = await api.patch(`/contracts/${id}/approve-kadis`);
+    return response.data;
+  },
+
+  rejectContractByKadis: async (id: number, reason: string): Promise<any> => {
+    const response = await api.patch(`/contracts/${id}/reject-kadis`, { reason });
     return response.data;
   }
 };

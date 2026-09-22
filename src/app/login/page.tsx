@@ -4,6 +4,8 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/useAuthStore';
 import { LoginPayload } from '@/types/auth';
+import { Eye, EyeOff } from 'lucide-react';
+import { isTenantRole, isAdminRole, isEksekutifRole, isPetugasRole } from '@/utils/routeGuard';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -13,6 +15,8 @@ export default function LoginPage() {
     username: '',
     password: '',
   });
+  
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -24,18 +28,20 @@ export default function LoginPage() {
     
     if (success) {
       const { user } = useAuthStore.getState();
+      const role = user?.role;
       
-      // Routing logic based on roles/verification status
-      const userRole = user?.role?.toLowerCase();
-      
-      if (userRole === 'tenant') {
+      if (isTenantRole(role)) {
         if (user?.status_verifikasi === 'Pending') {
           router.push('/tenant/profil');
         } else {
           router.push('/tenant');
         }
-      } else if (userRole === 'admin' || userRole === 'superadmin') {
+      } else if (isAdminRole(role)) {
         router.push('/admin');
+      } else if (isEksekutifRole(role)) {
+        router.push('/eksekutif');
+      } else if (isPetugasRole(role)) {
+        router.push('/petugas');
       } else {
         router.push('/');
       }
@@ -92,18 +98,28 @@ export default function LoginPage() {
                 placeholder="Masukkan username"
               />
             </div>
-            <div>
-              <label className="block text-xs font-bold text-gray-700 mb-2 uppercase tracking-wide">Password</label>
-              <input
-                type="password"
-                name="password"
-                required
-                value={formData.password}
-                onChange={handleChange}
-                className="w-full border border-gray-300 bg-gray-50 p-3 text-gray-900 focus:outline-none focus:border-[#3c8dbc] focus:bg-white transition-colors rounded-none"
-                placeholder="Masukkan password"
-              />
-            </div>
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-2 uppercase tracking-wide">Password</label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    name="password"
+                    required
+                    value={formData.password}
+                    onChange={handleChange}
+                    className="w-full border border-gray-300 bg-gray-50 p-3 pr-10 text-gray-900 focus:outline-none focus:border-[#3c8dbc] focus:bg-white transition-colors rounded-none"
+                    placeholder="Masukkan password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-[#3c8dbc] transition-colors"
+                    tabIndex={-1}
+                  >
+                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  </button>
+                </div>
+              </div>
 
             {/* Submit Area */}
             <div className="pt-6 mt-8 border-t border-gray-200">

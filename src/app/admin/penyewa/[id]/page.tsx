@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import { 
-  Building2, FileText, Landmark, TrendingDown, TrendingUp, AlertTriangle, 
+  Building2, FileText, Landmark, TrendingDown, AlertTriangle, 
   CheckCircle2, XCircle, ArrowLeft, ShieldCheck, Lock, Loader2, Download
 } from 'lucide-react';
 import { tenantService } from '@/services/tenantService';
@@ -11,10 +11,11 @@ import { Tenant } from '@/types/tenant';
 import Link from 'next/link';
 import { useAuthStore } from '@/store/useAuthStore';
 import { formatRupiah } from '@/utils/formatCurrency';
+import toast from 'react-hot-toast';
+import { getFileUrl } from '@/utils/url';
 
 export default function AdminPenyewaDetailPage() {
   const { id } = useParams();
-  const router = useRouter();
   const [tenant, setTenant] = useState<Tenant | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -31,7 +32,7 @@ export default function AdminPenyewaDetailPage() {
       setTenant(data);
     } catch (error) {
       console.error(error);
-      alert('Gagal mengambil data penyewa');
+      toast.error('Gagal mengambil data penyewa');
     } finally {
       setIsLoading(false);
     }
@@ -44,11 +45,11 @@ export default function AdminPenyewaDetailPage() {
     try {
       setIsUpdating(true);
       await tenantService.verifyTenant(tenant.id, status);
-      alert(`Penyewa berhasil di-${status}`);
+      toast.success(`Penyewa berhasil di-${status}`);
       fetchTenant(); // Refresh
     } catch (error: any) {
       console.error(error);
-      alert(error.response?.data?.message || 'Gagal memverifikasi penyewa.');
+      toast.error(error.response?.data?.message || 'Gagal memverifikasi penyewa.');
     } finally {
       setIsUpdating(false);
     }
@@ -247,7 +248,7 @@ export default function AdminPenyewaDetailPage() {
                 </div>
                 <div>
                   {legal[doc.id] ? (
-                    <a href={`http://localhost:5000${legal[doc.id]}`} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline text-xs flex items-center">
+                    <a href={getFileUrl(legal[doc.id])} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline text-xs flex items-center">
                       <Download className="w-3 h-3 mr-1" /> View PDF
                     </a>
                   ) : (

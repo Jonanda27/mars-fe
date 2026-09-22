@@ -8,7 +8,7 @@ import {
   Building2, Users, FileText, Activity, 
   Calculator, Receipt, CreditCard, RefreshCcw, BarChart3,
   Circle, User, Car, Clock, FileSpreadsheet, AlertTriangle,
-  TrendingUp, ShieldCheck, Cpu
+  TrendingUp, ShieldCheck, Cpu, Database, Map as MapIcon
 } from 'lucide-react';
 
 interface NavItem {
@@ -23,19 +23,20 @@ interface NavGroup {
   items: NavItem[];
 }
 
-export default function Sidebar({ isOpen }: { isOpen: boolean }) {
+export default function Sidebar({ isOpen }: Readonly<{ isOpen: boolean }>) {
   const pathname = usePathname();
   const { user } = useAuthStore();
 
   const isSuperAdmin = user?.role?.toLowerCase() === 'superadmin';
   const isExecutive = user?.role?.toLowerCase() === 'eksekutif' || user?.role?.toLowerCase() === 'dishub';
 
-  // Pengelompokan Halaman Sesuai Domain Logika Bisnis MARS (Tanpa Badge Pengganggu)
+  // Pengelompokan Halaman Sesuai Domain Logika Bisnis MARS
   const navGroups: NavGroup[] = [
     {
       title: "Ringkasan & Utama",
       items: [
         { href: "/admin", label: "Dashboard", icon: <BarChart3 /> },
+        { href: "/admin/dashboard", label: "Peta Spasial GIS", icon: <MapIcon /> },
         ...(isExecutive ? [{ href: "/eksekutif", label: "Portal Eksekutif", icon: <TrendingUp /> }] : [])
       ]
     },
@@ -75,6 +76,7 @@ export default function Sidebar({ isOpen }: { isOpen: boolean }) {
       title: "Aset & Tarif",
       items: [
         { href: "/admin/aset", label: "Aset & Fasilitas", icon: <Building2 /> },
+        { href: "/admin/tarif", label: "Master Tarif Perda", icon: <Database /> },
         { href: "/admin/hitung-tarif", label: "Hitung Tarif", icon: <Calculator /> },
       ]
     },
