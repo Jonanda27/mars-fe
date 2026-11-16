@@ -1,15 +1,18 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { 
   ShieldCheck, Search, Filter, RefreshCw, 
   CheckCircle2, XCircle, Clock, Calendar, 
   Plane, Building2, MapPin, Loader2, Eye,
-  AlertCircle, FileText
+  AlertCircle, FileText, MessageSquare
 } from 'lucide-react';
 import { flightScheduleService } from '@/services/flightScheduleService';
 import { FlightSchedule } from '@/types/flightSchedule';
 import { JadwalVerifikasiModal } from '../components/JadwalVerifikasiModal';
+import { KirimWhatsAppModal } from '../components/KirimWhatsAppModal';
+import StatusBadge from '@/components/StatusBadge';
 import dayjs from 'dayjs';
 import toast from 'react-hot-toast';
 
@@ -23,6 +26,7 @@ export default function PetugasVerifikasiJadwalPage() {
   
   // Modal state
   const [selectedSchedule, setSelectedSchedule] = useState<FlightSchedule | null>(null);
+  const [selectedScheduleForWhatsApp, setSelectedScheduleForWhatsApp] = useState<FlightSchedule | null>(null);
 
   useEffect(() => {
     fetchSchedules();
@@ -47,9 +51,28 @@ export default function PetugasVerifikasiJadwalPage() {
   const checkedInCount = schedules.filter(s => s.status === 'Checked-In').length;
 
   const filteredSchedules = schedules.filter(s => {
-    // Status Filter
-    if (statusFilter !== 'ALL' && s.status !== statusFilter) {
+    // Pastikan hanya jadwal Bandara Mozes Kilangin (Hanggar / Apron) dan bukan Mini Airport
+    const loc = (s.parking_location || '').toLowerCase();
+    const purpose = (s.purpose || '').toLowerCase();
+    if (
+      loc.includes('stand') || 
+      loc.includes('mini') || 
+      loc.includes('airstrip') || 
+      purpose.includes('mini airport') ||
+      purpose.includes('perintis')
+    ) {
       return false;
+    }
+
+    // Status Filter
+    if (statusFilter !== 'ALL') {
+      if (statusFilter === 'Checked-Out') {
+        if (s.status !== 'Checked-Out' && s.status !== 'Selesai' && s.status !== 'Completed') {
+          return false;
+        }
+      } else if (s.status !== statusFilter) {
+        return false;
+      }
     }
     // Search filter
     if (searchTerm) {
@@ -65,48 +88,6 @@ export default function PetugasVerifikasiJadwalPage() {
     return true;
   });
 
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'Menunggu Verifikasi Petugas':
-        return (
-          <span className="bg-amber-100 text-amber-800 text-[11px] font-bold px-2 py-0.5 border border-amber-200 inline-flex items-center gap-1 shadow-2xs animate-pulse">
-            <Clock className="w-3 h-3" /> Menunggu Verifikasi
-          </span>
-        );
-      case 'Disetujui':
-        return (
-          <span className="bg-blue-50 text-[#3c8dbc] text-[11px] font-bold px-2 py-0.5 border border-blue-200 inline-flex items-center gap-1">
-            <CheckCircle2 className="w-3 h-3" /> Disetujui
-          </span>
-        );
-      case 'Ditolak':
-        return (
-          <span className="bg-red-100 text-red-800 text-[11px] font-bold px-2 py-0.5 border border-red-200 inline-flex items-center gap-1">
-            <XCircle className="w-3 h-3" /> Ditolak
-          </span>
-        );
-      case 'Checked-In':
-        return (
-          <span className="bg-blue-100 text-blue-800 text-[11px] font-bold px-2 py-0.5 border border-blue-200 inline-flex items-center gap-1">
-            <Plane className="w-3 h-3" /> Checked-In
-          </span>
-        );
-      case 'Completed':
-      case 'Selesai':
-        return (
-          <span className="bg-slate-100 text-slate-700 text-[11px] font-bold px-2 py-0.5 border border-slate-300 inline-flex items-center gap-1">
-            <CheckCircle2 className="w-3 h-3" /> Selesai
-          </span>
-        );
-      default:
-        return (
-          <span className="bg-slate-100 text-slate-700 text-[11px] font-bold px-2 py-0.5 border border-slate-200">
-            {status}
-          </span>
-        );
-    }
-  };
-
   return (
     <div className="p-4 bg-[#ecf0f5] min-h-full space-y-4 font-sans">
       
@@ -114,67 +95,102 @@ export default function PetugasVerifikasiJadwalPage() {
       <header className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-2">
         <div>
           <h1 className="text-[24px] font-normal text-[#333] flex items-baseline">
-            Verifikasi Jadwal Masuk{' '}
-            <span className="text-[15px] font-light text-[#777] ml-2">Persetujuan Rencana Kedatangan Pesawat Hanggar</span>
+            Verifikasi Jadwal Masuk <span className="text-[15px] font-light text-[#777] ml-2">Bandara Mozes Kilangin</span>
           </h1>
         </div>
-        <div className="text-[12px] text-[#777] flex items-center bg-[#ecf0f5] py-1 px-2">
-          <span className="mr-1">Petugas</span> / <span className="ml-1 font-medium text-slate-800">Verifikasi Jadwal Masuk</span>
+        <div className="text-[12px] text-[#777] flex items-center bg-[#ecf0f5] p-2">
+          <Link href="/petugas" className="mr-1 hover:text-[#3c8dbc]">Petugas</Link> / <span className="ml-1 font-medium">Verifikasi Jadwal</span>
         </div>
       </header>
 
-      {/* Small Box Summary Stats - Konsisten Warna Biru */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      {/* 4 KPI Filter Cards (AdminLTE Flat Style) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div 
           onClick={() => setStatusFilter('ALL')}
-          className={`p-3 bg-white border cursor-pointer transition-all ${
+          className={`bg-white border-t-[3px] border-[#3c8dbc] shadow-sm flex items-stretch cursor-pointer transition-all ${
             statusFilter === 'ALL' 
-              ? 'border-l-4 border-l-[#3c8dbc] shadow-xs ring-1 ring-blue-200' 
-              : 'border-slate-200 hover:border-slate-300'
+              ? 'ring-2 ring-[#3c8dbc] shadow-md' 
+              : 'hover:bg-slate-50/60'
           }`}
         >
-          <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Total Pengajuan</span>
-          <span className="text-xl font-black text-slate-800 block mt-0.5">{schedules.length}</span>
-          <span className="text-[10px] text-slate-400">Semua Jadwal</span>
+          <div className="w-[75px] bg-slate-50 border-r border-[#f4f4f4] flex items-center justify-center text-[#3c8dbc]">
+            <Calendar className="w-8 h-8" />
+          </div>
+          <div className="p-3 flex flex-col justify-center flex-1">
+            <span className="uppercase text-[11px] text-[#777] font-bold tracking-wider">Total Pengajuan</span>
+            <span className="text-[18px] font-bold text-[#333] font-mono leading-tight mt-0.5">
+              {schedules.length} <span className="text-xs font-sans text-slate-500 font-normal">Jadwal</span>
+            </span>
+            <span className="text-[11px] text-[#3c8dbc] font-bold mt-1">
+              Semua Pengajuan
+            </span>
+          </div>
         </div>
 
         <div 
           onClick={() => setStatusFilter('Menunggu Verifikasi Petugas')}
-          className={`p-3 bg-white border cursor-pointer transition-all ${
+          className={`bg-white border-t-[3px] border-[#f39c12] shadow-sm flex items-stretch cursor-pointer transition-all ${
             statusFilter === 'Menunggu Verifikasi Petugas' 
-              ? 'border-l-4 border-l-amber-500 ring-1 ring-amber-400 shadow-xs' 
-              : 'border-slate-200 hover:border-slate-300'
+              ? 'ring-2 ring-[#f39c12] shadow-md' 
+              : 'hover:bg-slate-50/60'
           }`}
         >
-          <span className="text-[11px] font-bold text-amber-600 uppercase tracking-wider block">Menunggu Verifikasi</span>
-          <span className="text-xl font-black text-amber-600 block mt-0.5">{pendingCount}</span>
-          <span className="text-[10px] text-amber-600 font-semibold">Perlu Tinjauan Petugas</span>
+          <div className="w-[75px] bg-slate-50 border-r border-[#f4f4f4] flex items-center justify-center text-[#f39c12]">
+            <Clock className="w-8 h-8" />
+          </div>
+          <div className="p-3 flex flex-col justify-center flex-1">
+            <span className="uppercase text-[11px] text-[#777] font-bold tracking-wider">Menunggu Verifikasi</span>
+            <span className="text-[18px] font-bold text-[#f39c12] font-mono leading-tight mt-0.5">
+              {pendingCount} <span className="text-xs font-sans text-slate-500 font-normal">Antrean</span>
+            </span>
+            <span className="text-[11px] text-[#f39c12] font-bold mt-1">
+              Perlu Tinjauan Petugas
+            </span>
+          </div>
         </div>
 
         <div 
           onClick={() => setStatusFilter('Disetujui')}
-          className={`p-3 bg-white border cursor-pointer transition-all ${
+          className={`bg-white border-t-[3px] border-[#00a65a] shadow-sm flex items-stretch cursor-pointer transition-all ${
             statusFilter === 'Disetujui' 
-              ? 'border-l-4 border-l-[#3c8dbc] ring-1 ring-blue-200 shadow-xs' 
-              : 'border-slate-200 hover:border-slate-300'
+              ? 'ring-2 ring-[#00a65a] shadow-md' 
+              : 'hover:bg-slate-50/60'
           }`}
         >
-          <span className="text-[11px] font-bold text-[#3c8dbc] uppercase tracking-wider block">Disetujui</span>
-          <span className="text-xl font-black text-[#3c8dbc] block mt-0.5">{approvedCount}</span>
-          <span className="text-[10px] text-[#3c8dbc]">Siap Mendarat</span>
+          <div className="w-[75px] bg-slate-50 border-r border-[#f4f4f4] flex items-center justify-center text-[#00a65a]">
+            <CheckCircle2 className="w-8 h-8" />
+          </div>
+          <div className="p-3 flex flex-col justify-center flex-1">
+            <span className="uppercase text-[11px] text-[#777] font-bold tracking-wider">Disetujui Dinas</span>
+            <span className="text-[18px] font-bold text-[#00a65a] font-mono leading-tight mt-0.5">
+              {approvedCount} <span className="text-xs font-sans text-slate-500 font-normal">Armada</span>
+            </span>
+            <span className="text-[11px] text-[#00a65a] font-bold mt-1">
+              Siap Mendarat di Bandara
+            </span>
+          </div>
         </div>
 
         <div 
           onClick={() => setStatusFilter('Checked-In')}
-          className={`p-3 bg-white border cursor-pointer transition-all ${
+          className={`bg-white border-t-[3px] border-[#3c8dbc] shadow-sm flex items-stretch cursor-pointer transition-all ${
             statusFilter === 'Checked-In' 
-              ? 'border-l-4 border-l-[#3c8dbc] ring-1 ring-blue-200 shadow-xs' 
-              : 'border-slate-200 hover:border-slate-300'
+              ? 'ring-2 ring-[#3c8dbc] shadow-md' 
+              : 'hover:bg-slate-50/60'
           }`}
         >
-          <span className="text-[11px] font-bold text-[#3c8dbc] uppercase tracking-wider block">Checked-In</span>
-          <span className="text-xl font-black text-[#3c8dbc] block mt-0.5">{checkedInCount}</span>
-          <span className="text-[10px] text-[#3c8dbc]">Fisik Sudah Masuk</span>
+          <div className="w-[75px] bg-slate-50 border-r border-[#f4f4f4] flex items-center justify-center text-[#3c8dbc]">
+            <Plane className="w-8 h-8" />
+          </div>
+          <div className="p-3 flex flex-col justify-center flex-1">
+            <span className="uppercase text-[11px] text-[#777] font-bold tracking-wider">Checked-In</span>
+            <span className="text-[18px] font-bold text-[#333] font-mono leading-tight mt-0.5">
+              {checkedInCount} <span className="text-xs font-sans text-slate-500 font-normal">Armada</span>
+            </span>
+            <span className="text-[11px] text-[#3c8dbc] font-bold mt-1">
+              Fisik Berada di Apron
+            </span>
+          </div>
         </div>
       </div>
 
@@ -213,8 +229,8 @@ export default function PetugasVerifikasiJadwalPage() {
               <option value="Menunggu Verifikasi Petugas">Menunggu Verifikasi</option>
               <option value="Disetujui">Disetujui</option>
               <option value="Checked-In">Checked-In</option>
+              <option value="Checked-Out">Checked-Out</option>
               <option value="Ditolak">Ditolak</option>
-              <option value="Completed">Selesai</option>
             </select>
 
             {/* Refresh Button */}
@@ -272,7 +288,7 @@ export default function PetugasVerifikasiJadwalPage() {
                         {schedule.tenant?.nama_perusahaan || '-'}
                       </div>
                       <div className="text-[11px] text-slate-500">
-                        ID: {schedule.tenant?.tenant_id_str || `TENANT-${schedule.tenant_id}`}
+                        ID: {schedule.tenant?.tenant_id_str || (schedule.tenant_id ? `T-${new Date(schedule.created_at || Date.now()).getFullYear()}-${String(schedule.tenant_id).padStart(4, '0')}` : '-')}
                       </div>
                     </td>
                     <td className="px-4 py-3.5">
@@ -301,7 +317,7 @@ export default function PetugasVerifikasiJadwalPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3.5">
-                      {getStatusBadge(schedule.status)}
+                      <StatusBadge status={schedule.status} />
                     </td>
                     <td className="px-4 py-3.5 text-center">
                       {schedule.status === 'Menunggu Verifikasi Petugas' ? (
@@ -313,13 +329,26 @@ export default function PetugasVerifikasiJadwalPage() {
                           Verifikasi
                         </button>
                       ) : (
-                        <button
-                          onClick={() => setSelectedSchedule(schedule)}
-                          className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs flex items-center justify-center gap-1 border border-slate-300 cursor-pointer w-full transition-colors"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                          Detail
-                        </button>
+                        <div className="flex items-center justify-center gap-1.5">
+                          <button
+                            onClick={() => setSelectedSchedule(schedule)}
+                            className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs flex items-center justify-center gap-1 border border-slate-300 cursor-pointer transition-colors"
+                            title="Lihat Detail Verifikasi"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            Detail
+                          </button>
+                          {['Disetujui', 'Checked-In', 'Checked-Out', 'Selesai', 'Completed'].includes(schedule.status) && (
+                            <button
+                              onClick={() => setSelectedScheduleForWhatsApp(schedule)}
+                              className="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1 shadow-2xs cursor-pointer transition-colors"
+                              title="Kirim Tiket & Konfirmasi ke WhatsApp Tenant"
+                            >
+                              <MessageSquare className="w-3.5 h-3.5" />
+                              WhatsApp
+                            </button>
+                          )}
+                        </div>
                       )}
                     </td>
                   </tr>
@@ -345,6 +374,14 @@ export default function PetugasVerifikasiJadwalPage() {
             fetchSchedules();
             setSelectedSchedule(null);
           }}
+        />
+      )}
+
+      {/* Modal Kirim WhatsApp */}
+      {selectedScheduleForWhatsApp && (
+        <KirimWhatsAppModal
+          schedule={selectedScheduleForWhatsApp}
+          onClose={() => setSelectedScheduleForWhatsApp(null)}
         />
       )}
     </div>

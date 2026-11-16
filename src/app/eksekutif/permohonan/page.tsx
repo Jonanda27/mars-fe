@@ -35,12 +35,14 @@ export default function EksekutifPermohonanPage() {
 
   return (
     <div className="p-4 bg-[#ecf0f5] min-h-full">
-      <header className="flex justify-between items-end mb-4">
-        <h1 className="text-[24px] font-normal text-[#333]">
-          Persetujuan Permohonan <small className="text-[15px] font-light text-[#777] ml-2">Daftar surat masuk</small>
-        </h1>
-        <div className="text-[12px] text-[#777] flex items-center bg-[#ecf0f5] p-2 hidden sm:flex">
-          <span className="mr-1">Eksekutif Portal</span> / <span className="ml-1 font-medium">Persetujuan Permohonan</span>
+      <header className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-2 mb-4">
+        <div>
+          <h1 className="text-[24px] font-normal text-[#333] flex items-baseline">
+            Persetujuan Surat Permohonan <span className="text-[15px] font-light text-[#777] ml-2">Dinas Perhubungan Kab. Mimika</span>
+          </h1>
+        </div>
+        <div className="text-[12px] text-[#777] flex items-center bg-[#ecf0f5] p-2">
+          <span className="mr-1">Kepala Dinas</span> / <span className="ml-1 font-medium">Persetujuan Surat</span>
         </div>
       </header>
 
@@ -97,7 +99,7 @@ export default function EksekutifPermohonanPage() {
                       <td className="py-3 px-4 text-center">
                         <Link 
                           href={`/eksekutif/permohonan/${app.id}`}
-                          className="inline-flex items-center justify-center bg-[#3c8dbc] hover:bg-[#367fa9] text-white px-3 py-1.5 rounded-sm text-xs font-bold transition-colors"
+                          className="inline-flex items-center justify-center bg-[#3c8dbc] hover:bg-[#367fa9] text-white px-3 py-1.5 rounded-none text-xs font-bold transition-colors shadow-2xs"
                         >
                           <Eye className="w-3.5 h-3.5 mr-1" /> Ulas / Tindak Lanjuti
                         </Link>

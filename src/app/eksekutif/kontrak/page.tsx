@@ -14,12 +14,13 @@ import {
   CheckCircle2, 
   Plane, 
   Building2,
-  FileCheck
+  FileCheck,
+  MapPin
 } from 'lucide-react';
 import dayjs from 'dayjs';
 import StatusBadge from '@/components/StatusBadge';
 
-type FilterTab = 'all' | 'pending' | 'active' | 'hanggar' | 'ruangan';
+type FilterTab = 'all' | 'pending' | 'active' | 'hanggar' | 'mini_airport' | 'ruangan';
 
 export default function EksekutifKontrakPage() {
   const [contracts, setContracts] = useState<Contract[]>([]);
@@ -52,12 +53,30 @@ export default function EksekutifKontrakPage() {
            s === 'draft';
   };
 
+  const isMiniAirport = (c: Contract) => {
+    return c.contract_type === 'PKS Payung Mini Airport' || 
+           Boolean(
+             c.fasilitas && 
+             typeof c.fasilitas === 'object' && 
+             ((c.fasilitas as any).category === 'Mini Airport' || 
+              (c.fasilitas as any).mini_airport_id || 
+              (c.fasilitas as any).airport_code)
+           ) ||
+           Boolean(c.contract_number && c.contract_number.startsWith('PKS-PAYUNG/'));
+  };
+
   const isHanggar = (c: Contract) => {
-    return c.contract_type === 'Payung' || (c.assets?.jenis_aset || '').toLowerCase().includes('hanggar');
+    if (isMiniAirport(c)) return false;
+    return c.contract_type === 'Payung' || 
+           c.contract_type === 'PKS Payung Mozes Kilangin' || 
+           (c.assets?.jenis_aset || '').toLowerCase().includes('hanggar');
   };
 
   const isRuangan = (c: Contract) => {
-    return (c.assets?.jenis_aset || '').toLowerCase().includes('ruang') || c.contract_type !== 'Payung';
+    if (isMiniAirport(c) || isHanggar(c)) return false;
+    return (c.assets?.jenis_aset || '').toLowerCase().includes('ruang') || 
+           (c.contract_type || '').toLowerCase().includes('ruang') ||
+           Boolean(c.asset_id);
   };
 
   // KPIs / Counter Stats
@@ -65,8 +84,9 @@ export default function EksekutifKontrakPage() {
     const pending = contracts.filter(isPendingKadis).length;
     const active = contracts.filter(c => ['Aktif', 'Active'].includes(c.status || '')).length;
     const hanggar = contracts.filter(isHanggar).length;
+    const miniAirport = contracts.filter(isMiniAirport).length;
     const ruangan = contracts.filter(isRuangan).length;
-    return { pending, active, hanggar, ruangan, total: contracts.length };
+    return { pending, active, hanggar, miniAirport, ruangan, total: contracts.length };
   }, [contracts]);
 
   // Filtered List
@@ -76,6 +96,7 @@ export default function EksekutifKontrakPage() {
       if (activeTab === 'pending' && !isPendingKadis(c)) return false;
       if (activeTab === 'active' && !['Aktif', 'Active'].includes(c.status || '')) return false;
       if (activeTab === 'hanggar' && !isHanggar(c)) return false;
+      if (activeTab === 'mini_airport' && !isMiniAirport(c)) return false;
       if (activeTab === 'ruangan' && !isRuangan(c)) return false;
 
       // Search filter
@@ -85,7 +106,8 @@ export default function EksekutifKontrakPage() {
         const tenant = (c.tenants?.nama_perusahaan || '').toLowerCase();
         const asset = (c.assets?.nama_aset || '').toLowerCase();
         const type = (c.contract_type || '').toLowerCase();
-        if (!num.includes(query) && !tenant.includes(query) && !asset.includes(query) && !type.includes(query)) {
+        const purpose = (c.jenis_pemanfaatan || '').toLowerCase();
+        if (!num.includes(query) && !tenant.includes(query) && !asset.includes(query) && !type.includes(query) && !purpose.includes(query)) {
           return false;
         }
       }
@@ -96,12 +118,14 @@ export default function EksekutifKontrakPage() {
 
   return (
     <div className="p-4 bg-[#ecf0f5] min-h-full">
-      <header className="flex justify-between items-end mb-4">
-        <h1 className="text-[24px] font-normal text-[#333]">
-          Persetujuan Kontrak <small className="text-[15px] font-light text-[#777] ml-2">Daftar kontrak masuk</small>
-        </h1>
-        <div className="text-[12px] text-[#777] flex items-center bg-[#ecf0f5] p-2 hidden sm:flex">
-          <span className="mr-1">Eksekutif Portal</span> / <span className="ml-1 font-medium">Persetujuan Kontrak</span>
+      <header className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-2 mb-4">
+        <div>
+          <h1 className="text-[24px] font-normal text-[#333] flex items-baseline">
+            Persetujuan Kontrak &amp; PKS <span className="text-[15px] font-light text-[#777] ml-2">Dinas Perhubungan Kab. Mimika</span>
+          </h1>
+        </div>
+        <div className="text-[12px] text-[#777] flex items-center bg-[#ecf0f5] p-2">
+          <span className="mr-1">Kepala Dinas</span> / <span className="ml-1 font-medium">Persetujuan Kontrak</span>
         </div>
       </header>
 
@@ -109,10 +133,29 @@ export default function EksekutifKontrakPage() {
       <div className="bg-white border-t-[3px] border-[#3c8dbc] shadow-sm">
         
         {/* Filter Tabs & Search Header */}
-        <div className="p-3.5 border-b border-[#f4f4f4] flex flex-col md:flex-row justify-between items-stretch md:items-center gap-3">
+        <div className="p-3.5 border-b border-[#f4f4f4] flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3">
           
-          {/* Tabs Filter Konsisten */}
-          <div className="flex flex-wrap gap-1.5">
+          {/* Tabs Filter Konsisten & Rapi */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {/* Tab 1: Semua */}
+            <button
+              type="button"
+              onClick={() => setActiveTab('all')}
+              className={`px-3 py-1.5 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 rounded-none border ${
+                activeTab === 'all'
+                  ? 'bg-[#3c8dbc] text-white border-[#3c8dbc] shadow-2xs'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border-slate-200'
+              }`}
+            >
+              <span>Semua</span>
+              <span className={`px-1.5 py-0.2 rounded-none text-[10.5px] font-mono ${
+                activeTab === 'all' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
+              }`}>
+                {stats.total}
+              </span>
+            </button>
+
+            {/* Tab 2: Menunggu Pengesahan */}
             <button
               type="button"
               onClick={() => setActiveTab('pending')}
@@ -125,12 +168,15 @@ export default function EksekutifKontrakPage() {
               <Clock className="w-3.5 h-3.5" /> 
               <span>Menunggu Pengesahan</span>
               <span className={`px-1.5 py-0.2 rounded-none text-[10.5px] font-mono ${
-                activeTab === 'pending' ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-800'
+                activeTab === 'pending' 
+                  ? 'bg-white/20 text-white' 
+                  : (stats.pending > 0 ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700')
               }`}>
                 {stats.pending}
               </span>
             </button>
 
+            {/* Tab 3: Kontrak Aktif */}
             <button
               type="button"
               onClick={() => setActiveTab('active')}
@@ -149,6 +195,7 @@ export default function EksekutifKontrakPage() {
               </span>
             </button>
 
+            {/* Tab 4: Hanggar */}
             <button
               type="button"
               onClick={() => setActiveTab('hanggar')}
@@ -159,7 +206,7 @@ export default function EksekutifKontrakPage() {
               }`}
             >
               <Plane className="w-3.5 h-3.5" /> 
-              <span>PKS Payung (Hanggar)</span>
+              <span>Hanggar</span>
               <span className={`px-1.5 py-0.2 rounded-none text-[10.5px] font-mono ${
                 activeTab === 'hanggar' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
               }`}>
@@ -167,6 +214,26 @@ export default function EksekutifKontrakPage() {
               </span>
             </button>
 
+            {/* Tab 5: Mini Airport */}
+            <button
+              type="button"
+              onClick={() => setActiveTab('mini_airport')}
+              className={`px-3 py-1.5 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 rounded-none border ${
+                activeTab === 'mini_airport'
+                  ? 'bg-[#3c8dbc] text-white border-[#3c8dbc] shadow-2xs'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border-slate-200'
+              }`}
+            >
+              <MapPin className="w-3.5 h-3.5" /> 
+              <span>Mini Airport</span>
+              <span className={`px-1.5 py-0.2 rounded-none text-[10.5px] font-mono ${
+                activeTab === 'mini_airport' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
+              }`}>
+                {stats.miniAirport}
+              </span>
+            </button>
+
+            {/* Tab 6: Sewa Ruangan */}
             <button
               type="button"
               onClick={() => setActiveTab('ruangan')}
@@ -177,29 +244,17 @@ export default function EksekutifKontrakPage() {
               }`}
             >
               <Building2 className="w-3.5 h-3.5" /> 
-              <span>PKS Sewa Ruangan</span>
+              <span>Sewa Ruangan</span>
               <span className={`px-1.5 py-0.2 rounded-none text-[10.5px] font-mono ${
                 activeTab === 'ruangan' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
               }`}>
                 {stats.ruangan}
               </span>
             </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('all')}
-              className={`px-3 py-1.5 text-xs font-bold transition-all cursor-pointer rounded-none border ${
-                activeTab === 'all'
-                  ? 'bg-[#3c8dbc] text-white border-[#3c8dbc] shadow-2xs'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border-slate-200'
-              }`}
-            >
-              Semua ({stats.total})
-            </button>
           </div>
 
           {/* Search Box */}
-          <div className="relative w-full md:w-72">
+          <div className="relative w-full lg:w-64 flex-shrink-0">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
@@ -264,13 +319,27 @@ export default function EksekutifKontrakPage() {
                         {/* Objek Sewa (Membungkus 2 baris agar tabel pas di layar tanpa horizontal scroll) */}
                         <td className="py-2.5 px-3 max-w-[220px]">
                           <div className="flex items-center gap-1.5">
-                            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-none uppercase tracking-wider whitespace-nowrap ${
-                              isPayungContract 
-                                ? 'bg-blue-50 text-[#3c8dbc] border border-blue-200' 
-                                : 'bg-purple-50 text-purple-700 border border-purple-200'
-                            }`}>
-                              {isPayungContract ? 'PKS Payung (Hanggar)' : 'PKS Sewa Ruangan'}
-                            </span>
+                            {(() => {
+                              if (isMiniAirport(c)) {
+                                return (
+                                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider whitespace-nowrap bg-sky-50 text-sky-700 border border-sky-300">
+                                    PKS Payung (Mini Airport)
+                                  </span>
+                                );
+                              }
+                              if (isHanggar(c)) {
+                                return (
+                                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider whitespace-nowrap bg-blue-50 text-[#3c8dbc] border border-blue-200">
+                                    PKS Payung (Hanggar)
+                                  </span>
+                                );
+                              }
+                              return (
+                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider whitespace-nowrap bg-purple-50 text-purple-700 border border-purple-200">
+                                  PKS Sewa Ruangan
+                                </span>
+                              );
+                            })()}
                           </div>
                           <div className="text-[11.5px] font-medium text-slate-700 mt-1 leading-snug break-words" title={c.assets?.nama_aset || c.jenis_pemanfaatan || '-'}>
                             {c.assets?.nama_aset || c.jenis_pemanfaatan || '-'}
@@ -290,12 +359,12 @@ export default function EksekutifKontrakPage() {
                         {/* Dokumen Lampiran (Tetap 1 baris) */}
                         <td className="py-2.5 px-3 text-center whitespace-nowrap">
                           {c.signed_document_url ? (
-                            <span className="inline-flex items-center text-[11px] font-bold text-[#3c8dbc] bg-blue-50 px-2.5 py-1 border border-blue-200 rounded-none whitespace-nowrap">
+                            <span className="inline-flex items-center text-[11px] font-bold text-[#3c8dbc] bg-blue-50 px-2.5 py-1 border border-blue-200 rounded whitespace-nowrap">
                               <FileCheck className="w-3.5 h-3.5 mr-1 text-[#3c8dbc] flex-shrink-0" />
                               <span>Tersedia (Scan TTD)</span>
                             </span>
                           ) : (
-                            <span className="inline-flex items-center text-[11px] text-slate-400 bg-slate-100 px-2.5 py-1 rounded-none whitespace-nowrap">
+                            <span className="inline-flex items-center text-[11px] text-slate-400 bg-slate-100 px-2.5 py-1 rounded whitespace-nowrap">
                               <FileText className="w-3.5 h-3.5 mr-1 flex-shrink-0" />
                               <span>Draf Sistem</span>
                             </span>

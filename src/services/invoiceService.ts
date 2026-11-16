@@ -57,8 +57,13 @@ export const invoiceService = {
     return response.data.data;
   },
 
-  verifyPayment: async (id: number, payload?: { payment_method?: string; reference_number?: string; amount_paid?: number; status?: string }): Promise<Invoice> => {
+  verifyPayment: async (id: number, payload?: { payment_method?: string; reference_number?: string; amount_paid?: number; status?: string; notes?: string }): Promise<Invoice> => {
     const response = await api.post(`/invoices/${id}/verify`, payload);
+    return response.data.data;
+  },
+
+  rejectPayment: async (id: number, reason: string): Promise<Invoice> => {
+    const response = await api.post(`/invoices/${id}/reject-payment`, { reason });
     return response.data.data;
   },
 
@@ -69,8 +74,30 @@ export const invoiceService = {
     return response.data.data;
   },
 
+  scanReceipt: async (id: number): Promise<Invoice> => {
+    const response = await api.post(`/invoices/${id}/scan-receipt`);
+    return response.data.data;
+  },
+
   generateOverstaySkrd: async (logId: number): Promise<Invoice> => {
     const response = await api.post(`/invoices/generate-skrd-overstay/${logId}`);
+    return response.data.data;
+  },
+
+  getEmergencyInvoiceByToken: async (token: string): Promise<any> => {
+    const response = await api.get(`/invoices/emergency-payment/${token}`);
+    return response.data.data;
+  },
+
+  uploadEmergencyPaymentReceipt: async (token: string, formData: FormData): Promise<any> => {
+    const response = await api.post(`/invoices/emergency-payment/${token}/upload`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+    return response.data;
+  },
+
+  generateMiniAirportSkrd: async (logId: number): Promise<Invoice> => {
+    const response = await api.post(`/invoices/generate-mini-airport-skrd/${logId}`);
     return response.data.data;
   }
 };

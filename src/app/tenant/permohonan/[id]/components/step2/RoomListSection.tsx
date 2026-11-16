@@ -122,7 +122,7 @@ export const RoomListSection: React.FC<RoomListSectionProps> = ({
   };
 
   return (
-    <div className="bg-white border border-slate-200 rounded-lg p-5 shadow-xs">
+    <div className="bg-white border border-slate-200 rounded-lg p-5 shadow-xs" data-tour="tour-step4-kapasitas">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 mb-4 gap-2">
         <div>
           <h4 className="text-[15px] font-bold text-slate-800 flex items-center gap-2">
@@ -134,7 +134,7 @@ export const RoomListSection: React.FC<RoomListSectionProps> = ({
           </p>
         </div>
         {roomZone && roomType && roomAC && (
-          <span className="text-[11px] text-slate-600 bg-slate-100 px-3 py-1 rounded-full font-medium self-start sm:self-auto">
+          <span className="text-[11px] text-slate-600 bg-slate-100 px-3 py-1 rounded border border-slate-200 font-medium self-start sm:self-auto">
             Filter: {roomZone === 'dalam' ? 'Dalam Terminal' : 'Luar Terminal'} • {roomType} • {roomAC === 'dengan' ? 'Dengan AC' : 'Tanpa AC'}
           </span>
         )}

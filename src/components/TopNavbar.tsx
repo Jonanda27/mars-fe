@@ -1,12 +1,13 @@
 "use client";
 import React, { useState, useRef, useEffect } from 'react';
-import { Menu, Bell, LogOut, Inbox } from 'lucide-react';
+import { Bell, LogOut, Inbox, Menu } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useRouter } from 'next/navigation';
 import { useNotificationStore, Notification } from '@/store/useNotificationStore';
+import toast from 'react-hot-toast';
 
 interface TopNavbarProps {
-  readonly onToggleSidebar: () => void;
+  readonly onToggleSidebar?: () => void;
 }
 
 interface NotificationListProps {
@@ -37,7 +38,7 @@ function NotificationList({ notifications, onNotifClick }: NotificationListProps
           <div className="flex justify-between items-start mb-1">
             <div className="flex items-center gap-1.5 min-w-0 pr-2">
               {notif.is_task && (
-                <span className="text-[9px] px-1.5 py-0.5 bg-blue-100 text-[#3c8dbc] border border-blue-200 font-bold rounded-none flex-shrink-0">
+                <span className="text-[9px] px-1.5 py-0.5 bg-blue-100 text-[#3c8dbc] border border-blue-200 font-bold rounded flex-shrink-0">
                   Tindakan
                 </span>
               )}
@@ -128,6 +129,7 @@ export default function TopNavbar({ onToggleSidebar }: TopNavbarProps) {
   };
 
   const handleLogout = () => {
+    toast.dismiss();
     logout();
     setShowLogoutModal(false);
     disconnectSSE();
@@ -148,24 +150,35 @@ export default function TopNavbar({ onToggleSidebar }: TopNavbarProps) {
 
   return (
     <>
-      <header className="bg-[#222d32] h-12 flex items-center justify-between text-white flex-shrink-0 shadow-sm z-50 border-b border-[#1a2226] relative">
-        <div className="flex items-center h-full">
-          <button onClick={onToggleSidebar} className="h-full px-4 hover:bg-[#1a2226] text-[#b8c7ce] hover:text-white transition-colors focus:outline-none border-r border-[#1a2226]">
-            <Menu className="w-5 h-5" />
-          </button>
+      <header className="bg-[#222d32] h-12 flex items-center justify-between text-white flex-shrink-0 shadow-sm z-30 border-b border-[#1a2226] relative px-2.5 sm:px-4">
+        {/* Sisi Kiri: Tombol Hamburger (Khusus Mobile / Tablet / iPad, Tersembunyi di Desktop) */}
+        <div className="flex items-center h-full lg:hidden">
+          {onToggleSidebar && (
+            <button 
+              type="button"
+              onClick={onToggleSidebar}
+              title="Menu Navigasi"
+              aria-label="Toggle Menu Navigasi"
+              className="p-1.5 -ml-1 text-[#b8c7ce] hover:text-white hover:bg-[#1a2226] rounded transition-colors focus:outline-none cursor-pointer flex items-center justify-center"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+          )}
         </div>
-        <div className="flex items-center h-full relative">
+
+        {/* Sisi Kanan: Notifikasi & Logout (Selalu Berada di Kanan) */}
+        <div className="flex items-center h-full relative ml-auto">
           
           {/* Notification Bell */}
           <div ref={notifRef} className="relative h-full flex">
             <button 
               type="button"
               onClick={handleToggleNotifDropdown}
-              className="h-full px-4 relative text-[#b8c7ce] hover:text-white hover:bg-[#1a2226] transition-colors focus:outline-none border-l border-[#1a2226]"
+              className="h-full px-3 sm:px-4 relative text-[#b8c7ce] hover:text-white hover:bg-[#1a2226] transition-colors focus:outline-none border-l border-[#1a2226]"
             >
               <Bell className="w-4 h-4" />
               {unreadCount > 0 && (
-                <span className="absolute top-2 right-2 bg-[#dd4b39] text-white text-[9px] font-bold px-1 rounded-sm leading-tight animate-pulse">
+                <span className="absolute top-2 right-1.5 sm:right-2 bg-[#dd4b39] text-white text-[9px] font-bold px-1 rounded-sm leading-tight animate-pulse">
                   {unreadCount > 99 ? '99+' : unreadCount}
                 </span>
               )}
@@ -201,10 +214,10 @@ export default function TopNavbar({ onToggleSidebar }: TopNavbarProps) {
             type="button"
             onClick={() => setShowLogoutModal(true)}
             title="Logout"
-            className="flex items-center gap-2 px-4 hover:bg-[#dd4b39] text-[#b8c7ce] hover:text-white transition-colors h-full cursor-pointer border-l border-[#1a2226] focus:outline-none bg-transparent rounded-none"
+            className="flex items-center gap-1.5 px-3 sm:px-4 hover:bg-[#dd4b39] text-[#b8c7ce] hover:text-white transition-colors h-full cursor-pointer border-l border-[#1a2226] focus:outline-none bg-transparent rounded-none"
           >
             <LogOut className="w-4 h-4" />
-            <span className="text-sm font-medium">Logout</span>
+            <span className="text-sm font-medium hidden sm:inline">Logout</span>
           </button>
         </div>
       </header>
@@ -231,7 +244,7 @@ export default function TopNavbar({ onToggleSidebar }: TopNavbarProps) {
               </button>
               <button 
                 onClick={handleLogout}
-                className="flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-none transition-colors shadow-sm text-sm"
+                className="flex-1 bg-[#dd4b39] hover:bg-[#c93b2a] text-white font-bold py-2 px-4 rounded-none transition-colors shadow-sm text-sm"
               >
                 Ya, Keluar
               </button>

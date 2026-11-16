@@ -5,17 +5,19 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/useAuthStore';
 import toast from 'react-hot-toast';
 import Sidebar from './Sidebar';
+import SuperAdminSidebar from './SuperAdminSidebar';
 import DinasSidebar from './DinasSidebar';
 import TenantSidebar from './TenantSidebar';
 import PetugasSidebar from './PetugasSidebar';
 import EksekutifSidebar from './EksekutifSidebar';
 import TopNavbar from './TopNavbar';
-import { checkRouteAccess, isPublicRoute, isTenantRole, isPetugasRole, isEksekutifRole } from '@/utils/routeGuard';
+import { checkRouteAccess, isPublicRoute, isTenantRole, isPetugasRole, isEksekutifRole, isSuperAdminRole, normalizeRole, isAdminRole } from '@/utils/routeGuard';
 
 const emptySubscribe = () => () => {};
 
 export default function LayoutWrapper({ children }: Readonly<{ children: React.ReactNode }>) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
   const isMounted = React.useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -24,6 +26,11 @@ export default function LayoutWrapper({ children }: Readonly<{ children: React.R
   const pathname = usePathname();
   const router = useRouter();
   const { user, isAuthenticated, isAuthReady, syncUser } = useAuthStore();
+
+  // Otomatis tutup sidebar drawer mobile setiap kali rute berpindah
+  useEffect(() => {
+    setIsMobileOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     // Sync profil user ke backend setiap kali app di-mount atau dimuat ulang
@@ -60,30 +67,53 @@ export default function LayoutWrapper({ children }: Readonly<{ children: React.R
     return <>{children}</>;
   }
 
-  const userRole = (user?.role || '').toLowerCase();
-  const isDinas = userRole === 'dinas';
-  const isAdmin = userRole === 'admin' || userRole === 'superadmin' || userRole === 'super admin';
-  const isEksekutif = isEksekutifRole(userRole) || (pathname.startsWith('/eksekutif') && !isAdmin && !isDinas);
-  const isPetugas = isPetugasRole(userRole) || (pathname.startsWith('/petugas') && !isAdmin && !isDinas);
-  const isTenant = isTenantRole(userRole) || (pathname.startsWith('/tenant') && !isAdmin && !isDinas);
+  const userRole = normalizeRole(user?.role);
+  const isSuperAdmin = isSuperAdminRole(userRole) || (pathname.startsWith('/superadmin') && !isTenantRole(userRole));
+  const isDinas = userRole === 'dinas' || pathname.startsWith('/dinas');
+  const isAdmin = isAdminRole(userRole) && !pathname.startsWith('/dinas');
+  const isEksekutif = isEksekutifRole(userRole) || (pathname.startsWith('/eksekutif') && !isAdmin && !isDinas && !isSuperAdmin);
+  const isPetugas = isPetugasRole(userRole) || (pathname.startsWith('/petugas') && !isAdmin && !isDinas && !isSuperAdmin);
+  const isTenant = isTenantRole(userRole) || (pathname.startsWith('/tenant') && !isAdmin && !isDinas && !isSuperAdmin);
+
+  const handleToggleSidebar = () => {
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setIsMobileOpen(prev => !prev);
+    } else {
+      setIsSidebarOpen(prev => !prev);
+    }
+  };
+
+  const handleCloseMobile = () => {
+    setIsMobileOpen(false);
+  };
 
   const renderSidebar = () => {
+    const commonProps = {
+      isOpen: isSidebarOpen,
+      onToggle: handleToggleSidebar,
+      isMobileOpen: isMobileOpen,
+      onCloseMobile: handleCloseMobile,
+    };
+
+    if (isSuperAdmin) {
+      return <SuperAdminSidebar {...commonProps} />;
+    }
     if (isDinas) {
-      return <DinasSidebar isOpen={isSidebarOpen} />;
+      return <DinasSidebar {...commonProps} />;
     }
     if (isAdmin) {
-      return <Sidebar isOpen={isSidebarOpen} />;
+      return <Sidebar {...commonProps} />;
     }
     if (isTenant) {
-      return <TenantSidebar isOpen={isSidebarOpen} />;
+      return <TenantSidebar {...commonProps} />;
     }
     if (isPetugas) {
-      return <PetugasSidebar isOpen={isSidebarOpen} />;
+      return <PetugasSidebar {...commonProps} />;
     }
     if (isEksekutif) {
-      return <EksekutifSidebar isOpen={isSidebarOpen} />;
+      return <EksekutifSidebar {...commonProps} />;
     }
-    return <Sidebar isOpen={isSidebarOpen} />;
+    return <Sidebar {...commonProps} />;
   };
 
   return (
@@ -93,7 +123,7 @@ export default function LayoutWrapper({ children }: Readonly<{ children: React.R
       
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
-        <TopNavbar onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} />
+        <TopNavbar onToggleSidebar={handleToggleSidebar} />
         <main className="flex-1 overflow-auto">
           {children}
         </main>

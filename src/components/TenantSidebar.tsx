@@ -13,22 +13,36 @@ import {
   LayoutDashboard,
   FileSignature,
   Building2,
-  Calendar
+  Calendar,
+  TowerControl,
+  BellRing
 } from 'lucide-react';
 import RupiahIcon from './icons/RupiahIcon';
 
-export default function TenantSidebar({ isOpen }: Readonly<{ isOpen: boolean }>) {
+export default function TenantSidebar({ 
+  isOpen, 
+  onToggle,
+  isMobileOpen,
+  onCloseMobile
+}: Readonly<{ 
+  isOpen: boolean; 
+  onToggle?: () => void;
+  isMobileOpen?: boolean;
+  onCloseMobile?: () => void;
+}>) {
   const { user } = useAuthStore();
   const isVerified = user?.status_verifikasi === 'Verified';
 
   const navItems: NavItem[] = [
     { href: "/tenant", label: "Dashboard", icon: <LayoutDashboard /> },
     { href: "/tenant/permohonan", label: "Permohonan Sewa", icon: <FileText /> },
-    { href: "/tenant/jadwal-hanggar", label: "Jadwal Hanggar", icon: <Calendar /> },
+    { href: "/tenant/mini-airport", label: "Permohonan Mini Airport", icon: <TowerControl /> },
+    { href: "/tenant/jadwal-hanggar", label: "Jadwal Pemakaian", icon: <Calendar /> },
     { href: "/tenant/kontrak-payung", label: "Kontrak Payung", icon: <FileSignature /> },
     { href: "/tenant/kontrak-sewa", label: "Kontrak Sewa", icon: <Building2 /> },
     { href: "/tenant/pesawat", label: "Data Pesawat", icon: <Plane /> },
     { href: "/tenant/tagihan", label: "SKRD dan Tagihan", icon: <RupiahIcon /> },
+    { href: "/tenant/peringatan", label: "Surat Penagihan", icon: <BellRing /> },
     { href: "/tenant/pembayaran", label: "Riwayat Pembayaran", icon: <CreditCard /> },
     { href: "/tenant/profil", label: "Profil dan Legalitas", icon: <ShieldCheck /> },
   ];
@@ -42,17 +56,22 @@ export default function TenantSidebar({ isOpen }: Readonly<{ isOpen: boolean }>)
   return (
     <BaseSidebar
       isOpen={isOpen}
+      onToggle={onToggle}
+      isMobileOpen={isMobileOpen}
+      onCloseMobile={onCloseMobile}
       userName={user?.nama_perusahaan || 'Tenant'}
       userAvatar={<User className="w-5 h-5" />}
       userStatus={
         !isVerified ? (
-          <>
-            <Circle className="w-[10px] h-[10px] mr-1 fill-yellow-500 text-yellow-500" /> Pending/Unverified
-          </>
+          <span className="inline-flex items-center gap-1.5 text-amber-400 font-medium leading-none">
+            <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0 animate-pulse" />
+            <span>Unverified</span>
+          </span>
         ) : (
-          <>
-            <Circle className="w-[10px] h-[10px] mr-1 fill-[#3c8dbc] text-[#3c8dbc]" /> Verified Tenant
-          </>
+          <span className="inline-flex items-center gap-1.5 text-[#3c8dbc] font-medium leading-none">
+            <span className="w-2 h-2 rounded-full bg-[#3c8dbc] shrink-0" />
+            <span>Verified Tenant</span>
+          </span>
         )
       }
       headerTitle="Tenant Portal"

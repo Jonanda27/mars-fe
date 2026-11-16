@@ -13,8 +13,14 @@ import { PemakaianSearchToolbar } from './components/PemakaianSearchToolbar';
 import { OvernightReportsTable } from './components/OvernightReportsTable';
 import { ActiveParkingLogsTable } from './components/ActiveParkingLogsTable';
 import { CheckoutLogsTable } from './components/CheckoutLogsTable';
+import { useAuthStore } from '@/store/useAuthStore';
+import { MiniAirportPemakaianView } from './components/MiniAirportPemakaianView';
 
 export default function AdminPemakaianPage() {
+  const { user } = useAuthStore();
+  const userRole = (user?.role || '').toLowerCase();
+  const isMiniAdmin = userRole === 'admin_mini_airport' || Boolean(user?.mini_airport_id);
+
   const [activeTab, setActiveTab] = useState<PemakaianTabType>('overnight');
 
   // State Overnight Reports
@@ -56,9 +62,19 @@ export default function AdminPemakaianPage() {
   };
 
   useEffect(() => {
-    fetchOvernightReports();
-    fetchLogs();
-  }, []);
+    if (!isMiniAdmin) {
+      fetchOvernightReports();
+      fetchLogs();
+    }
+  }, [isMiniAdmin]);
+
+  if (isMiniAdmin) {
+    return (
+      <div className="p-4 bg-[#ecf0f5] min-h-full">
+        <MiniAirportPemakaianView user={user} />
+      </div>
+    );
+  }
 
   const activeLogs = allLogs.filter((log) => !log.exit_time);
   const checkoutLogs = allLogs.filter((log) => log.exit_time !== null);
@@ -107,8 +123,8 @@ export default function AdminPemakaianPage() {
             <span className="text-[15px] font-light text-[#777] ml-2">Monitoring Tutup Hari &amp; Pergerakan Pesawat</span>
           </h1>
         </div>
-        <div className="text-[12px] text-[#777] flex items-center bg-[#ecf0f5] py-1 px-2">
-          <span className="mr-1">Admin Portal</span> / <span className="ml-1 font-medium text-slate-800">Log Operasional</span>
+        <div className="text-[12px] text-[#777] flex items-center bg-[#ecf0f5] p-2">
+          <span className="mr-1">Admin</span> / <span className="ml-1 font-medium">Log Operasional</span>
         </div>
       </header>
 

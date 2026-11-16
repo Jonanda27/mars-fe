@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { 
   History, Clock, FileText, Loader2, Search, 
   MapPin, Eye, Calendar, User, ShieldCheck, Plane,
@@ -9,6 +10,7 @@ import {
 import { logService } from '@/services/logService';
 import { overnightReportService, OvernightReport } from '@/services/overnightReportService';
 import { TutupHariDetailModal } from '../components/TutupHariDetailModal';
+import StatusBadge from '@/components/StatusBadge';
 import dayjs from 'dayjs';
 import toast from 'react-hot-toast';
 
@@ -94,12 +96,11 @@ export default function RiwayatPetugasPage() {
       <header className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-2">
         <div>
           <h1 className="text-[24px] font-normal text-[#333] flex items-baseline">
-            Riwayat Tutup Hari &amp; Operasional{' '}
-            <span className="text-[15px] font-light text-[#777] ml-2">Arsip Laporan Inap Malam &amp; Keberangkatan Pesawat</span>
+            Riwayat Tutup Hari <span className="text-[15px] font-light text-[#777] ml-2">Bandara Mozes Kilangin</span>
           </h1>
         </div>
-        <div className="text-[12px] text-[#777] flex items-center bg-[#ecf0f5] py-1 px-2">
-          <span className="mr-1">Petugas</span> / <span className="ml-1 font-medium text-slate-800">Riwayat</span>
+        <div className="text-[12px] text-[#777] flex items-center bg-[#ecf0f5] p-2">
+          <Link href="/petugas" className="mr-1 hover:text-[#3c8dbc]">Petugas</Link> / <span className="ml-1 font-medium">Riwayat</span>
         </div>
       </header>
 
@@ -137,7 +138,7 @@ export default function RiwayatPetugasPage() {
         <div className="p-4 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
           <div>
             <h2 className="font-bold text-slate-800 text-sm">
-              {activeTab === 'overnight' ? 'Arsip Laporan Tutup Hari (End of Day)' : 'Daftar Log Keberangkatan (Check-Out Selesai)'}
+              {activeTab === 'overnight' ? 'Arsip Laporan Tutup Hari' : 'Daftar Log Keberangkatan (Check-Out Selesai)'}
             </h2>
             <p className="text-[11px] text-slate-500">
               {activeTab === 'overnight' 
@@ -235,9 +236,7 @@ export default function RiwayatPetugasPage() {
                         {dayjs(report.created_at).format('DD/MM/YYYY HH:mm')} WIT
                       </td>
                       <td className="px-4 py-3.5">
-                        <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 border border-emerald-200">
-                          {report.status || 'VERIFIED'}
-                        </span>
+                        <StatusBadge status={report.status || 'VERIFIED'} />
                       </td>
                       <td className="px-4 py-3.5 text-center">
                         <button
@@ -315,15 +314,10 @@ export default function RiwayatPetugasPage() {
                         )}
                       </td>
                       <td className="px-4 py-3.5">
-                        {log.billing_status === 'Unbilled' ? (
-                          <span className="bg-yellow-100 text-yellow-800 px-2 py-0.5 text-[10px] font-bold border border-yellow-200">
-                            Menunggu Tagihan
-                          </span>
-                        ) : (
-                          <span className="bg-green-100 text-green-800 px-2 py-0.5 text-[10px] font-bold border border-green-200">
-                            Sudah Ditagih
-                          </span>
-                        )}
+                        <StatusBadge 
+                          status={log.billing_status === 'Unbilled' ? 'Unbilled' : 'Billed'} 
+                          label={log.billing_status === 'Unbilled' ? 'Menunggu Tagihan' : 'Sudah Ditagih'} 
+                        />
                       </td>
                     </tr>
                   ))

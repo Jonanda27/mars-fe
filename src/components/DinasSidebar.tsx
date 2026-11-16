@@ -11,11 +11,21 @@ import {
   Users, 
   ShieldCheck, 
   Circle, 
-  User 
+  User
 } from 'lucide-react';
 import RupiahIcon from './icons/RupiahIcon';
 
-export default function DinasSidebar({ isOpen }: Readonly<{ isOpen: boolean }>) {
+export default function DinasSidebar({ 
+  isOpen, 
+  onToggle,
+  isMobileOpen,
+  onCloseMobile
+}: Readonly<{ 
+  isOpen: boolean; 
+  onToggle?: () => void;
+  isMobileOpen?: boolean;
+  onCloseMobile?: () => void;
+}>) {
   const { user } = useAuthStore();
 
   const navItems: NavItem[] = [
@@ -24,13 +34,16 @@ export default function DinasSidebar({ isOpen }: Readonly<{ isOpen: boolean }>) 
     { href: "/dinas/verifikasi", label: "Verifikasi Mitra", icon: <Users /> },
     { href: "/dinas/kontrak", label: "Kontrak & PKS", icon: <ShieldCheck /> },
     { href: "/dinas/tagihan", label: "SKRD & Penetapan", icon: <RupiahIcon /> },
-    { href: "/dinas/peringatan", label: "Surat Peringatan", icon: <AlertTriangle /> },
+    { href: "/dinas/peringatan", label: "Penagihan Piutang", icon: <AlertTriangle /> },
     { href: "/dinas/laporan", label: "Laporan Realisasi PAD", icon: <FileSpreadsheet /> },
   ];
 
   return (
     <BaseSidebar
       isOpen={isOpen}
+      onToggle={onToggle}
+      isMobileOpen={isMobileOpen}
+      onCloseMobile={onCloseMobile}
       userName={user?.username || 'Dinas Perhubungan'}
       userAvatar={user?.username?.charAt(0) || <User className="w-5 h-5" />}
       userStatus={

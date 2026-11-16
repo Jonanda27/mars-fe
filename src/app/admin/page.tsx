@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { 
   Users, Activity, 
   TrendingUp, MapPin, AlertCircle, Info, Plane,
-  Loader2, RefreshCw, CheckCircle2, Clock, ShieldAlert,
+  Loader2, CheckCircle2, Clock, ShieldAlert,
   ArrowRight, ExternalLink, Building2
 } from 'lucide-react';
 import RupiahIcon from '@/components/icons/RupiahIcon';
@@ -15,12 +15,15 @@ import dayjs from 'dayjs';
 
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/useAuthStore';
+import { MiniAirportDashboardView } from './components/MiniAirportDashboardView';
 
 export default function AdminExecutiveDashboard() {
   const [data, setData] = useState<AdminDashboardData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const { user } = useAuthStore();
   const router = useRouter();
+
+  const isMiniAdmin = (user?.role || '').toLowerCase() === 'admin_mini_airport' || Boolean(user?.mini_airport_id);
 
   useEffect(() => {
     if (user?.role?.toLowerCase() === 'dinas') {
@@ -29,8 +32,10 @@ export default function AdminExecutiveDashboard() {
   }, [user, router]);
 
   useEffect(() => {
-    fetchDashboardData();
-  }, []);
+    if (!isMiniAdmin) {
+      fetchDashboardData();
+    }
+  }, [isMiniAdmin]);
 
   const fetchDashboardData = async () => {
     try {
@@ -44,6 +49,10 @@ export default function AdminExecutiveDashboard() {
     }
   };
 
+  if (isMiniAdmin) {
+    return <MiniAirportDashboardView user={user} />;
+  }
+
   if (isLoading || !data) {
     return (
       <div className="p-12 bg-[#ecf0f5] min-h-[calc(100vh-60px)] flex flex-col justify-center items-center text-[#777]">
@@ -53,47 +62,37 @@ export default function AdminExecutiveDashboard() {
     );
   }
 
-  const { kpi, action_queue, visual_assets, expiring_contracts, master_tariffs } = data;
+  const { kpi, visual_assets, expiring_contracts, master_tariffs } = data;
 
   return (
-    <div className="p-4 bg-[#ecf0f5] min-h-full flex flex-col gap-4 font-sans">
+    <div className="p-3 sm:p-4 bg-[#ecf0f5] min-h-full flex flex-col gap-3 sm:gap-4 font-sans">
       {/* Header */}
-      <header className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-2">
+      <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
         <div>
-          <h1 className="text-[20px] font-normal text-[#333] uppercase flex items-center gap-2">
-            Dashboard Operasional &amp; Aset
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 flex flex-wrap items-baseline gap-1.5">
+            Dashboard Admin <span className="text-xs sm:text-sm font-normal text-gray-500">Bandara Mozes Kilangin</span>
           </h1>
-          <p className="text-[12px] text-[#777] mt-0.5">
-            Monitoring Utilisasi Fasilitas, Peta Spasial Hanggar &amp; Log Lapangan Bandara Mozes Kilangin
-          </p>
         </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={fetchDashboardData}
-            title="Refresh Data"
-            className="p-1.5 bg-white border border-[#d2d6de] hover:bg-slate-50 text-slate-600 transition-colors shadow-2xs rounded-none flex items-center gap-1 text-xs font-bold cursor-pointer"
-          >
-            <RefreshCw className="w-3.5 h-3.5 text-[#3c8dbc]" /> Refresh
-          </button>
-          <div className="text-[12px] text-[#777] items-center bg-white border border-[#e0e0e0] px-3 py-1.5 shadow-2xs hidden sm:flex">
-            <span className="mr-1">Admin Portal</span> / <span className="ml-1 font-bold text-slate-800">Dashboard Operasional</span>
-          </div>
+        <div className="text-[11px] sm:text-xs text-gray-500 flex items-center bg-white sm:bg-transparent px-2.5 py-1 rounded border sm:border-0 border-gray-200">
+          <span className="mr-1">Admin</span> / <span className="ml-1 font-semibold text-gray-800">Dashboard</span>
         </div>
       </header>
 
       {/* Baris 1: 4 KPI Cards (AdminLTE Flat Style) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* KPI 1: Realisasi Pendapatan */}
         <div className="bg-white border-t-[3px] border-[#3c8dbc] shadow-sm flex items-stretch">
-          <div className="w-[80px] bg-slate-50 border-r border-[#f4f4f4] flex items-center justify-center text-[#3c8dbc]">
-            <RupiahIcon className="w-8 h-8" />
+          <div className="w-14 sm:w-[70px] bg-slate-50 border-r border-[#f4f4f4] flex items-center justify-center text-[#3c8dbc] shrink-0">
+            <RupiahIcon className="w-7 h-7 sm:w-8 sm:h-8" />
           </div>
-          <div className="p-3 flex flex-col justify-center flex-1">
-            <span className="uppercase text-[11px] text-[#777] font-bold tracking-wider">Realisasi Pendapatan (YTD)</span>
-            <span className="text-[18px] font-bold text-[#333] font-mono leading-tight mt-0.5">
+          <div className="p-2.5 sm:p-3 flex flex-col justify-center flex-1 min-w-0">
+            <span className="uppercase text-[10px] sm:text-[11px] text-[#777] font-bold tracking-wider truncate block">
+              Realisasi Pendapatan (YTD)
+            </span>
+            <span className="text-[16px] sm:text-[18px] font-bold text-[#00a65a] font-mono leading-tight mt-0.5 truncate">
               {formatRupiah(kpi.realisasi_pad)}
             </span>
-            <span className="text-[11px] text-[#3c8dbc] font-bold mt-1">
+            <span className="text-[10px] sm:text-[11px] text-[#3c8dbc] font-bold mt-1 line-clamp-1 sm:line-clamp-none">
               Target: Rp 15 M ({kpi.achievement_percent}%) • {kpi.paid_invoices_count} SKRD Lunas
             </span>
           </div>
@@ -101,15 +100,17 @@ export default function AdminExecutiveDashboard() {
         
         {/* KPI 2: Occupancy Rate Aset */}
         <div className="bg-white border-t-[3px] border-[#3c8dbc] shadow-sm flex items-stretch">
-          <div className="w-[80px] bg-slate-50 border-r border-[#f4f4f4] flex items-center justify-center text-[#3c8dbc]">
-            <Activity className="w-8 h-8" />
+          <div className="w-14 sm:w-[70px] bg-slate-50 border-r border-[#f4f4f4] flex items-center justify-center text-[#3c8dbc] shrink-0">
+            <Activity className="w-7 h-7 sm:w-8 sm:h-8" />
           </div>
-          <div className="p-3 flex flex-col justify-center flex-1">
-            <span className="uppercase text-[11px] text-[#777] font-bold tracking-wider">Occupancy Rate Aset</span>
-            <span className="text-[18px] font-bold text-[#333] font-mono leading-tight mt-0.5">
+          <div className="p-2.5 sm:p-3 flex flex-col justify-center flex-1 min-w-0">
+            <span className="uppercase text-[10px] sm:text-[11px] text-[#777] font-bold tracking-wider truncate block">
+              Occupancy Rate Aset
+            </span>
+            <span className="text-[16px] sm:text-[18px] font-bold text-[#333] font-mono leading-tight mt-0.5 truncate">
               {kpi.occupancy_rate}%
             </span>
-            <span className="text-[11px] text-[#3c8dbc] font-bold mt-1">
+            <span className="text-[10px] sm:text-[11px] text-[#3c8dbc] font-bold mt-1 line-clamp-1 sm:line-clamp-none">
               Terisi: {kpi.used_area_m2.toLocaleString('id-ID')} m² dari {kpi.total_area_m2.toLocaleString('id-ID')} m²
             </span>
           </div>
@@ -117,15 +118,17 @@ export default function AdminExecutiveDashboard() {
 
         {/* KPI 3: Total Penyewa (Tenant) */}
         <div className="bg-white border-t-[3px] border-[#3c8dbc] shadow-sm flex items-stretch">
-          <div className="w-[80px] bg-slate-50 border-r border-[#f4f4f4] flex items-center justify-center text-[#3c8dbc]">
-            <Users className="w-8 h-8" />
+          <div className="w-14 sm:w-[70px] bg-slate-50 border-r border-[#f4f4f4] flex items-center justify-center text-[#3c8dbc] shrink-0">
+            <Users className="w-7 h-7 sm:w-8 sm:h-8" />
           </div>
-          <div className="p-3 flex flex-col justify-center flex-1">
-            <span className="uppercase text-[11px] text-[#777] font-bold tracking-wider">Total Penyewa (Tenant)</span>
-            <span className="text-[18px] font-bold text-[#333] leading-tight mt-0.5">
+          <div className="p-2.5 sm:p-3 flex flex-col justify-center flex-1 min-w-0">
+            <span className="uppercase text-[10px] sm:text-[11px] text-[#777] font-bold tracking-wider truncate block">
+              Total Penyewa (Tenant)
+            </span>
+            <span className="text-[16px] sm:text-[18px] font-bold text-[#333] leading-tight mt-0.5 truncate">
               {kpi.total_tenants} Mitra
             </span>
-            <span className="text-[11px] text-[#3c8dbc] font-bold mt-1">
+            <span className="text-[10px] sm:text-[11px] text-[#3c8dbc] font-bold mt-1 line-clamp-1 sm:line-clamp-none">
               {kpi.pending_tenants > 0 ? `${kpi.pending_tenants} Menunggu Verifikasi` : 'Semua Terverifikasi'} • {kpi.active_contracts_count} PKS Aktif
             </span>
           </div>
@@ -133,15 +136,17 @@ export default function AdminExecutiveDashboard() {
 
         {/* KPI 4: Piutang (Outstanding) */}
         <div className="bg-white border-t-[3px] border-[#3c8dbc] shadow-sm flex items-stretch">
-          <div className="w-[80px] bg-slate-50 border-r border-[#f4f4f4] flex items-center justify-center text-[#3c8dbc]">
-            <TrendingUp className="w-8 h-8" />
+          <div className="w-14 sm:w-[70px] bg-slate-50 border-r border-[#f4f4f4] flex items-center justify-center text-[#3c8dbc] shrink-0">
+            <TrendingUp className="w-7 h-7 sm:w-8 sm:h-8" />
           </div>
-          <div className="p-3 flex flex-col justify-center flex-1">
-            <span className="uppercase text-[11px] text-[#777] font-bold tracking-wider">Piutang (Outstanding)</span>
-            <span className="text-[18px] font-bold text-[#dd4b39] font-mono leading-tight mt-0.5">
+          <div className="p-2.5 sm:p-3 flex flex-col justify-center flex-1 min-w-0">
+            <span className="uppercase text-[10px] sm:text-[11px] text-[#777] font-bold tracking-wider truncate block">
+              Piutang (Outstanding)
+            </span>
+            <span className="text-[16px] sm:text-[18px] font-bold text-[#dd4b39] font-mono leading-tight mt-0.5 truncate">
               {formatRupiah(kpi.total_piutang)}
             </span>
-            <span className="text-[11px] text-slate-500 font-bold mt-1">
+            <span className="text-[10px] sm:text-[11px] text-slate-500 font-bold mt-1 line-clamp-1 sm:line-clamp-none">
               {kpi.overdue_invoices_count > 0 ? (
                 <span className="text-[#dd4b39] font-bold">⚠️ Terdapat {kpi.overdue_invoices_count} SKRD Jatuh Tempo</span>
               ) : (
@@ -152,84 +157,6 @@ export default function AdminExecutiveDashboard() {
         </div>
       </div>
 
-      {/* Baris 1.5: Antrean Tindakan Cepat Admin (Action Hub - Tema Konsisten Biru #3c8dbc) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <Link 
-          href="/admin/tenants" 
-          className="bg-white p-3 border-l-4 border-[#3c8dbc] shadow-2xs hover:shadow-sm transition-all flex items-center justify-between group"
-        >
-          <div>
-            <span className="text-[11px] font-bold text-slate-500 uppercase">Verifikasi Mitra</span>
-            <p className="text-xs font-bold text-slate-800 group-hover:text-[#3c8dbc] transition-colors">
-              {action_queue.pendingTenants} Mitra Baru Menunggu
-            </p>
-          </div>
-          <span className={`w-7 h-7 rounded-none flex items-center justify-center font-bold text-xs ${
-            action_queue.pendingTenants > 0 
-              ? 'bg-amber-50 text-[#f39c12] border border-amber-200' 
-              : 'bg-blue-50 text-[#3c8dbc] border border-blue-200'
-          }`}>
-            {action_queue.pendingTenants}
-          </span>
-        </Link>
-
-        <Link 
-          href="/admin/tagihan" 
-          className="bg-white p-3 border-l-4 border-[#3c8dbc] shadow-2xs hover:shadow-sm transition-all flex items-center justify-between group"
-        >
-          <div>
-            <span className="text-[11px] font-bold text-slate-500 uppercase">SKRD Hanggar Siap</span>
-            <p className="text-xs font-bold text-slate-800 group-hover:text-[#3c8dbc] transition-colors">
-              {action_queue.unbilledHanggarLogs} Log Pesawat Siap Tagih
-            </p>
-          </div>
-          <span className={`w-7 h-7 rounded-none flex items-center justify-center font-bold text-xs ${
-            action_queue.unbilledHanggarLogs > 0 
-              ? 'bg-blue-100 text-[#3c8dbc] border border-blue-300' 
-              : 'bg-blue-50 text-[#3c8dbc] border border-blue-200'
-          }`}>
-            {action_queue.unbilledHanggarLogs}
-          </span>
-        </Link>
-
-        <Link 
-          href="/admin/tagihan" 
-          className="bg-white p-3 border-l-4 border-[#3c8dbc] shadow-2xs hover:shadow-sm transition-all flex items-center justify-between group"
-        >
-          <div>
-            <span className="text-[11px] font-bold text-slate-500 uppercase">Verifikasi Pembayaran</span>
-            <p className="text-xs font-bold text-slate-800 group-hover:text-[#3c8dbc] transition-colors">
-              {action_queue.pendingPaymentReceipts} Bukti Transfer Masuk
-            </p>
-          </div>
-          <span className={`w-7 h-7 rounded-none flex items-center justify-center font-bold text-xs ${
-            action_queue.pendingPaymentReceipts > 0 
-              ? 'bg-amber-50 text-[#f39c12] border border-amber-200' 
-              : 'bg-blue-50 text-[#3c8dbc] border border-blue-200'
-          }`}>
-            {action_queue.pendingPaymentReceipts}
-          </span>
-        </Link>
-
-        <Link 
-          href="/petugas/verifikasi-jadwal" 
-          className="bg-white p-3 border-l-4 border-[#3c8dbc] shadow-2xs hover:shadow-sm transition-all flex items-center justify-between group"
-        >
-          <div>
-            <span className="text-[11px] font-bold text-slate-500 uppercase">Jadwal Pesawat</span>
-            <p className="text-xs font-bold text-slate-800 group-hover:text-[#3c8dbc] transition-colors">
-              {action_queue.pendingFlightSchedules} Rencana Menunggu Respon
-            </p>
-          </div>
-          <span className={`w-7 h-7 rounded-none flex items-center justify-center font-bold text-xs ${
-            action_queue.pendingFlightSchedules > 0 
-              ? 'bg-amber-50 text-[#f39c12] border border-amber-200' 
-              : 'bg-blue-50 text-[#3c8dbc] border border-blue-200'
-          }`}>
-            {action_queue.pendingFlightSchedules}
-          </span>
-        </Link>
-      </div>
 
       {/* Baris 2: Layout 2 Kolom (Peta Visual Aset & Kolom Kanan Monitoring) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -252,6 +179,7 @@ export default function AdminExecutiveDashboard() {
               {/* Grid Aset (Visual Map Riil dari Database) */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {visual_assets.slice(0, 4).map((asset) => {
+                  const isAviation = asset.jenis_aset === 'Hanggar' || asset.jenis_aset === 'Apron' || (asset.nama_aset || '').toLowerCase().includes('hanggar') || (asset.nama_aset || '').toLowerCase().includes('apron');
                   const isHanggar = asset.jenis_aset === 'Hanggar';
                   const isFull = asset.occupancy_percent >= 100;
                   const isPartial = asset.occupancy_percent > 0 && asset.occupancy_percent < 100;
@@ -280,47 +208,84 @@ export default function AdminExecutiveDashboard() {
                       </h4>
                       <p className="text-[11.5px] text-[#666] mb-3">
                         Kode: <span className="font-mono font-bold text-slate-700">{asset.kode_aset}</span> • Luas: {asset.luas_total.toLocaleString('id-ID')} m² 
-                        {isHanggar && ` (Tersisa: ${asset.sisa_luas.toLocaleString('id-ID')} m²)`}
+                        {isAviation && ` (Tersisa: ${asset.sisa_luas.toLocaleString('id-ID')} m²)`}
                       </p>
                       
                       {/* Sub-info Penyewa / Armada */}
                       <div className="border-t border-[#f4f4f4] pt-3">
-                        {asset.current_tenant ? (
-                          <div>
-                            <p className="text-[10.5px] text-[#777] font-bold uppercase mb-1">Penyewa / Kontrak Aktif:</p>
-                            <div className="flex items-center bg-slate-50 p-2 border border-[#d2d6de]">
-                              {isHanggar ? (
-                                <Plane className="w-5 h-5 mr-2.5 text-[#3c8dbc] flex-shrink-0" />
-                              ) : (
-                                <Building2 className="w-5 h-5 mr-2.5 text-[#3c8dbc] flex-shrink-0" />
+                        {isAviation ? (
+                          asset.parked_aircrafts && asset.parked_aircrafts.length > 0 ? (
+                            <div>
+                              <div className="flex items-center justify-between mb-1.5">
+                                <p className="text-[10.5px] text-[#777] font-bold uppercase">
+                                  Armada Sedang Parkir ({asset.parked_aircrafts.length}):
+                                </p>
+                                <span className="text-[10.5px] text-slate-500 font-medium">
+                                  {asset.luas_terpakai.toLocaleString('id-ID')} m² terpakai
+                                </span>
+                              </div>
+                              <div className="flex flex-wrap gap-1.5 mb-2">
+                                {asset.parked_aircrafts.map((ac, idx) => (
+                                  <span key={`${asset.id}-${ac.registration_number || idx}`} className="bg-blue-50 text-[#3c8dbc] border border-blue-200 px-2 py-0.5 text-[11px] font-bold font-mono">
+                                    ✈ {ac.registration_number} ({ac.aircraft_type})
+                                  </span>
+                                ))}
+                              </div>
+                              {asset.current_tenant && (
+                                <div className="text-[11px] text-slate-500 flex items-center gap-1.5 pt-1.5 border-t border-slate-100">
+                                  <Building2 className="w-3.5 h-3.5 text-[#3c8dbc] flex-shrink-0" />
+                                  <span className="truncate">
+                                    Penyewa / Kontrak: <strong className="text-slate-700">{asset.current_tenant.nama_perusahaan}</strong> <span className="font-mono text-slate-500">({asset.current_tenant.contract_number})</span>
+                                  </span>
+                                </div>
                               )}
-                              <div className="truncate">
-                                <p className="font-bold text-[#333] text-[12.5px] truncate">
-                                  {asset.current_tenant.nama_perusahaan}
-                                </p>
-                                <p className="text-[10.5px] text-[#3c8dbc] font-mono">
-                                  {asset.current_tenant.contract_number} (s/d {asset.current_tenant.end_date ? dayjs(asset.current_tenant.end_date).format('DD MMM YYYY') : '-'})
-                                </p>
+                            </div>
+                          ) : asset.current_tenant ? (
+                            <div>
+                              <p className="text-[10.5px] text-[#777] font-bold uppercase mb-1">Penyewa / Kontrak Aktif:</p>
+                              <div className="flex items-center bg-slate-50 p-2 border border-[#d2d6de]">
+                                <Plane className="w-5 h-5 mr-2.5 text-[#3c8dbc] flex-shrink-0" />
+                                <div className="truncate">
+                                  <p className="font-bold text-[#333] text-[12.5px] truncate">
+                                    {asset.current_tenant.nama_perusahaan}
+                                  </p>
+                                  <p className="text-[10.5px] text-[#3c8dbc] font-mono">
+                                    {asset.current_tenant.contract_number} (s/d {asset.current_tenant.end_date ? dayjs(asset.current_tenant.end_date).format('DD MMM YYYY') : '-'})
+                                  </p>
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        ) : asset.parked_aircrafts.length > 0 ? (
-                          <div>
-                            <p className="text-[10.5px] text-[#777] font-bold uppercase mb-1">Armada Sedang Parkir:</p>
-                            <div className="flex flex-wrap gap-1.5">
-                              {asset.parked_aircrafts.map(ac => (
-                                <span key={ac.id} className="bg-blue-50 text-[#3c8dbc] border border-blue-200 px-2 py-0.5 text-[11px] font-bold font-mono">
-                                  ✈ {ac.registration_number} ({ac.aircraft_type})
-                                </span>
-                              ))}
+                          ) : (
+                            <div className="flex items-center justify-center h-[48px] bg-slate-50 border border-dashed border-slate-200">
+                              <span className="text-[11.5px] font-bold text-slate-400 italic">
+                                Fasilitas Kosong / Siap Digunakan
+                              </span>
                             </div>
-                          </div>
+                          )
                         ) : (
-                          <div className="flex items-center justify-center h-[48px] bg-slate-50 border border-dashed border-slate-200">
-                            <span className="text-[11.5px] font-bold text-slate-400 italic">
-                              Aset Kosong / Siap Digunakan
-                            </span>
-                          </div>
+                          // Non-aviation (Ruangan / Gudang)
+                          asset.current_tenant ? (
+                            <div>
+                              <p className="text-[10.5px] text-[#777] font-bold uppercase mb-1">Penyewa / Kontrak Aktif:</p>
+                              <div className="flex items-center bg-slate-50 p-2 border border-[#d2d6de]">
+                                <Building2 className="w-5 h-5 mr-2.5 text-[#3c8dbc] flex-shrink-0" />
+                                <div className="truncate">
+                                  <p className="font-bold text-[#333] text-[12.5px] truncate">
+                                    {asset.current_tenant.nama_perusahaan}
+                                  </p>
+                                  <p className="text-[10.5px] text-[#3c8dbc] font-mono">
+                                    {asset.current_tenant.contract_number} (s/d {asset.current_tenant.end_date ? dayjs(asset.current_tenant.end_date).format('DD MMM YYYY') : '-'})
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="flex items-center justify-center h-[48px] bg-slate-50 border border-dashed border-slate-200">
+                              <span className="text-[11.5px] font-bold text-slate-400 italic">
+                                Aset Kosong / Siap Digunakan
+                              </span>
+                            </div>
+                          )
                         )}
                       </div>
                     </div>
@@ -330,7 +295,7 @@ export default function AdminExecutiveDashboard() {
 
               <div className="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center text-xs">
                 <span className="text-slate-500">Menampilkan fasilitas utama Bandara Mozes Kilangin</span>
-                <Link href="/admin/assets" className="text-[#3c8dbc] font-bold hover:underline flex items-center gap-1">
+                <Link href="/admin/aset" className="text-[#3c8dbc] font-bold hover:underline flex items-center gap-1">
                   Kelola Seluruh Aset ({visual_assets.length}) <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
