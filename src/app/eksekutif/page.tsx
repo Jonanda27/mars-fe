@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { 
   Building2, 
@@ -17,15 +17,18 @@ import {
 import RupiahIcon from '@/components/icons/RupiahIcon';
 import StatusBadge from '@/components/StatusBadge';
 import { dashboardService, AdminDashboardData, DinasDashboardData } from '@/services/dashboardService';
+import { useAuthStore } from '@/store/useAuthStore';
+import { EksekutifDashboardHeader } from './components/EksekutifDashboardHeader';
 import { formatRupiah } from '@/utils/formatCurrency';
 import dayjs from 'dayjs';
 
 export default function EksekutifDashboardPage() {
+  const { user } = useAuthStore();
   const [adminData, setAdminData] = useState<AdminDashboardData | null>(null);
   const [dinasData, setDinasData] = useState<DinasDashboardData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const fetchDashboardData = async () => {
+  const fetchDashboardData = useCallback(async () => {
     try {
       setIsLoading(true);
       const [adminRes, dinasRes] = await Promise.all([
@@ -39,11 +42,11 @@ export default function EksekutifDashboardPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchDashboardData();
-  }, []);
+  }, [fetchDashboardData]);
 
   if (isLoading && (!adminData || !dinasData)) {
     return (
@@ -93,21 +96,17 @@ export default function EksekutifDashboardPage() {
   };
 
   return (
-    <div className="p-3 sm:p-4 bg-[#ecf0f5] min-h-full flex flex-col gap-3 sm:gap-4 font-sans">
-      
-      {/* Header Halaman Konsisten */}
-      <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-1">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 flex flex-wrap items-baseline gap-1.5">
-            Dashboard Eksekutif <span className="text-xs sm:text-sm font-normal text-gray-500">Dinas Perhubungan Kab. Mimika</span>
-          </h1>
-        </div>
-        <div className="text-[11px] sm:text-xs text-gray-500 flex items-center bg-white sm:bg-transparent px-2.5 py-1 rounded border sm:border-0 border-gray-200">
-          <span className="mr-1">Kepala Dinas</span> / <span className="ml-1 font-semibold text-gray-800">Dashboard</span>
-        </div>
-      </header>
+    <div className="bg-[#ecf0f5] min-h-full flex flex-col font-sans">
+      {/* Full-Bleed Executive Kepala Dinas Hero Header */}
+      <EksekutifDashboardHeader
+        user={user}
+        isLoading={isLoading}
+        onRefresh={fetchDashboardData}
+      />
 
-      {/* Baris 1: 4 KPI Cards (AdminLTE Flat Style with Top Border) */}
+      {/* Konten Dashboard Eksekutif */}
+      <div className="p-3 sm:p-4 lg:px-6 flex flex-col gap-3 sm:gap-4">
+        {/* Baris 1: 4 KPI Cards (AdminLTE Flat Style with Top Border) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         
         {/* KPI 1: Realisasi Penerimaan PAD */}
@@ -441,7 +440,7 @@ export default function EksekutifDashboardPage() {
       <footer className="text-center text-[11px] text-[#777] py-2 border-t border-[#d2d6de]/60 mt-2">
         MARS &mdash; Mimika (Mozes Kilangin) Airport Revenue System &copy; {new Date().getFullYear()} Pemerintah Kabupaten Mimika
       </footer>
-
+      </div>
     </div>
   );
 }

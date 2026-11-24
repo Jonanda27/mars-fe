@@ -15,6 +15,7 @@ import { Invoice } from '@/types/invoice';
 import { FlightSchedule } from '@/types/flightSchedule';
 import { Warning } from '@/types/warning';
 
+import { TenantDashboardHeader } from './components/dashboard/TenantDashboardHeader';
 import { TenantAlertBanners } from './components/dashboard/TenantAlertBanners';
 import { TenantDashboardKPICards } from './components/dashboard/TenantDashboardKPICards';
 import { RecentInvoicesTable } from './components/dashboard/RecentInvoicesTable';
@@ -115,20 +116,17 @@ export default function TenantDashboard() {
   }
 
   return (
-    <div className="p-3 sm:p-4 bg-[#ecf0f5] min-h-full flex flex-col gap-3 sm:gap-4 font-sans">
-      {/* Header */}
-      <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 flex flex-wrap items-baseline gap-1.5">
-            Dashboard Tenant <span className="text-xs sm:text-sm font-normal text-gray-500">Bandara Mozes Kilangin</span>
-          </h1>
-        </div>
-        <div className="text-[11px] sm:text-xs text-gray-500 flex items-center bg-white sm:bg-transparent px-2.5 py-1 rounded border sm:border-0 border-gray-200">
-          <span className="mr-1">Tenant</span> / <span className="ml-1 font-semibold text-gray-800">Dashboard</span>
-        </div>
-      </header>
+    <div className="bg-[#ecf0f5] min-h-full flex flex-col font-sans">
+      {/* Full-Bleed Executive Aviation Hero Header */}
+      <TenantDashboardHeader
+        user={user}
+        isLoading={isLoading}
+        onRefresh={fetchDashboardData}
+      />
 
-      {/* Alert Banners */}
+      {/* Konten Dashboard */}
+      <div className="p-3 sm:p-4 lg:px-6 flex flex-col gap-3 sm:gap-4">
+        {/* Alert Banners */}
       <TenantAlertBanners
         userStatusVerifikasi={user.status_verifikasi}
         activeWarnings={activeWarnings}
@@ -248,6 +246,7 @@ export default function TenantDashboard() {
           schedules={schedules}
           activeContracts={activeContracts}
         />
+      </div>
       </div>
     </div>
   );

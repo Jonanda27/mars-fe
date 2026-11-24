@@ -341,11 +341,11 @@ export default function PermohonanTenantPage() {
       <header className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-2">
         <div>
           <h1 className="text-xl sm:text-[24px] font-normal text-[#333] flex flex-wrap items-baseline gap-1 sm:gap-2">
-            Permohonan Sewa <span className="text-xs sm:text-[15px] font-light text-[#777]">Bandara Mozes Kilangin Timika</span>
+            Katalog Aset &amp; Permohonan Sewa <span className="text-xs sm:text-[15px] font-light text-[#777]">Fasilitas Hanggar, Apron &amp; Ruangan Mozes Kilangin</span>
           </h1>
         </div>
         <div className="text-[11px] sm:text-[12px] text-[#777] flex items-center bg-white sm:bg-transparent px-2.5 py-1 rounded border sm:border-0 border-gray-200">
-          <span className="mr-1">Tenant</span> / <span className="ml-1 font-medium text-gray-800">Permohonan Sewa Mozes Kilangin</span>
+          <span className="mr-1">Tenant</span> / <span className="ml-1 font-medium text-gray-800">Katalog Aset &amp; Sewa</span>
         </div>
       </header>
 

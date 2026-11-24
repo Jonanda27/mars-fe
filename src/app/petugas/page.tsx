@@ -11,6 +11,7 @@ import { logService } from '@/services/logService';
 import { overnightReportService } from '@/services/overnightReportService';
 import { FlightSchedule } from '@/types/flightSchedule';
 import { useAuthStore } from '@/store/useAuthStore';
+import { PetugasDashboardHeader } from './components/dashboard/PetugasDashboardHeader';
 import { PetugasKPICards } from './components/dashboard/PetugasKPICards';
 
 /** Jadwal milik Bandara Mozes Kilangin (bukan Mini Airport). */
@@ -92,20 +93,21 @@ export default function PetugasDashboardPage() {
   );
 
   return (
-    <div className="p-3 sm:p-4 bg-[#ecf0f5] min-h-full space-y-3 sm:space-y-4 font-sans">
-      {/* Header Halaman */}
-      <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 flex flex-wrap items-baseline gap-1.5">
-            Dashboard <span className="text-xs sm:text-sm font-normal text-gray-500">{airportName}</span>
-          </h1>
-        </div>
-        <div className="text-[11px] sm:text-xs text-gray-500 flex items-center bg-white sm:bg-transparent px-2.5 py-1 rounded border sm:border-0 border-gray-200">
-          <span className="mr-1">Petugas</span> / <span className="ml-1 font-semibold text-gray-800">Dashboard</span>
-        </div>
-      </header>
+    <div className="bg-[#ecf0f5] min-h-full flex flex-col font-sans">
+      {/* Full-Bleed Ground Operations Hero Header */}
+      <PetugasDashboardHeader
+        user={user}
+        airportName={airportName}
+        breadcrumbParent="Petugas"
+        variant="mozes"
+        isClosingSubmitted={Boolean(closingData?.is_already_submitted)}
+        isLoading={isLoading}
+        onRefresh={fetchDashboard}
+      />
 
-      {/* KPI & Status Tutup Hari */}
+      {/* Konten Dashboard */}
+      <div className="p-3 sm:p-4 lg:px-6 space-y-3 sm:space-y-4">
+        {/* KPI & Status Tutup Hari */}
       <PetugasKPICards
         activeLogsCount={activeLogs.length}
         todayArrivalsCount={todayArrivals.length}
@@ -176,6 +178,7 @@ export default function PetugasDashboardPage() {
             ))}
           </ul>
         </section>
+      </div>
       </div>
     </div>
   );

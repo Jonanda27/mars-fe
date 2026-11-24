@@ -35,7 +35,7 @@ export default function TenantSidebar({
 
   const navItems: NavItem[] = [
     { href: "/tenant", label: "Dashboard", icon: <LayoutDashboard /> },
-    { href: "/tenant/permohonan", label: "Permohonan Sewa", icon: <FileText /> },
+    { href: "/tenant/permohonan", label: "Katalog Aset", icon: <Building2 /> },
     { href: "/tenant/mini-airport", label: "Permohonan Mini Airport", icon: <TowerControl /> },
     { href: "/tenant/jadwal-hanggar", label: "Jadwal Pemakaian", icon: <Calendar /> },
     { href: "/tenant/kontrak-payung", label: "Kontrak Payung", icon: <FileSignature /> },

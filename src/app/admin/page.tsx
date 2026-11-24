@@ -16,6 +16,7 @@ import dayjs from 'dayjs';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/useAuthStore';
 import { MiniAirportDashboardView } from './components/MiniAirportDashboardView';
+import { AdminDashboardHeader } from './components/AdminDashboardHeader';
 
 export default function AdminExecutiveDashboard() {
   const [data, setData] = useState<AdminDashboardData | null>(null);
@@ -65,20 +66,17 @@ export default function AdminExecutiveDashboard() {
   const { kpi, visual_assets, expiring_contracts, master_tariffs } = data;
 
   return (
-    <div className="p-3 sm:p-4 bg-[#ecf0f5] min-h-full flex flex-col gap-3 sm:gap-4 font-sans">
-      {/* Header */}
-      <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 flex flex-wrap items-baseline gap-1.5">
-            Dashboard Admin <span className="text-xs sm:text-sm font-normal text-gray-500">Bandara Mozes Kilangin</span>
-          </h1>
-        </div>
-        <div className="text-[11px] sm:text-xs text-gray-500 flex items-center bg-white sm:bg-transparent px-2.5 py-1 rounded border sm:border-0 border-gray-200">
-          <span className="mr-1">Admin</span> / <span className="ml-1 font-semibold text-gray-800">Dashboard</span>
-        </div>
-      </header>
+    <div className="bg-[#ecf0f5] min-h-full flex flex-col font-sans">
+      {/* Full-Bleed Role-Aware Admin Hero Header */}
+      <AdminDashboardHeader
+        user={user}
+        isLoading={isLoading}
+        onRefresh={fetchDashboardData}
+      />
 
-      {/* Baris 1: 4 KPI Cards (AdminLTE Flat Style) */}
+      {/* Konten Dashboard Admin */}
+      <div className="p-3 sm:p-4 lg:px-6 flex flex-col gap-3 sm:gap-4">
+        {/* Baris 1: 4 KPI Cards (AdminLTE Flat Style) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* KPI 1: Realisasi Pendapatan */}
         <div className="bg-white border-t-[3px] border-[#3c8dbc] shadow-sm flex items-stretch">
@@ -384,6 +382,7 @@ export default function AdminExecutiveDashboard() {
           </div>
 
         </div>
+      </div>
       </div>
     </div>
   );
