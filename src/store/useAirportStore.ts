@@ -24,9 +24,10 @@ export const useAirportStore = create<AirportState>((set) => ({
     set({ isLoading: true, error: null });
     try {
       const response = await airportService.getAll();
-      set({ airports: response.data, isLoading: false });
+      const airportsData = Array.isArray(response) ? response : (response?.data || []);
+      set({ airports: airportsData || [], isLoading: false });
     } catch (error: any) {
-      set({ error: error.message, isLoading: false });
+      set({ error: error.message, airports: [], isLoading: false });
     }
   },
 
@@ -34,7 +35,8 @@ export const useAirportStore = create<AirportState>((set) => ({
     set({ isLoading: true, error: null });
     try {
       const response = await airportService.getById(id);
-      set({ currentAirport: response.data, isLoading: false });
+      const airportData = response?.data || response || null;
+      set({ currentAirport: airportData, isLoading: false });
     } catch (error: any) {
       set({ error: error.message, isLoading: false });
     }
@@ -45,7 +47,8 @@ export const useAirportStore = create<AirportState>((set) => ({
     try {
       await airportService.create(data);
       const response = await airportService.getAll();
-      set({ airports: response.data, isLoading: false });
+      const airportsData = Array.isArray(response) ? response : (response?.data || []);
+      set({ airports: airportsData || [], isLoading: false });
     } catch (error: any) {
       set({ error: error.message, isLoading: false });
       throw error;
@@ -57,7 +60,8 @@ export const useAirportStore = create<AirportState>((set) => ({
     try {
       await airportService.update(id, data);
       const response = await airportService.getAll();
-      set({ airports: response.data, isLoading: false });
+      const airportsData = Array.isArray(response) ? response : (response?.data || []);
+      set({ airports: airportsData || [], isLoading: false });
     } catch (error: any) {
       set({ error: error.message, isLoading: false });
       throw error;
@@ -69,7 +73,8 @@ export const useAirportStore = create<AirportState>((set) => ({
     try {
       await airportService.delete(id);
       const response = await airportService.getAll();
-      set({ airports: response.data, isLoading: false });
+      const airportsData = Array.isArray(response) ? response : (response?.data || []);
+      set({ airports: airportsData || [], isLoading: false });
     } catch (error: any) {
       set({ error: error.message, isLoading: false });
       throw error;

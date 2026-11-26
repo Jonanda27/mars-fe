@@ -90,10 +90,10 @@ export default function TambahAsetPage() {
   };
 
   const handleFillDummy = () => {
-    const mozes = airports.find(a => a.kode_bandara === 'TIM' || a.nama_bandara.toLowerCase().includes('mozes'));
+    const mozes = (airports || []).find(a => a.kode_bandara === 'TIM' || (a.nama_bandara || '').toLowerCase().includes('mozes'));
     const airportId = mozes ? mozes.id.toString() : '';
 
-    const firstZone = zones.find(z => z.airport_id === parseInt(airportId));
+    const firstZone = (zones || []).find(z => z.airport_id === parseInt(airportId));
     const zoneId = firstZone ? firstZone.id.toString() : '';
 
     setFormData({
@@ -136,8 +136,8 @@ export default function TambahAsetPage() {
     ? ['Available', 'Reserved', 'Leased', 'Maintenance', 'Restricted', 'Closed']
     : ['Available', 'Reserved', 'Contracted', 'Active', 'Maintenance', 'Vacant'];
 
-  const filteredZones = zones.filter(z => !formData.airport_id || z.airport_id === parseInt(formData.airport_id));
-  const activeTariffs = tariffs.filter(t => t.status === 'Active');
+  const filteredZones = (zones || []).filter(z => !formData.airport_id || z.airport_id === parseInt(formData.airport_id));
+  const activeTariffs = (tariffs || []).filter(t => t.status === 'Active');
 
   const tabs = [
     { id: 1, title: 'Informasi Dasar', icon: Building },
@@ -228,7 +228,7 @@ export default function TambahAsetPage() {
                   <label className="block text-[13px] font-bold text-[#333] mb-1">Bandara <span className="text-red-500">*</span></label>
                   <select required name="airport_id" value={formData.airport_id} onChange={handleChange} className="w-full border border-[#d2d6de] px-4 py-2.5 text-[14px] outline-none focus:border-[#3c8dbc] bg-white">
                     <option value="">-- Pilih Bandara --</option>
-                    {airports.map(airport => (
+                    {(airports || []).map(airport => (
                       <option key={airport.id} value={airport.id}>{airport.kode_bandara} - {airport.nama_bandara}</option>
                     ))}
                   </select>
@@ -238,7 +238,7 @@ export default function TambahAsetPage() {
                   <label className="block text-[13px] font-bold text-[#333] mb-1">Zona <span className="text-red-500">*</span></label>
                   <select required name="zone_id" value={formData.zone_id} onChange={handleChange} className="w-full border border-[#d2d6de] px-4 py-2.5 text-[14px] outline-none focus:border-[#3c8dbc] bg-white" disabled={!formData.airport_id}>
                     <option value="">-- Pilih Zona --</option>
-                    {filteredZones.map(zone => (
+                    {(filteredZones || []).map(zone => (
                       <option key={zone.id} value={zone.id}>{zone.nama_zona} ({zone.kode_zona})</option>
                     ))}
                   </select>
@@ -301,7 +301,7 @@ export default function TambahAsetPage() {
                   <label className="block text-[#444] text-[13px] font-bold mb-1">Pilih Master Tarif / Harga (Opsional)</label>
                   <select name="master_tariff_id" value={formData.master_tariff_id} onChange={handleChange} className="w-full border border-[#d2d6de] px-4 py-2.5 text-[14px] outline-none focus:border-[#3c8dbc] bg-white">
                     <option value="">-- Tidak ada tarif / Custom --</option>
-                    {activeTariffs.map(tariff => (
+                    {(activeTariffs || []).map(tariff => (
                       <option key={tariff.id} value={tariff.id}>
                         {tariff.jenis_layanan} - {tariff.objek} (Rp {parseInt(tariff.tarif as string).toLocaleString('id-ID')} / {tariff.satuan})
                       </option>

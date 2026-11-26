@@ -24,9 +24,10 @@ export const useZoneStore = create<ZoneState>((set) => ({
     set({ isLoading: true, error: null });
     try {
       const response = await zoneService.getAll(airport_id);
-      set({ zones: response.data, isLoading: false });
+      const zonesData = Array.isArray(response) ? response : (response?.data || []);
+      set({ zones: zonesData || [], isLoading: false });
     } catch (error: any) {
-      set({ error: error.message, isLoading: false });
+      set({ error: error.message, zones: [], isLoading: false });
     }
   },
 
@@ -34,7 +35,8 @@ export const useZoneStore = create<ZoneState>((set) => ({
     set({ isLoading: true, error: null });
     try {
       const response = await zoneService.getById(id);
-      set({ currentZone: response.data, isLoading: false });
+      const zoneData = response?.data || response || null;
+      set({ currentZone: zoneData, isLoading: false });
     } catch (error: any) {
       set({ error: error.message, isLoading: false });
     }
@@ -45,7 +47,8 @@ export const useZoneStore = create<ZoneState>((set) => ({
     try {
       await zoneService.create(data);
       const response = await zoneService.getAll();
-      set({ zones: response.data, isLoading: false });
+      const zonesData = Array.isArray(response) ? response : (response?.data || []);
+      set({ zones: zonesData || [], isLoading: false });
     } catch (error: any) {
       set({ error: error.message, isLoading: false });
       throw error;
@@ -57,7 +60,8 @@ export const useZoneStore = create<ZoneState>((set) => ({
     try {
       await zoneService.update(id, data);
       const response = await zoneService.getAll();
-      set({ zones: response.data, isLoading: false });
+      const zonesData = Array.isArray(response) ? response : (response?.data || []);
+      set({ zones: zonesData || [], isLoading: false });
     } catch (error: any) {
       set({ error: error.message, isLoading: false });
       throw error;
@@ -69,7 +73,8 @@ export const useZoneStore = create<ZoneState>((set) => ({
     try {
       await zoneService.delete(id);
       const response = await zoneService.getAll();
-      set({ zones: response.data, isLoading: false });
+      const zonesData = Array.isArray(response) ? response : (response?.data || []);
+      set({ zones: zonesData || [], isLoading: false });
     } catch (error: any) {
       set({ error: error.message, isLoading: false });
       throw error;
