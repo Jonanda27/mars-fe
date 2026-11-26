@@ -1,3 +1,5 @@
+export type JenisAsetOption = 'Hanggar' | 'Apron' | 'Ruangan';
+
 export interface Asset {
   id: number;
   airport_id?: number | null;
