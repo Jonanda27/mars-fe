@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { assetService } from '@/services/assetService';
 import { 
@@ -220,7 +220,36 @@ export default function EditAsetPage() {
     ? ['Available', 'Reserved', 'Leased', 'Maintenance', 'Restricted', 'Closed']
     : ['Available', 'Reserved', 'Contracted', 'Active', 'Maintenance', 'Vacant'];
 
-  const filteredZones = (zones || []).filter(z => !formData.airport_id || z.airport_id === parseInt(formData.airport_id));
+  const filteredZones = useMemo(() => {
+    return (zones || []).filter(z => {
+      if (formData.airport_id && z.airport_id !== parseInt(formData.airport_id)) {
+        return false;
+      }
+      const code = (z.kode_zona || '').toUpperCase();
+      const type = (z.tipe_zona || '').toLowerCase();
+      const name = (z.nama_zona || '').toLowerCase();
+
+      // Hapus & kecualikan Parking Area
+      if (code.includes('PARK') || type.includes('park') || name.includes('parking') || name.includes('parkir')) {
+        return false;
+      }
+
+      // Filter sesuai kategori yang dipilih
+      if (formData.jenis_aset === 'Hanggar') {
+        return code.includes('HNGR') || code.includes('HGR') || type.includes('hanggar') || name.includes('hanggar');
+      }
+      if (formData.jenis_aset === 'Apron') {
+        return code.includes('APRN') || code.includes('APN') || type.includes('apron') || name.includes('apron');
+      }
+      if (formData.jenis_aset === 'Ruangan') {
+        const isAviation = code.includes('HNGR') || code.includes('HGR') || code.includes('APRN') || code.includes('APN') || type.includes('hanggar') || type.includes('apron') || name.includes('hanggar') || name.includes('apron');
+        return !isAviation;
+      }
+
+      return true;
+    });
+  }, [zones, formData.airport_id, formData.jenis_aset]);
+
   const activeTariffs = (tariffs || []).filter(t => t.status === 'Active');
 
   const tab3Title = isHanggar 
