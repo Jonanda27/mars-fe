@@ -6,18 +6,45 @@ import { assetService } from '@/services/assetService';
 import toast from 'react-hot-toast';
 import { 
   Building, Save, ArrowLeft, Loader2, ChevronRight, ChevronLeft, 
-  MapPin, CheckCircle, Zap, Plane, ShieldCheck, Layers, DoorOpen
+  MapPin, CheckCircle, Plane, DoorOpen
 } from 'lucide-react';
 import Link from 'next/link';
 import { useAirportStore } from '@/store/useAirportStore';
 import { useZoneStore } from '@/store/useZoneStore';
 import { useTariffStore } from '@/store/useTariffStore';
 import { JenisAsetOption } from '@/types/asset';
+import GisCoordinatePickerModal from '@/components/gis/GisCoordinatePickerModal';
+
+const HANGGAR_SPEC_FIELDS = [
+  { name: 'kapasitas_pesawat', label: 'Kapasitas Armada Pesawat', placeholder: 'Contoh: 3 Pesawat Narrow Body (Boeing 737 / Airbus A320)' },
+  { name: 'jenis_pesawat', label: 'Jenis / Tipe Armada yang Diterima', placeholder: 'Contoh: Boeing 737, ATR 72, Twin Otter, Caravan, Helicopter' },
+  { name: 'tinggi_bangunan', label: 'Tinggi Bangunan (Clear Height)', placeholder: 'Contoh: 20 Meter' },
+  { name: 'pintu_hanggar', label: 'Pintu Hanggar (Tipe & Lebar)', placeholder: 'Contoh: Motorized Sliding Door (Lebar 45m)' },
+  { name: 'apron_connection', label: 'Akses Apron / Koneksi Taxiway', placeholder: 'Contoh: Akses Langsung ke Taxiway Alpha' },
+  { name: 'fasilitas_listrik', label: 'Fasilitas Daya Listrik', placeholder: 'Contoh: 30.000 VA (3 Phase)' },
+  { name: 'fasilitas_air', label: 'Suplai Air Bersih', placeholder: 'Contoh: PAM & Sumur Bor' },
+  { name: 'fire_safety', label: 'Fire Safety & Pemadam Kebakaran', placeholder: 'Contoh: Hydrant, Fire Extinguisher, Smoke Detector, Foam Sprinkler' },
+  { name: 'workshop', label: 'Bengkel / Workshop', placeholder: 'Contoh: Tersedia 2 Ruang (200 m²)' },
+  { name: 'office', label: 'Ruang Office Internal', placeholder: 'Contoh: Tersedia (1 Ruang Manager, 1 Staff)' },
+  { name: 'storage', label: 'Gudang / Ruang Penyimpanan', placeholder: 'Contoh: Gudang Suku Cadang (100 m²)' },
+  { name: 'toilet', label: 'Fasilitas Toilet', placeholder: 'Contoh: 4 Toilet Standar' },
+  { name: 'fasilitas_lainnya', label: 'Fasilitas & Catatan Pendukung Lainnya', placeholder: 'Contoh: CCTV 24 Jam Terintegrasi, Ground Power Supply Ready, Kompresor Angin', fullSpan: true },
+] as const;
+
+const APRON_SPEC_FIELDS = [
+  { name: 'kapasitas_parking_stand', label: 'Kapasitas Parking Stand', placeholder: 'Contoh: 4 Stand Pesawat' },
+  { name: 'tipe_perkerasan', label: 'Tipe Perkerasan (PCN)', placeholder: 'Contoh: Rigid Pavement (PCN 70/R/C/W/T)' },
+  { name: 'penerangan', label: 'Penerangan Apron', placeholder: 'Contoh: Floodlight Apron LED' },
+  { name: 'fasilitas_ground', label: 'Fasilitas Ground', placeholder: 'Contoh: Ground Power Unit (GPU) Area, Pushback Area' },
+  { name: 'keamanan', label: 'Keamanan', placeholder: 'Contoh: Akses Terbatas Airside, CCTV 24 Jam' },
+  { name: 'fire_safety', label: 'Fire Safety', placeholder: 'Contoh: Akses Langsung PKP-PK' },
+] as const;
 
 export default function TambahAsetPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState(1);
+  const [showGisPicker, setShowGisPicker] = useState(false);
 
   const { airports, fetchAirports } = useAirportStore();
   const { zones, fetchZones } = useZoneStore();
@@ -49,29 +76,29 @@ export default function TambahAsetPage() {
 
   // State Spesifikasi Hanggar (Aviation Airside - Fasilitas Tertutup)
   const [spesifikasiHanggar, setSpesifikasiHanggar] = useState({
-    kapasitas_pesawat: '3 Pesawat Narrow Body (Boeing 737 / Airbus A320)',
-    jenis_pesawat: 'Boeing 737, ATR 72, Twin Otter, Caravan, Helicopter',
-    tinggi_bangunan: '20 Meter',
-    pintu_hanggar: 'Motorized Sliding Door (Lebar 45m)',
-    apron_connection: 'Akses Langsung ke Taxiway Alpha',
-    fasilitas_listrik: '30.000 VA (3 Phase)',
-    fasilitas_air: 'PAM & Sumur Bor',
-    fire_safety: 'Hydrant, Fire Extinguisher, Smoke Detector, Foam Sprinkler',
-    workshop: 'Tersedia 2 Ruang (200 m²)',
-    office: 'Tersedia (1 Ruang Manager, 1 Staff)',
-    storage: 'Gudang Suku Cadang (100 m²)',
-    toilet: '4 Toilet Standar',
-    fasilitas_lainnya: 'CCTV 24 Jam Terintegrasi'
+    kapasitas_pesawat: '',
+    jenis_pesawat: '',
+    tinggi_bangunan: '',
+    pintu_hanggar: '',
+    apron_connection: '',
+    fasilitas_listrik: '',
+    fasilitas_air: '',
+    fire_safety: '',
+    workshop: '',
+    office: '',
+    storage: '',
+    toilet: '',
+    fasilitas_lainnya: ''
   });
 
   // State Spesifikasi Apron (Sesuai 6 Field Schema DB)
   const [spesifikasiApron, setSpesifikasiApron] = useState({
-    kapasitas_parking_stand: '4 Stand Pesawat',
-    tipe_perkerasan: 'Rigid Pavement (PCN 70/R/C/W/T)',
-    penerangan: 'Floodlight Apron LED',
-    fasilitas_ground: 'Ground Power Unit (GPU) Area, Pushback Area',
-    keamanan: 'Akses Terbatas Airside, CCTV 24 Jam',
-    fire_safety: 'Akses Langsung PKP-PK'
+    kapasitas_parking_stand: '',
+    tipe_perkerasan: '',
+    penerangan: '',
+    fasilitas_ground: '',
+    keamanan: '',
+    fire_safety: ''
   });
 
   // State Spesifikasi Ruangan (Sesuai 10 Field Schema DB & RoomListSection)
@@ -79,13 +106,13 @@ export default function TambahAsetPage() {
     lokasi_zona: 'Di Dalam Terminal',
     tipe_ruangan: 'Tertutup',
     fasilitas_ac: true,
-    fasilitas_listrik: '2.200 VA',
-    fasilitas_air: 'PAM',
+    fasilitas_listrik: '',
+    fasilitas_air: '',
     koneksi_internet: 'Tersedia (LAN & WiFi)',
-    furniture: 'Meja kerja, Kursi, Lemari arsip',
-    toilet: 'Toilet Umum Terminal',
-    keamanan: 'CCTV Koridor, Kunci Elektronik',
-    fasilitas_lainnya: 'Akses Parkir Terminal'
+    furniture: '',
+    toilet: '',
+    keamanan: '',
+    fasilitas_lainnya: ''
   });
 
   // Set default bandara Mozes Kilangin ketika airports berhasil dimuat jika belum dipilih
@@ -97,17 +124,6 @@ export default function TambahAsetPage() {
       }
     }
   }, [airports, formData.airport_id]);
-
-  // Set default zona ketika bandara dipilih jika belum dipilih
-  useEffect(() => {
-    if (formData.airport_id && !formData.zone_id && zones && zones.length > 0) {
-      const airportIdInt = parseInt(formData.airport_id);
-      const matchingZones = zones.filter(z => z.airport_id === airportIdInt);
-      if (matchingZones.length > 0) {
-        setFormData(prev => ({ ...prev, zone_id: matchingZones[0].id.toString() }));
-      }
-    }
-  }, [formData.airport_id, formData.zone_id, zones]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -204,106 +220,6 @@ export default function TambahAsetPage() {
     }
   };
 
-  // Helper untuk mengisi data simulasi sesuai jenis aset yang dipilih
-  const handleFillDummy = () => {
-    const mozes = (airports || []).find(a => a.kode_bandara === 'TIM' || (a.nama_bandara || '').toLowerCase().includes('mozes'));
-    const airportId = mozes ? mozes.id.toString() : (airports[0]?.id?.toString() || '');
-
-    const firstZone = (zones || []).find(z => z.airport_id === parseInt(airportId));
-    const zoneId = firstZone ? firstZone.id.toString() : '';
-    const randomNum = Math.floor(Math.random() * 900 + 100);
-
-    if (formData.jenis_aset === 'Hanggar') {
-      setFormData({
-        kode_aset: `TIM-HGR-${randomNum}`,
-        jenis_aset: 'Hanggar',
-        nama_aset: `Hanggar Perawatan Armada Mozes ${randomNum}`,
-        lokasi: 'Sisi Timur Apron, Bandara Mozes Kilangin',
-        airport_id: airportId,
-        zone_id: zoneId,
-        koordinat_gis: '-4.529243, 136.885121',
-        luas: '2700',
-        satuan: 'm²',
-        kapasitas: '3 Pesawat Narrow Body',
-        kondisi: 'Baik',
-        status: 'Available',
-        master_tariff_id: '',
-        dokumen_kepemilikan: 'SHM-UPBU-MZK-2023',
-      });
-      setSpesifikasiHanggar({
-        kapasitas_pesawat: '3 Pesawat Narrow Body (Boeing 737 / Airbus A320)',
-        jenis_pesawat: 'Boeing 737, ATR 72, Twin Otter, Caravan, Helicopter',
-        tinggi_bangunan: '22 Meter',
-        pintu_hanggar: 'Motorized Sliding Door (Lebar 45m)',
-        apron_connection: 'Akses Langsung ke Taxiway Alpha',
-        fasilitas_listrik: '30.000 VA (3 Phase)',
-        fasilitas_air: 'PAM & Sumur Bor',
-        fire_safety: 'Hydrant, Fire Extinguisher, Smoke Detector, Foam Sprinkler',
-        workshop: 'Tersedia 2 Ruang (200 m²)',
-        office: 'Tersedia (1 Ruang Manager, 1 Staff)',
-        storage: 'Gudang Suku Cadang (100 m²)',
-        toilet: '4 Toilet Standar',
-        fasilitas_lainnya: 'CCTV 24 Jam Terintegrasi'
-      });
-    } else if (formData.jenis_aset === 'Apron') {
-      setFormData({
-        kode_aset: `TIM-APRN-${randomNum}`,
-        jenis_aset: 'Apron',
-        nama_aset: `Pelataran Parkir Apron Mozes ${randomNum}`,
-        lokasi: 'Airside Sisi Selatan Runway, Bandara Mozes Kilangin',
-        airport_id: airportId,
-        zone_id: zoneId,
-        koordinat_gis: '-4.528150, 136.887200',
-        luas: '5000',
-        satuan: 'm²',
-        kapasitas: '4 Parking Stand Pesawat',
-        kondisi: 'Baik',
-        status: 'Available',
-        master_tariff_id: '',
-        dokumen_kepemilikan: 'HPL-KEMENHUB-UPBU-2022',
-      });
-      setSpesifikasiApron({
-        kapasitas_parking_stand: '4 Stand Pesawat',
-        tipe_perkerasan: 'Rigid Pavement (PCN 70/R/C/W/T)',
-        penerangan: 'Floodlight Apron LED',
-        fasilitas_ground: 'Ground Power Unit (GPU) Area, Pushback Area',
-        keamanan: 'Akses Terbatas Airside, CCTV 24 Jam',
-        fire_safety: 'Akses Langsung PKP-PK'
-      });
-    } else {
-      setFormData({
-        kode_aset: `TIM-RMG-${randomNum}`,
-        jenis_aset: 'Ruangan',
-        nama_aset: `Ruang Kantor Tenant Terminal ${randomNum}`,
-        lokasi: 'Lantai 1, Terminal Keberangkatan Penumpang',
-        airport_id: airportId,
-        zone_id: zoneId,
-        koordinat_gis: '-4.526800, 136.889100',
-        luas: '48',
-        satuan: 'm²',
-        kapasitas: '10-12 Orang',
-        kondisi: 'Baik',
-        status: 'Available',
-        master_tariff_id: '',
-        dokumen_kepemilikan: 'SIP-GEDUNG-TERMINAL-2023',
-      });
-      setSpesifikasiRuangan({
-        lokasi_zona: 'Di Dalam Terminal',
-        tipe_ruangan: 'Tertutup',
-        fasilitas_ac: true,
-        fasilitas_listrik: '2.200 VA',
-        fasilitas_air: 'PAM',
-        koneksi_internet: 'Tersedia (LAN & WiFi)',
-        furniture: 'Meja kerja, Kursi, Lemari arsip',
-        toilet: '1 Toilet',
-        keamanan: 'CCTV Koridor, Kunci Elektronik',
-        fasilitas_lainnya: 'Akses Parkir Terminal'
-      });
-    }
-
-    toast.success(`Data dummy aset ${formData.jenis_aset} berhasil dimuat!`);
-  };
-
   const isHanggar = formData.jenis_aset === 'Hanggar';
   const isApron = formData.jenis_aset === 'Apron';
   const isRuangan = formData.jenis_aset === 'Ruangan';
@@ -363,9 +279,9 @@ export default function TambahAsetPage() {
       : 'Spesifikasi Ruangan';
 
   const tabs = [
-    { id: 1, title: 'Informasi Dasar', icon: Building },
-    { id: 2, title: 'Dimensi & Pengelolaan', icon: MapPin },
-    { id: 3, title: tab3Title, icon: CheckCircle }
+    { id: 1, title: 'Informasi Dasar' },
+    { id: 2, title: 'Dimensi & Pengelolaan' },
+    { id: 3, title: tab3Title }
   ];
 
   const handleNext = () => {
@@ -380,212 +296,222 @@ export default function TambahAsetPage() {
     <div className="p-4 bg-[#ecf0f5] min-h-full font-sans">
       <header className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-3 mb-4">
         <div>
-          <h1 className="text-[22px] sm:text-[24px] font-normal text-[#333] flex items-center gap-2">
+          <h1 className="text-[22px] sm:text-[24px] font-normal text-[#333] flex items-center gap-2.5">
             Tambah Aset Baru
-            <span className="text-xs bg-[#3c8dbc] text-white px-2.5 py-0.5 rounded font-mono font-bold uppercase tracking-wider">
+            <span className="text-[11px] bg-[#3c8dbc] text-white px-2.5 py-0.5 rounded font-mono font-bold uppercase tracking-wider">
               {formData.jenis_aset}
             </span>
+            <small className="text-[13px] text-[#777] font-light hidden md:inline">
+              Registrasi Fasilitas Bandara Mozes Kilangin
+            </small>
           </h1>
-          <p className="text-xs text-[#777] mt-0.5">
+          <p className="text-xs text-[#777] mt-0.5 md:hidden">
             Daftarkan fasilitas bandara ke dalam basis data aset daerah Kabupaten Mimika
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button 
-            onClick={handleFillDummy}
-            type="button"
-            className="bg-[#f39c12] hover:bg-[#e67e22] text-white px-3 py-1.5 text-[12px] font-bold transition-colors flex items-center shadow-2xs rounded-xs uppercase tracking-wider"
-            title="Isi otomatis dengan data simulasi yang valid"
-          >
-            <Zap className="w-4 h-4 mr-1.5" /> Isi Data Simulasi {formData.jenis_aset}
-          </button>
-          <Link
-            href="/admin/aset"
-            className="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-3 py-1.5 text-[12px] font-bold transition-colors flex items-center shadow-2xs rounded-xs"
-          >
-            <ArrowLeft className="w-4 h-4 mr-1" /> Kembali
-          </Link>
-        </div>
+        <Link
+          href="/admin/aset"
+          className="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-3.5 py-1.5 text-[12px] font-bold transition-colors flex items-center gap-1.5 shadow-2xs rounded-md"
+        >
+          <ArrowLeft className="w-4 h-4" /> Kembali
+        </Link>
       </header>
 
-      <div className="bg-white shadow-sm border border-slate-200 rounded-xs overflow-hidden">
+      <div className="bg-white shadow-sm border border-slate-200 rounded-lg overflow-hidden">
         
         {/* WIZARD HEADER STEPPER */}
-        <div className="bg-[#f4f4f4] border-b border-[#d2d6de]">
+        <div className="bg-[#f7f9fc] border-b border-[#d2d6de]">
           <div className="flex">
             {tabs.map((tab) => {
-              const Icon = tab.icon;
               const isActive = activeTab === tab.id;
               const isPast = activeTab > tab.id;
               return (
-                <div 
+                <button
                   key={tab.id}
+                  type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex-1 py-3.5 px-3 sm:px-6 flex flex-col items-center justify-center border-t-[3px] cursor-pointer transition-colors
-                    ${isActive ? 'border-[#3c8dbc] bg-white text-[#3c8dbc]' : 'border-transparent text-gray-500 hover:bg-gray-100'}`}
+                  className={`flex-1 py-3.5 px-3 sm:px-6 flex items-center justify-center gap-2.5 border-t-[3px] cursor-pointer transition-all
+                    ${isActive
+                      ? 'border-[#3c8dbc] bg-white text-[#3c8dbc]'
+                      : isPast
+                        ? 'border-[#00a65a] bg-emerald-50/40 text-[#00a65a]'
+                        : 'border-transparent text-slate-500 hover:bg-slate-100/70'}`}
                 >
-                  <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center mb-1.5 text-xs font-bold
-                    ${isActive ? 'bg-[#3c8dbc] text-white' : isPast ? 'bg-[#00a65a] text-white' : 'bg-gray-300 text-gray-600'}`}>
+                  <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-xs font-bold transition-colors
+                    ${isActive ? 'bg-[#3c8dbc] text-white shadow-xs' : isPast ? 'bg-[#00a65a] text-white' : 'bg-slate-200 text-slate-600'}`}>
                     {isPast ? <CheckCircle className="w-4 h-4" /> : tab.id}
                   </div>
-                  <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-center">{tab.title}</span>
-                </div>
+                  <div className="hidden sm:block text-left">
+                    <div className="text-[10px] font-mono uppercase tracking-wider opacity-70">Langkah {tab.id}</div>
+                    <div className="text-xs font-bold uppercase tracking-wider">{tab.title}</div>
+                  </div>
+                </button>
               );
             })}
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="p-4 sm:p-7">
-          
-          {/* TAB 1: Informasi Dasar */}
-          {activeTab === 1 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in slide-in-from-right-2 duration-200">
-              <div className="space-y-4">
-                {/* 1. Kategori Jenis Aset (HANYA 3 PILIHAN) */}
-                <div className="bg-blue-50/50 p-3.5 border-l-4 border-[#3c8dbc] rounded-xs space-y-1">
-                  <label className="block text-[13px] font-bold text-slate-900 mb-1">
-                    Kategori / Jenis Fasilitas <span className="text-red-500">*</span>
-                  </label>
-                  <div className="grid grid-cols-3 gap-2">
-                    {(['Hanggar', 'Apron', 'Ruangan'] as JenisAsetOption[]).map((cat) => {
-                      const isSelected = formData.jenis_aset === cat;
-                      return (
-                        <button
-                          key={cat}
-                          type="button"
-                          onClick={() => handleChange({ target: { name: 'jenis_aset', value: cat } } as any)}
-                          className={`py-2 px-3 text-xs font-bold rounded-xs border text-center transition-all flex items-center justify-center gap-1.5 ${
-                            isSelected
-                              ? 'bg-[#3c8dbc] text-white border-[#3c8dbc] shadow-xs'
-                              : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
-                          }`}
-                        >
-                          {cat === 'Hanggar' && <Building className="w-3.5 h-3.5" />}
-                          {cat === 'Apron' && <Plane className="w-3.5 h-3.5" />}
-                          {cat === 'Ruangan' && <DoorOpen className="w-3.5 h-3.5" />}
-                          {cat}
-                        </button>
-                      );
-                    })}
+            
+            {/* TAB 1: Informasi Dasar */}
+            {activeTab === 1 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in slide-in-from-right-2 duration-200">
+                <div className="space-y-4">
+                  {/* 1. Kategori Jenis Aset (HANYA 3 PILIHAN) */}
+                  <div className="bg-sky-50/60 p-4 border border-sky-200/80 rounded-xl space-y-2">
+                    <label className="block text-[13px] font-bold text-slate-900">
+                      Kategori / Jenis Fasilitas <span className="text-red-500">*</span>
+                    </label>
+                    <div className="grid grid-cols-3 gap-2.5">
+                      {(['Hanggar', 'Apron', 'Ruangan'] as JenisAsetOption[]).map((cat) => {
+                        const isSelected = formData.jenis_aset === cat;
+                        return (
+                          <button
+                            key={cat}
+                            type="button"
+                            onClick={() => handleChange({ target: { name: 'jenis_aset', value: cat } } as any)}
+                            className={`py-2.5 px-3 text-xs font-bold rounded-lg border text-center transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                              isSelected
+                                ? 'bg-[#3c8dbc] text-white border-[#3c8dbc] shadow-sm'
+                                : 'bg-white text-slate-700 border-slate-200 hover:border-[#3c8dbc]/50 hover:bg-sky-50/40'
+                            }`}
+                          >
+                            {cat === 'Hanggar' && <Building className="w-3.5 h-3.5" />}
+                            {cat === 'Apron' && <Plane className="w-3.5 h-3.5" />}
+                            {cat === 'Ruangan' && <DoorOpen className="w-3.5 h-3.5" />}
+                            {cat}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <p className="text-[11px] text-slate-500">
+                      Sistem MARS membagi pengelolaan fasilitas ke dalam 3 entitas utama: <strong>Hanggar</strong>, <strong>Apron</strong>, dan <strong>Ruangan</strong>.
+                    </p>
                   </div>
-                  <p className="text-[11px] text-slate-500 mt-1">
-                    Sistem MARS membagi pengelolaan fasilitas ke dalam 3 entitas utama: <strong>Hanggar</strong>, <strong>Apron</strong>, dan <strong>Ruangan</strong>.
-                  </p>
-                </div>
 
-                {/* 2. Kode Aset */}
-                <div>
-                  <label className="block text-[13px] font-bold text-[#333] mb-1">
-                    Asset ID / Kode Aset <span className="text-red-500">*</span>
-                  </label>
-                  <input 
-                    required 
-                    type="text" 
-                    name="kode_aset" 
-                    value={formData.kode_aset} 
-                    onChange={handleChange} 
-                    className="w-full border border-[#d2d6de] px-3.5 py-2 text-[13.5px] font-mono outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                    placeholder={isHanggar ? "Contoh: TIM-HGR-01" : isApron ? "Contoh: TIM-APRN-01" : "Contoh: TIM-RMG-01"} 
-                  />
-                  <p className="text-[11px] text-[#777] mt-0.5">Identitas unik aset dalam inventaris bandara.</p>
-                </div>
+                  {/* 2. Kode Aset */}
+                  <div>
+                    <label className="block text-[13px] font-semibold text-slate-700 mb-1.5">
+                      Asset ID / Kode Aset <span className="text-red-500">*</span>
+                    </label>
+                    <input 
+                      required 
+                      type="text" 
+                      name="kode_aset" 
+                      value={formData.kode_aset} 
+                      onChange={handleChange} 
+                      className="w-full rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm font-mono outline-none focus:border-[#3c8dbc] focus:ring-2 focus:ring-[#3c8dbc]/15 bg-white transition-all" 
+                      placeholder={isHanggar ? "Contoh: TIM-HGR-01" : isApron ? "Contoh: TIM-APRN-01" : "Contoh: TIM-RMG-01"} 
+                    />
+                    <p className="text-[11px] text-slate-400 mt-1">Identitas unik aset dalam inventaris bandara.</p>
+                  </div>
 
-                {/* 3. Nama Aset */}
-                <div>
-                  <label className="block text-[13px] font-bold text-[#333] mb-1">
-                    Nama Aset &amp; Fasilitas <span className="text-red-500">*</span>
-                  </label>
-                  <input 
-                    required 
-                    type="text" 
-                    name="nama_aset" 
-                    value={formData.nama_aset} 
-                    onChange={handleChange} 
-                    className="w-full border border-[#d2d6de] px-3.5 py-2 text-[13.5px] outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                    placeholder={isHanggar ? "Contoh: Hanggar Mozes Kilangin" : isApron ? "Contoh: Apron Mozes Kilangin" : "Contoh: Ruang Kantor Terminal Keberangkatan"} 
-                  />
+                  {/* 3. Nama Aset */}
+                  <div>
+                    <label className="block text-[13px] font-semibold text-slate-700 mb-1.5">
+                      Nama Aset &amp; Fasilitas <span className="text-red-500">*</span>
+                    </label>
+                    <input 
+                      required 
+                      type="text" 
+                      name="nama_aset" 
+                      value={formData.nama_aset} 
+                      onChange={handleChange} 
+                      className="w-full rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#3c8dbc] focus:ring-2 focus:ring-[#3c8dbc]/15 bg-white transition-all" 
+                      placeholder={isHanggar ? "Contoh: Hanggar Mozes Kilangin" : isApron ? "Contoh: Apron Mozes Kilangin" : "Contoh: Ruang Kantor Terminal Keberangkatan"} 
+                    />
+                  </div>
+                </div>
+                
+                <div className="space-y-4">
+                  {/* 4. Bandara */}
+                  <div>
+                    <label className="block text-[13px] font-semibold text-slate-700 mb-1.5">
+                      Bandara <span className="text-red-500">*</span>
+                    </label>
+                    <select 
+                      required 
+                      name="airport_id" 
+                      value={formData.airport_id} 
+                      onChange={handleChange} 
+                      className="w-full rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#3c8dbc] focus:ring-2 focus:ring-[#3c8dbc]/15 bg-white transition-all"
+                    >
+                      <option value="">-- Pilih Bandara --</option>
+                      {(airports || []).map(airport => (
+                        <option key={airport.id} value={airport.id}>
+                          {airport.kode_bandara} - {airport.nama_bandara}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* 5. Zona Bandara */}
+                  <div>
+                    <label className="block text-[13px] font-semibold text-slate-700 mb-1.5">
+                      Zona Bandara <span className="text-red-500">*</span>
+                    </label>
+                    <select 
+                      required 
+                      name="zone_id" 
+                      value={formData.zone_id} 
+                      onChange={handleChange} 
+                      className="w-full rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#3c8dbc] focus:ring-2 focus:ring-[#3c8dbc]/15 bg-white transition-all disabled:bg-slate-50" 
+                      disabled={!formData.airport_id}
+                    >
+                      <option value="">-- Pilih Zona --</option>
+                      {(filteredZones || []).map(zone => (
+                        <option key={zone.id} value={zone.id}>
+                          {zone.nama_zona} ({zone.kode_zona})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* 6. Deskripsi Lokasi */}
+                  <div>
+                    <label className="block text-[13px] font-semibold text-slate-700 mb-1.5">
+                      Lokasi / Deskripsi Area <span className="text-red-500">*</span>
+                    </label>
+                    <input 
+                      required 
+                      type="text" 
+                      name="lokasi" 
+                      value={formData.lokasi} 
+                      onChange={handleChange} 
+                      className="w-full rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#3c8dbc] focus:ring-2 focus:ring-[#3c8dbc]/15 bg-white transition-all" 
+                      placeholder={isHanggar ? "Contoh: Sisi Timur Apron" : isApron ? "Contoh: Airside Mozes Kilangin" : "Contoh: Lantai 1, Terminal Penumpang"} 
+                    />
+                  </div>
+
+                  {/* 7. Koordinat GIS */}
+                  <div>
+                    <label className="block text-[13px] font-semibold text-slate-700 mb-1.5">
+                      Koordinat GIS Spasial (Latitude, Longitude)
+                    </label>
+                    <div className="flex gap-2">
+                      <input 
+                        type="text" 
+                        name="koordinat_gis" 
+                        value={formData.koordinat_gis} 
+                        onChange={handleChange} 
+                        className="flex-1 rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm font-mono outline-none focus:border-[#3c8dbc] focus:ring-2 focus:ring-[#3c8dbc]/15 bg-white transition-all" 
+                        placeholder="Klik 'Pilih dari GIS' atau isi manual..." 
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowGisPicker(true)}
+                        className="px-4 py-2.5 rounded-lg bg-[#3c8dbc] hover:bg-[#357ca5] text-white text-xs font-bold flex items-center gap-1.5 shrink-0 transition-all cursor-pointer shadow-xs"
+                      >
+                        <MapPin className="w-3.5 h-3.5" />
+                        Pilih dari GIS
+                      </button>
+                    </div>
+                    <p className="text-[11px] text-slate-400 mt-1">Klik tombol Pilih dari GIS untuk menandai posisi {formData.jenis_aset} langsung di peta satelit.</p>
+                  </div>
                 </div>
               </div>
-              
-              <div className="space-y-4">
-                {/* 4. Bandara */}
-                <div>
-                  <label className="block text-[13px] font-bold text-[#333] mb-1">
-                    Bandara <span className="text-red-500">*</span>
-                  </label>
-                  <select 
-                    required 
-                    name="airport_id" 
-                    value={formData.airport_id} 
-                    onChange={handleChange} 
-                    className="w-full border border-[#d2d6de] px-3.5 py-2 text-[13.5px] outline-none focus:border-[#3c8dbc] bg-white"
-                  >
-                    <option value="">-- Pilih Bandara --</option>
-                    {(airports || []).map(airport => (
-                      <option key={airport.id} value={airport.id}>
-                        {airport.kode_bandara} - {airport.nama_bandara}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* 5. Zona Bandara */}
-                <div>
-                  <label className="block text-[13px] font-bold text-[#333] mb-1">
-                    Zona Bandara <span className="text-red-500">*</span>
-                  </label>
-                  <select 
-                    required 
-                    name="zone_id" 
-                    value={formData.zone_id} 
-                    onChange={handleChange} 
-                    className="w-full border border-[#d2d6de] px-3.5 py-2 text-[13.5px] outline-none focus:border-[#3c8dbc] bg-white" 
-                    disabled={!formData.airport_id}
-                  >
-                    <option value="">-- Pilih Zona --</option>
-                    {(filteredZones || []).map(zone => (
-                      <option key={zone.id} value={zone.id}>
-                        {zone.nama_zona} ({zone.kode_zona})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* 6. Deskripsi Lokasi */}
-                <div>
-                  <label className="block text-[13px] font-bold text-[#333] mb-1">
-                    Lokasi / Deskripsi Area <span className="text-red-500">*</span>
-                  </label>
-                  <input 
-                    required 
-                    type="text" 
-                    name="lokasi" 
-                    value={formData.lokasi} 
-                    onChange={handleChange} 
-                    className="w-full border border-[#d2d6de] px-3.5 py-2 text-[13.5px] outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                    placeholder={isHanggar ? "Contoh: Sisi Timur Apron" : isApron ? "Contoh: Airside Mozes Kilangin" : "Contoh: Lantai 1, Terminal Penumpang"} 
-                  />
-                </div>
-
-                {/* 7. Koordinat GIS */}
-                <div>
-                  <label className="block text-[13px] font-bold text-[#333] mb-1">
-                    Koordinat GIS Spasial (Latitude, Longitude)
-                  </label>
-                  <input 
-                    type="text" 
-                    name="koordinat_gis" 
-                    value={formData.koordinat_gis} 
-                    onChange={handleChange} 
-                    className="w-full border border-[#d2d6de] px-3.5 py-2 text-[13.5px] font-mono outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                    placeholder="Contoh: -4.529243, 136.885121" 
-                  />
-                  <p className="text-[11px] text-[#777] mt-0.5">Digunakan untuk penempatan pin pada Peta Spasial GIS.</p>
-                </div>
-              </div>
-            </div>
-          )}
+            )}
 
           {/* TAB 2: Dimensi & Pengelolaan */}
           {activeTab === 2 && (
@@ -726,161 +652,19 @@ export default function TambahAsetPage() {
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 text-xs">
-                    <div>
-                      <label className="block font-bold text-slate-700 mb-1">Kapasitas Armada Pesawat</label>
-                      <input 
-                        type="text" 
-                        name="kapasitas_pesawat" 
-                        value={spesifikasiHanggar.kapasitas_pesawat} 
-                        onChange={handleSpesifikasiHanggarChange} 
-                        className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: 3 Pesawat Narrow Body (Boeing 737 / Airbus A320)" 
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block font-bold text-slate-700 mb-1">Jenis / Tipe Armada yang Diterima</label>
-                      <input 
-                        type="text" 
-                        name="jenis_pesawat" 
-                        value={spesifikasiHanggar.jenis_pesawat} 
-                        onChange={handleSpesifikasiHanggarChange} 
-                        className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: Boeing 737, ATR 72, Twin Otter, Caravan, Helicopter" 
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block font-bold text-slate-700 mb-1">Tinggi Bangunan (Clear Height)</label>
-                      <input 
-                        type="text" 
-                        name="tinggi_bangunan" 
-                        value={spesifikasiHanggar.tinggi_bangunan} 
-                        onChange={handleSpesifikasiHanggarChange} 
-                        className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: 20 Meter" 
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block font-bold text-slate-700 mb-1">Pintu Hanggar (Tipe &amp; Lebar)</label>
-                      <input 
-                        type="text" 
-                        name="pintu_hanggar" 
-                        value={spesifikasiHanggar.pintu_hanggar} 
-                        onChange={handleSpesifikasiHanggarChange} 
-                        className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: Motorized Sliding Door (Lebar 45m)" 
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block font-bold text-slate-700 mb-1">Akses Apron / Koneksi Taxiway</label>
-                      <input 
-                        type="text" 
-                        name="apron_connection" 
-                        value={spesifikasiHanggar.apron_connection} 
-                        onChange={handleSpesifikasiHanggarChange} 
-                        className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: Akses Langsung ke Taxiway Alpha" 
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block font-bold text-slate-700 mb-1">Fasilitas Daya Listrik</label>
-                      <input 
-                        type="text" 
-                        name="fasilitas_listrik" 
-                        value={spesifikasiHanggar.fasilitas_listrik} 
-                        onChange={handleSpesifikasiHanggarChange} 
-                        className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: 30.000 VA (3 Phase)" 
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block font-bold text-slate-700 mb-1">Suplai Air Bersih</label>
-                      <input 
-                        type="text" 
-                        name="fasilitas_air" 
-                        value={spesifikasiHanggar.fasilitas_air} 
-                        onChange={handleSpesifikasiHanggarChange} 
-                        className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: PAM & Sumur Bor" 
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block font-bold text-slate-700 mb-1">Fire Safety &amp; Pemadam Kebakaran</label>
-                      <input 
-                        type="text" 
-                        name="fire_safety" 
-                        value={spesifikasiHanggar.fire_safety} 
-                        onChange={handleSpesifikasiHanggarChange} 
-                        className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: Hydrant, Fire Extinguisher, Smoke Detector, Foam Sprinkler" 
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block font-bold text-slate-700 mb-1">Bengkel / Workshop</label>
-                      <input 
-                        type="text" 
-                        name="workshop" 
-                        value={spesifikasiHanggar.workshop} 
-                        onChange={handleSpesifikasiHanggarChange} 
-                        className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: Tersedia 2 Ruang (200 m²)" 
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block font-bold text-slate-700 mb-1">Ruang Office Internal</label>
-                      <input 
-                        type="text" 
-                        name="office" 
-                        value={spesifikasiHanggar.office} 
-                        onChange={handleSpesifikasiHanggarChange} 
-                        className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: Tersedia (1 Ruang Manager, 1 Staff)" 
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block font-bold text-slate-700 mb-1">Gudang / Ruang Penyimpanan</label>
-                      <input 
-                        type="text" 
-                        name="storage" 
-                        value={spesifikasiHanggar.storage} 
-                        onChange={handleSpesifikasiHanggarChange} 
-                        className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: Gudang Suku Cadang (100 m²)" 
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block font-bold text-slate-700 mb-1">Fasilitas Toilet</label>
-                      <input 
-                        type="text" 
-                        name="toilet" 
-                        value={spesifikasiHanggar.toilet} 
-                        onChange={handleSpesifikasiHanggarChange} 
-                        className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: 4 Toilet Standar" 
-                      />
-                    </div>
-
-                    <div className="md:col-span-3">
-                      <label className="block font-bold text-slate-700 mb-1">Fasilitas &amp; Catatan Pendukung Lainnya</label>
-                      <input 
-                        type="text" 
-                        name="fasilitas_lainnya" 
-                        value={spesifikasiHanggar.fasilitas_lainnya} 
-                        onChange={handleSpesifikasiHanggarChange} 
-                        className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: CCTV 24 Jam Terintegrasi, Ground Power Supply Ready, Kompresor Angin" 
-                      />
-                    </div>
+                    {HANGGAR_SPEC_FIELDS.map((field) => (
+                      <div key={field.name} className={'fullSpan' in field && field.fullSpan ? 'md:col-span-3' : ''}>
+                        <label className="block font-bold text-slate-700 mb-1">{field.label}</label>
+                        <input
+                          type="text"
+                          name={field.name}
+                          value={spesifikasiHanggar[field.name]}
+                          onChange={handleSpesifikasiHanggarChange}
+                          className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] focus:ring-2 focus:ring-[#3c8dbc]/15 bg-white transition-all"
+                          placeholder={field.placeholder}
+                        />
+                      </div>
+                    ))}
                   </div>
                 </div>
               )}
@@ -898,77 +682,19 @@ export default function TambahAsetPage() {
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 text-xs">
-                    <div>
-                      <label className="block font-bold text-slate-700 mb-1">Kapasitas Parking Stand</label>
-                      <input 
-                        type="text" 
-                        name="kapasitas_parking_stand" 
-                        value={spesifikasiApron.kapasitas_parking_stand} 
-                        onChange={handleSpesifikasiApronChange} 
-                        className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: 4 Stand Pesawat" 
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block font-bold text-slate-700 mb-1">Tipe Perkerasan (PCN)</label>
-                      <input 
-                        type="text" 
-                        name="tipe_perkerasan" 
-                        value={spesifikasiApron.tipe_perkerasan} 
-                        onChange={handleSpesifikasiApronChange} 
-                        className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: Rigid Pavement (PCN 70/R/C/W/T)" 
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block font-bold text-slate-700 mb-1">Penerangan Apron</label>
-                      <input 
-                        type="text" 
-                        name="penerangan" 
-                        value={spesifikasiApron.penerangan} 
-                        onChange={handleSpesifikasiApronChange} 
-                        className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: Floodlight Apron LED" 
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block font-bold text-slate-700 mb-1">Fasilitas Ground</label>
-                      <input 
-                        type="text" 
-                        name="fasilitas_ground" 
-                        value={spesifikasiApron.fasilitas_ground} 
-                        onChange={handleSpesifikasiApronChange} 
-                        className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: Ground Power Unit (GPU) Area, Pushback Area" 
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block font-bold text-slate-700 mb-1">Keamanan</label>
-                      <input 
-                        type="text" 
-                        name="keamanan" 
-                        value={spesifikasiApron.keamanan} 
-                        onChange={handleSpesifikasiApronChange} 
-                        className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: Akses Terbatas Airside, CCTV 24 Jam" 
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block font-bold text-slate-700 mb-1">Fire Safety</label>
-                      <input 
-                        type="text" 
-                        name="fire_safety" 
-                        value={spesifikasiApron.fire_safety} 
-                        onChange={handleSpesifikasiApronChange} 
-                        className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: Akses Langsung PKP-PK" 
-                      />
-                    </div>
+                    {APRON_SPEC_FIELDS.map((field) => (
+                      <div key={field.name}>
+                        <label className="block font-bold text-slate-700 mb-1">{field.label}</label>
+                        <input
+                          type="text"
+                          name={field.name}
+                          value={spesifikasiApron[field.name]}
+                          onChange={handleSpesifikasiApronChange}
+                          className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] focus:ring-2 focus:ring-[#3c8dbc]/15 bg-white transition-all"
+                          placeholder={field.placeholder}
+                        />
+                      </div>
+                    ))}
                   </div>
                 </div>
               )}
@@ -1124,14 +850,14 @@ export default function TambahAsetPage() {
               <button 
                 type="button" 
                 onClick={handlePrev} 
-                className="px-5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold uppercase tracking-wider text-xs transition-colors flex items-center shadow-2xs rounded-xs"
+                className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold uppercase tracking-wider text-xs transition-colors flex items-center rounded-lg cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4 mr-1.5" /> Sebelumnya
               </button>
             ) : (
               <Link 
                 href="/admin/aset" 
-                className="px-5 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-600 font-bold uppercase tracking-wider text-xs transition-colors flex items-center shadow-2xs rounded-xs"
+                className="px-5 py-2.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 font-bold uppercase tracking-wider text-xs transition-colors flex items-center rounded-lg"
               >
                 Batal
               </Link>
@@ -1141,7 +867,7 @@ export default function TambahAsetPage() {
               <button 
                 type="button" 
                 onClick={handleNext} 
-                className="px-5 py-2 bg-[#3c8dbc] hover:bg-[#367fa9] text-white font-bold uppercase tracking-wider text-xs transition-colors flex items-center shadow-2xs rounded-xs"
+                className="px-5 py-2.5 bg-[#3c8dbc] hover:bg-[#357ca5] text-white font-bold uppercase tracking-wider text-xs transition-colors flex items-center shadow-sm rounded-lg cursor-pointer"
               >
                 Selanjutnya <ChevronRight className="w-4 h-4 ml-1.5" />
               </button>
@@ -1149,7 +875,7 @@ export default function TambahAsetPage() {
               <button 
                 type="submit" 
                 disabled={loading} 
-                className="px-6 py-2 bg-[#00a65a] hover:bg-[#008d4c] text-white font-bold uppercase tracking-wider text-xs transition-colors flex items-center shadow-sm rounded-xs disabled:opacity-70"
+                className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold uppercase tracking-wider text-xs transition-colors flex items-center shadow-sm rounded-lg disabled:opacity-70 cursor-pointer"
               >
                 {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
                 {loading ? 'Menyimpan...' : `Simpan Aset ${formData.jenis_aset}`}
@@ -1159,6 +885,17 @@ export default function TambahAsetPage() {
 
         </form>
       </div>
+
+      <GisCoordinatePickerModal
+        isOpen={showGisPicker}
+        initialCoord={formData.koordinat_gis}
+        assetType={formData.jenis_aset}
+        onClose={() => setShowGisPicker(false)}
+        onSelect={(coord) => {
+          setFormData((prev) => ({ ...prev, koordinat_gis: coord }));
+          toast.success("Koordinat GIS berhasil dipilih!");
+        }}
+      />
     </div>
   );
 }

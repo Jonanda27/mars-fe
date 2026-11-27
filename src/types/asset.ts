@@ -1,5 +1,21 @@
 export type JenisAsetOption = 'Hanggar' | 'Apron' | 'Ruangan';
 
+export interface ActiveAircraftInfo {
+  registration_number: string;
+  jenis_pesawat: string;
+  luas_efektif_m2?: number;
+  tenant_name: string;
+  entry_time?: string | null;
+  parking_location?: string;
+  status: string;
+}
+
+export interface CapacitySummary {
+  totalArea: number;
+  usedArea: number;
+  remainingArea: number;
+}
+
 export interface Asset {
   id: number;
   airport_id?: number | null;
@@ -25,5 +41,7 @@ export interface Asset {
   zones?: any;
   master_tariffs?: any;
   contracts?: any[];
+  active_aircrafts?: ActiveAircraftInfo[];
+  capacity_summary?: CapacitySummary;
 }
 

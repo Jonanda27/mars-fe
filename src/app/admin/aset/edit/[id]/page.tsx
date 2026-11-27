@@ -13,6 +13,7 @@ import { useAirportStore } from '@/store/useAirportStore';
 import { useZoneStore } from '@/store/useZoneStore';
 import { useTariffStore } from '@/store/useTariffStore';
 import { JenisAsetOption } from '@/types/asset';
+import GisCoordinatePickerModal from '@/components/gis/GisCoordinatePickerModal';
 
 export default function EditAsetPage() {
   const router = useRouter();
@@ -22,6 +23,7 @@ export default function EditAsetPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState(1);
+  const [showGisPicker, setShowGisPicker] = useState(false);
 
   const { airports, fetchAirports } = useAirportStore();
   const { zones, fetchZones } = useZoneStore();
@@ -455,13 +457,23 @@ export default function EditAsetPage() {
                   <label className="block text-[13px] font-bold text-[#333] mb-1">
                     Koordinat GIS Spasial
                   </label>
-                  <input 
-                    type="text" 
-                    name="koordinat_gis" 
-                    value={formData.koordinat_gis} 
-                    onChange={handleChange} 
-                    className="w-full border border-[#d2d6de] px-3.5 py-2 text-[13.5px] font-mono outline-none focus:border-[#f39c12] bg-slate-50/50 focus:bg-white" 
-                  />
+                  <div className="flex gap-2">
+                    <input 
+                      type="text" 
+                      name="koordinat_gis" 
+                      value={formData.koordinat_gis} 
+                      onChange={handleChange} 
+                      className="flex-1 border border-[#d2d6de] px-3.5 py-2 text-[13.5px] font-mono outline-none focus:border-[#f39c12] bg-slate-50/50 focus:bg-white" 
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowGisPicker(true)}
+                      className="px-3.5 py-2 bg-[#3c8dbc] hover:bg-[#367fa9] text-white text-xs font-bold flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer shadow-xs"
+                    >
+                      <MapPin className="w-3.5 h-3.5" />
+                      Pilih dari GIS
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1006,6 +1018,17 @@ export default function EditAsetPage() {
 
         </form>
       </div>
+
+      <GisCoordinatePickerModal
+        isOpen={showGisPicker}
+        initialCoord={formData.koordinat_gis}
+        assetType={formData.jenis_aset}
+        onClose={() => setShowGisPicker(false)}
+        onSelect={(coord) => {
+          setFormData((prev) => ({ ...prev, koordinat_gis: coord }));
+          toast.success("Koordinat GIS berhasil diperbarui!");
+        }}
+      />
     </div>
   );
 }

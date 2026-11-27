@@ -1,69 +1,186 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, User, Activity } from "lucide-react";
+import { ChevronLeft, Radar } from "lucide-react";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useGisStore } from "@/store/useGisStore";
+import { useShallow } from "zustand/react/shallow";
+import { assetService } from "@/services/assetService";
 
 export default function GisNavbar() {
-    const { user } = useAuthStore();
-    const { clearPanels, resetMapContext } = useGisStore();
+  const { user } = useAuthStore();
+  const {
+    clearPanels,
+    resetMapContext,
+    showFlightRoutes,
+    showWeatherRadar,
+    showAdsbAircraft,
+    showGroundVehicles,
+    showDayNight,
+    showWindParticles,
+    showMetar,
+    is3D,
+    isGlobe,
+  } = useGisStore(
+    useShallow((s) => ({
+      clearPanels: s.clearPanels,
+      resetMapContext: s.resetMapContext,
+      showFlightRoutes: s.showFlightRoutes,
+      showWeatherRadar: s.showWeatherRadar,
+      showAdsbAircraft: s.showAdsbAircraft,
+      showGroundVehicles: s.showGroundVehicles,
+      showDayNight: s.showDayNight,
+      showWindParticles: s.showWindParticles,
+      showMetar: s.showMetar,
+      is3D: s.is3D,
+      isGlobe: s.isGlobe,
+    }))
+  );
 
-    const handleLogoClick = () => {
-        clearPanels();
-        resetMapContext();
+  const [witTime, setWitTime] = useState<string>("--:--:--");
+  const [zuluTime, setZuluTime] = useState<string>("--:--:--Z");
+  const [counts, setCounts] = useState({ assets: 0, aircrafts: 0 });
+
+  useEffect(() => {
+    const updateClock = () => {
+      const now = new Date();
+      const wit = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Jayapura",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+      }).format(now);
+      const zulu = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "UTC",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+      }).format(now);
+      setWitTime(wit);
+      setZuluTime(`${zulu}Z`);
     };
+    updateClock();
+    const timer = setInterval(updateClock, 1000);
+    return () => clearInterval(timer);
+  }, []);
 
-    const initials = user?.username?.substring(0, 2).toUpperCase() || "AD";
-    const roleLabel = user?.role || "Admin";
+  useEffect(() => {
+    assetService
+      .getAssets()
+      .then((list) => {
+        const aircraftCount = list.reduce(
+          (sum, a) => sum + (a.active_aircrafts?.length || 0),
+          0
+        );
+        setCounts({ assets: list.length, aircrafts: aircraftCount });
+      })
+      .catch(() => {});
+  }, []);
 
-    return (
-        <nav className="absolute top-0 left-0 right-0 h-16 px-6 flex items-center justify-between bg-white/95 backdrop-blur-md border-b border-slate-200 z-50 pointer-events-auto shadow-sm">
+  const handleLogoClick = () => {
+    clearPanels();
+    resetMapContext();
+  };
 
-            {/* KIRI: Back Button & Branding */}
-            <div className="flex items-center gap-5">
-                <Link
-                    href="/admin"
-                    className="group flex items-center gap-2 text-slate-500 hover:text-blue-700 transition-all rounded-none outline-none"
-                    onClick={handleLogoClick}
-                >
-                    <div className="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 group-hover:bg-blue-50 transition-colors">
-                        <ChevronLeft size={18} className="group-hover:-translate-x-0.5 transition-transform" />
-                    </div>
-                    <span className="text-[11px] font-bold uppercase tracking-widest hidden sm:block">
-                        Kembali
-                    </span>
-                </Link>
+  const activeLayersCount =
+    1 +
+    (is3D ? 1 : 0) +
+    (isGlobe ? 1 : 0) +
+    (showFlightRoutes ? 1 : 0) +
+    (showWeatherRadar ? 1 : 0) +
+    (showAdsbAircraft ? 1 : 0) +
+    (showGroundVehicles ? 1 : 0) +
+    (showDayNight ? 1 : 0) +
+    (showWindParticles ? 1 : 0) +
+    (showMetar ? 1 : 0);
 
-                <div className="w-px h-6 bg-slate-200" />
+  const initials = user?.username?.substring(0, 2).toUpperCase() || "AD";
+  const roleLabel = user?.role || "Admin";
 
-                <div className="flex items-center gap-3 cursor-pointer" onClick={handleLogoClick}>
-                    <div className="w-8 h-8 bg-blue-600 rounded-sm flex items-center justify-center">
-                        <Activity className="text-white w-5 h-5" />
-                    </div>
-                    <div className="flex flex-col">
-                        <span className="text-[13px] font-black text-slate-800 tracking-wide uppercase leading-tight">
-                            MARS GIS
-                        </span>
-                        <span className="text-[9px] font-bold text-blue-600 uppercase tracking-widest leading-tight">
-                            Airport Revenue System
-                        </span>
-                    </div>
-                </div>
+  return (
+    <nav className="absolute top-0 left-0 right-0 h-14 px-4 sm:px-5 flex items-center justify-between bg-gradient-to-b from-[#091322]/95 via-[#0b1628]/80 to-transparent z-50 pointer-events-auto">
+      {/* KIRI: Back & MARS Aviation Brand */}
+      <div className="flex items-center gap-3.5 min-w-0">
+        <Link
+          href="/admin"
+          onClick={handleLogoClick}
+          className="group flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#3c8dbc]/15 hover:bg-[#3c8dbc]/25 border border-[#3c8dbc]/35 text-slate-200 hover:text-sky-300 transition-all text-[11px] font-mono uppercase tracking-wider shrink-0"
+          title="Kembali ke Dashboard Admin"
+        >
+          <ChevronLeft size={14} className="group-hover:-translate-x-0.5 transition-transform" />
+          <span className="hidden sm:inline">Back</span>
+        </Link>
+
+        <div className="flex items-center gap-2.5 cursor-pointer min-w-0" onClick={handleLogoClick}>
+          <div className="w-8 h-8 rounded-lg bg-[#3c8dbc]/25 border border-[#3c8dbc]/55 flex items-center justify-center text-sky-300 shadow-[0_0_14px_rgba(60,141,188,0.3)] shrink-0">
+            <Radar className="w-4 h-4" />
+          </div>
+          <div className="flex flex-col min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-black text-white tracking-[0.18em] uppercase leading-none">
+                MARS
+              </span>
+              <span className="text-[9px] font-mono font-bold text-sky-400 uppercase tracking-[0.15em] hidden sm:inline">
+                SPATIAL INTELLIGENCE
+              </span>
             </div>
+            <span className="text-[9px] font-mono text-slate-400 tracking-[0.12em] uppercase truncate hidden md:block mt-0.5">
+              MOZES KILANGIN &bull; HANGGAR &bull; APRON &bull; RUANGAN &bull; PERINTIS &bull; WEATHER
+            </span>
+          </div>
+        </div>
+      </div>
 
-            {/* KANAN: User Profile Minimalis */}
-            <div className="flex items-center gap-3">
-                <div className="flex flex-col items-end hidden sm:flex">
-                    <span className="text-[11px] font-bold text-slate-700 capitalize">{user?.username || 'Admin'}</span>
-                    <span className="text-[9px] font-bold uppercase tracking-widest text-slate-400">{roleLabel}</span>
-                </div>
-                <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 font-bold border border-slate-200">
-                    {initials}
-                </div>
-            </div>
+      {/* TENGAH-KANAN: Live Telemetry Strip */}
+      <div className="hidden lg:flex items-center gap-4 font-mono text-[11px] tracking-wider">
+        <div className="flex items-center gap-1.5">
+          <span className="text-slate-400">ZULU</span>
+          <span className="text-amber-300 font-bold">{zuluTime}</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span className="text-slate-400">WIT</span>
+          <span className="text-sky-300 font-bold">{witTime}</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span className="text-slate-400">STATUS:</span>
+          <span className="text-emerald-400 font-bold flex items-center gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            LIVE
+          </span>
+        </div>
+        <div className="flex items-center gap-1">
+          <span className="text-sky-400 font-bold">{activeLayersCount}</span>
+          <span className="text-slate-400">LAYERS</span>
+        </div>
+        <div className="flex items-center gap-1">
+          <span className="text-sky-400 font-bold">{counts.assets}</span>
+          <span className="text-slate-400">ASSETS</span>
+        </div>
+        <div className="flex items-center gap-1">
+          <span className="text-emerald-400 font-bold">{counts.aircrafts}</span>
+          <span className="text-slate-400">AIRCRAFT</span>
+        </div>
+      </div>
 
-        </nav>
-    );
+      {/* KANAN: User Pill */}
+      <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#0d192d]/90 backdrop-blur-md border border-[#3c8dbc]/30">
+          <div className="flex flex-col items-end hidden sm:flex leading-none">
+            <span className="text-[10px] font-mono font-bold text-slate-100 uppercase">
+              {user?.username || "Admin"}
+            </span>
+            <span className="text-[8.5px] font-mono uppercase tracking-widest text-sky-400 mt-0.5">
+              {roleLabel}
+            </span>
+          </div>
+          <div className="w-7 h-7 rounded-full bg-[#3c8dbc]/30 border border-[#3c8dbc]/60 flex items-center justify-center text-sky-200 font-mono font-bold text-[10px]">
+            {initials}
+          </div>
+        </div>
+      </div>
+    </nav>
+  );
 }
