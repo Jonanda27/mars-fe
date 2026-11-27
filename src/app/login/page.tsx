@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/useAuthStore';
 import { LoginPayload } from '@/types/auth';
 import { Eye, EyeOff } from 'lucide-react';
-import { isTenantRole, isAdminRole, isEksekutifRole, isPetugasRole } from '@/utils/routeGuard';
+import { getDefaultDashboardRoute } from '@/utils/routeGuard';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -29,23 +29,7 @@ export default function LoginPage() {
     
     if (success) {
       const { user } = useAuthStore.getState();
-      const role = user?.role;
-      
-      if (isTenantRole(role)) {
-        if (user?.status_verifikasi === 'Pending') {
-          router.push('/tenant/profil');
-        } else {
-          router.push('/tenant');
-        }
-      } else if (isAdminRole(role)) {
-        router.push('/admin');
-      } else if (isEksekutifRole(role)) {
-        router.push('/eksekutif');
-      } else if (isPetugasRole(role)) {
-        router.push('/petugas');
-      } else {
-        router.push('/');
-      }
+      router.push(getDefaultDashboardRoute(user));
     }
   };
 

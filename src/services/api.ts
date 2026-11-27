@@ -55,8 +55,14 @@ api.interceptors.response.use(
   (error) => {
     if (typeof window !== 'undefined' && error?.response?.status === 401) {
       const currentPath = window.location.pathname;
-      // Jangan redirect jika sudah di login/register agar tidak loop
-      if (currentPath !== '/login' && currentPath !== '/register' && currentPath !== '/') {
+      // Jangan redirect jika sudah di halaman publik agar tidak loop
+      if (
+        currentPath !== '/login' &&
+        currentPath !== '/register' &&
+        currentPath !== '/' &&
+        !currentPath.startsWith('/pembayaran-darurat') &&
+        !currentPath.startsWith('/cetak')
+      ) {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
         window.location.href = '/login';

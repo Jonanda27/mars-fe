@@ -26,6 +26,7 @@ interface AircraftFormCardProps {
   handleFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   handleSubmitForm: (e: React.SyntheticEvent) => Promise<void>;
   onCancel: () => void;
+  isSubmitting?: boolean;
 }
 
 export const AircraftFormCard: React.FC<AircraftFormCardProps> = ({
@@ -37,6 +38,7 @@ export const AircraftFormCard: React.FC<AircraftFormCardProps> = ({
   handleFileChange,
   handleSubmitForm,
   onCancel,
+  isSubmitting = false,
 }) => {
   return (
     <div className="bg-white border-t-[3px] border-[#3c8dbc] shadow-sm animate-in slide-in-from-top-2 duration-200">
@@ -214,9 +216,10 @@ export const AircraftFormCard: React.FC<AircraftFormCardProps> = ({
           </button>
           <button 
             type="submit"
-            className="px-6 py-2 bg-[#3c8dbc] hover:bg-[#367fa9] text-white font-bold text-[13px] flex items-center transition-colors shadow-sm"
+            disabled={isSubmitting}
+            className="px-6 py-2 bg-[#3c8dbc] hover:bg-[#367fa9] text-white font-bold text-[13px] flex items-center transition-colors shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            <CheckCircle2 className="w-4 h-4 mr-2" /> {editingId ? 'Simpan Perubahan' : 'Simpan Data Armada'}
+            <CheckCircle2 className="w-4 h-4 mr-2" /> {isSubmitting ? 'Menyimpan...' : (editingId ? 'Simpan Perubahan' : 'Simpan Data Armada')}
           </button>
         </div>
       </form>

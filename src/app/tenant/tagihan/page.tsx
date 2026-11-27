@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import { invoiceService } from '@/services/invoiceService';
+import { useAuthStore } from '@/store/useAuthStore';
 import { Invoice } from '@/types/invoice';
 import { 
   Banknote, AlertTriangle, Building2, Plane, Compass, Loader2, Sparkles, HelpCircle 
@@ -19,6 +20,8 @@ import { WarningDocModal } from '@/components/tagihan/modals/WarningDocModal';
 import { InvoiceWarning } from '@/types/invoice';
 
 export default function TenantTagihanPage() {
+  const { user } = useAuthStore();
+  const isUmum = user?.jenis_tenant === 'Umum';
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isPaying, setIsPaying] = useState(false);
@@ -27,8 +30,16 @@ export default function TenantTagihanPage() {
   const [tutorialOpen, setTutorialOpen] = useState(false);
   
   // Filter state
-  const [serviceFilter, setServiceFilter] = useState<'ALL' | 'HANGGAR' | 'RUANGAN' | 'MINI_AIRPORT' | 'DENDA'>('ALL');
+  const [serviceFilter, setServiceFilter] = useState<'ALL' | 'HANGGAR' | 'RUANGAN' | 'MINI_AIRPORT' | 'DENDA'>(
+    user?.jenis_tenant === 'Umum' ? 'RUANGAN' : 'ALL'
+  );
   const [searchTerm, setSearchTerm] = useState('');
+
+  useEffect(() => {
+    if (isUmum) {
+      setServiceFilter((prev) => (prev === 'HANGGAR' || prev === 'MINI_AIRPORT' || prev === 'ALL' ? 'RUANGAN' : prev));
+    }
+  }, [isUmum]);
 
   // Payment Modal state
   const [showUploadModal, setShowUploadModal] = useState(false);
@@ -398,6 +409,7 @@ export default function TenantTagihanPage() {
           searchTerm={searchTerm}
           setSearchTerm={setSearchTerm}
           onRefresh={fetchInvoices}
+          isUmum={isUmum}
         />
 
         {/* Invoices List */}

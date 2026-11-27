@@ -93,11 +93,22 @@ export default function EksekutifKontrakDetailPage() {
     }
   };
 
-  if (loading || !contract) {
+  if (loading) {
     return (
       <div className="p-12 text-center flex flex-col justify-center min-h-[60vh] items-center text-[#777]">
         <Loader2 className="w-10 h-10 animate-spin text-[#3c8dbc] mb-3" />
-        <p className="font-bold text-sm">Memuat dokumen & rincian Kontrak PKS...</p>
+        <p className="font-bold text-sm">Memuat dokumen &amp; rincian Kontrak PKS...</p>
+      </div>
+    );
+  }
+
+  if (!contract) {
+    return (
+      <div className="p-12 text-center flex flex-col justify-center min-h-[60vh] items-center gap-3">
+        <p className="font-bold text-sm text-slate-700">Dokumen Kontrak PKS tidak ditemukan atau gagal dimuat.</p>
+        <Link href="/eksekutif/kontrak" className="px-4 py-2 bg-[#3c8dbc] text-white text-xs font-bold">
+          Kembali ke Daftar Kontrak
+        </Link>
       </div>
     );
   }

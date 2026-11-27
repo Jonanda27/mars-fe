@@ -113,8 +113,8 @@ export const ContractAssetDetailCard: React.FC<ContractAssetDetailCardProps> = (
           </div>
 
           <div className="flex justify-between items-center bg-[#f4f8fb] border border-[#d2e3ee] px-3.5 py-2 text-xs font-semibold text-slate-700">
-            <span>Total Durasi Pemanfaatan Hanggar:</span>
-            <span className="font-bold text-[#3c8dbc] text-[13px]">{totalMalam} Malam</span>
+            <span>{isHangar ? 'Total Durasi Pemanfaatan Hanggar:' : 'Total Durasi Sewa Ruangan:'}</span>
+            <span className="font-bold text-[#3c8dbc] text-[13px]">{totalMalam} {isHangar ? 'Malam' : 'Hari'}</span>
           </div>
 
           {app.specific_needs?.facilities && (

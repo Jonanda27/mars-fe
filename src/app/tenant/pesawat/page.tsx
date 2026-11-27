@@ -106,8 +106,11 @@ const buildAircraftPayload = (formData: {
     return true;
   };
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const handleSubmitForm = async (e: React.SyntheticEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
 
     if (!validateAircraftInput()) {
       toast.error("Mohon lengkapi Nomor Registrasi, Tipe Pesawat, Luas, dan Berat MTOW!");
@@ -117,6 +120,7 @@ const buildAircraftPayload = (formData: {
     const payload = buildAircraftPayload(formData);
 
     try {
+      setIsSubmitting(true);
       if (editingId) {
         const updatedPesawat = await aircraftService.updateTenantAircraft(editingId, payload);
         setArmadaList(prev => prev.map(item => item.id === editingId ? updatedPesawat : item));
@@ -134,6 +138,8 @@ const buildAircraftPayload = (formData: {
       handleResetForm();
     } catch (error: any) {
       toast.error(error.response?.data?.message || 'Gagal menyimpan pesawat');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -206,6 +212,7 @@ const buildAircraftPayload = (formData: {
           handleFileChange={handleFileChange}
           handleSubmitForm={handleSubmitForm}
           onCancel={handleResetForm}
+          isSubmitting={isSubmitting}
         />
       )}
 

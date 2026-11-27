@@ -64,34 +64,28 @@ export default function TambahAsetPage() {
     fasilitas_lainnya: 'CCTV 24 Jam Terintegrasi'
   });
 
-  // State Spesifikasi Apron (Aviation Airside - Pelataran Terbuka)
+  // State Spesifikasi Apron (Sesuai 6 Field Schema DB)
   const [spesifikasiApron, setSpesifikasiApron] = useState({
-    kapasitas_parking_stand: '4 Parking Stand Pesawat (Stand 1 - Stand 4)',
-    jenis_pesawat: 'Narrow Body (B737/A320), ATR 72, Twin Otter, Caravan, Helicopter',
+    kapasitas_parking_stand: '4 Stand Pesawat',
     tipe_perkerasan: 'Rigid Pavement (PCN 70/R/C/W/T)',
-    apron_connection: 'Akses Langsung ke Taxiway Alpha & Runway 12/30',
-    penerangan: 'High-Mast Floodlight LED Apron & Edge Light',
-    fasilitas_ground: 'Ground Power Unit (GPU) Area, Pushback Area, GSE Parking Staging',
-    keamanan: 'Akses Terbatas Airside, CCTV 24 Jam, Pagar Perimeter Avsec',
-    fire_safety: 'Akses Langsung PKP-PK Kategori 7, Hydrant Apron',
-    fasilitas_listrik: '400 Hz Ground Power Supply & 220V Outlets',
-    fasilitas_air: 'Hydrant Air Bersih Sisi Udara & Saluran Drainase Apron',
-    fasilitas_lainnya: 'Marka Apron Standar ICAO Annex 14'
+    penerangan: 'Floodlight Apron LED',
+    fasilitas_ground: 'Ground Power Unit (GPU) Area, Pushback Area',
+    keamanan: 'Akses Terbatas Airside, CCTV 24 Jam',
+    fire_safety: 'Akses Langsung PKP-PK'
   });
 
-  // State Spesifikasi Ruangan (Non-Aviation Landside / Terminal / Gedung)
+  // State Spesifikasi Ruangan (Sesuai 10 Field Schema DB & RoomListSection)
   const [spesifikasiRuangan, setSpesifikasiRuangan] = useState({
-    peruntukan_ruangan: 'Ruang Kantor / Administrasi',
-    tipe_ruangan: 'Tertutup',
     lokasi_zona: 'Di Dalam Terminal',
-    fasilitas_ac: 'Tersedia (AC Central)',
+    tipe_ruangan: 'Tertutup',
+    fasilitas_ac: true,
     fasilitas_listrik: '2.200 VA',
-    fasilitas_air: 'Tersedia (PAM)',
-    koneksi_internet: 'Tersedia (LAN & Wi-Fi)',
+    fasilitas_air: 'PAM',
+    koneksi_internet: 'Tersedia (LAN & WiFi)',
     furniture: 'Meja kerja, Kursi, Lemari arsip',
-    toilet: 'Toilet Umum Terminal Terdekat',
-    keamanan: 'CCTV Koridor, Kunci Elektronik / Smart Card, Smoke Detector',
-    fasilitas_lainnya: 'Akses langsung parkir terminal & dekat gate keberangkatan'
+    toilet: 'Toilet Umum Terminal',
+    keamanan: 'CCTV Koridor, Kunci Elektronik',
+    fasilitas_lainnya: 'Akses Parkir Terminal'
   });
 
   // Set default bandara Mozes Kilangin ketika airports berhasil dimuat jika belum dipilih
@@ -162,7 +156,10 @@ export default function TambahAsetPage() {
 
   const handleSpesifikasiRuanganChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setSpesifikasiRuangan(prev => ({ ...prev, [name]: value }));
+    setSpesifikasiRuangan(prev => ({
+      ...prev,
+      [name]: name === 'fasilitas_ac' ? value === 'true' : value
+    }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -266,17 +263,12 @@ export default function TambahAsetPage() {
         dokumen_kepemilikan: 'HPL-KEMENHUB-UPBU-2022',
       });
       setSpesifikasiApron({
-        kapasitas_parking_stand: '4 Parking Stand Pesawat (Stand 1 - Stand 4)',
-        jenis_pesawat: 'Narrow Body (B737/A320), ATR 72, Twin Otter, Caravan, Helicopter',
+        kapasitas_parking_stand: '4 Stand Pesawat',
         tipe_perkerasan: 'Rigid Pavement (PCN 70/R/C/W/T)',
-        apron_connection: 'Akses Langsung ke Taxiway Alpha & Runway 12/30',
-        penerangan: 'High-Mast Floodlight LED Apron & Edge Light',
-        fasilitas_ground: 'Ground Power Unit (GPU) Area, Pushback Area, GSE Parking Staging',
-        keamanan: 'Akses Terbatas Airside, CCTV 24 Jam, Pagar Perimeter Avsec',
-        fire_safety: 'Akses Langsung PKP-PK Kategori 7, Hydrant Apron',
-        fasilitas_listrik: '400 Hz Ground Power Supply & 220V Outlets',
-        fasilitas_air: 'Hydrant Air Bersih Sisi Udara & Saluran Drainase Apron',
-        fasilitas_lainnya: 'Marka Apron Standar ICAO Annex 14'
+        penerangan: 'Floodlight Apron LED',
+        fasilitas_ground: 'Ground Power Unit (GPU) Area, Pushback Area',
+        keamanan: 'Akses Terbatas Airside, CCTV 24 Jam',
+        fire_safety: 'Akses Langsung PKP-PK'
       });
     } else {
       setFormData({
@@ -296,17 +288,16 @@ export default function TambahAsetPage() {
         dokumen_kepemilikan: 'SIP-GEDUNG-TERMINAL-2023',
       });
       setSpesifikasiRuangan({
-        peruntukan_ruangan: 'Ruang Kantor / Administrasi',
-        tipe_ruangan: 'Tertutup',
         lokasi_zona: 'Di Dalam Terminal',
-        fasilitas_ac: 'Tersedia (AC Central)',
+        tipe_ruangan: 'Tertutup',
+        fasilitas_ac: true,
         fasilitas_listrik: '2.200 VA',
-        fasilitas_air: 'Tersedia (PAM & Wastafel)',
-        koneksi_internet: 'Tersedia (LAN & Wi-Fi)',
+        fasilitas_air: 'PAM',
+        koneksi_internet: 'Tersedia (LAN & WiFi)',
         furniture: 'Meja kerja, Kursi, Lemari arsip',
-        toilet: 'Toilet Umum Terminal Terdekat',
-        keamanan: 'CCTV Koridor, Kunci Elektronik / Smart Card, Smoke Detector',
-        fasilitas_lainnya: 'Dekat Gate 1 Keberangkatan & Akses Parkir Terminal'
+        toilet: '1 Toilet',
+        keamanan: 'CCTV Koridor, Kunci Elektronik',
+        fasilitas_lainnya: 'Akses Parkir Terminal'
       });
     }
 
@@ -906,33 +897,21 @@ export default function TambahAsetPage() {
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 text-xs">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 text-xs">
                     <div>
-                      <label className="block font-bold text-slate-700 mb-1">Kapasitas Parking Stand Pesawat</label>
+                      <label className="block font-bold text-slate-700 mb-1">Kapasitas Parking Stand</label>
                       <input 
                         type="text" 
                         name="kapasitas_parking_stand" 
                         value={spesifikasiApron.kapasitas_parking_stand} 
                         onChange={handleSpesifikasiApronChange} 
                         className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: 4 Parking Stand Pesawat (Stand 1 - Stand 4)" 
+                        placeholder="Contoh: 4 Stand Pesawat" 
                       />
                     </div>
 
                     <div>
-                      <label className="block font-bold text-slate-700 mb-1">Jenis / Tipe Armada yang Diterima</label>
-                      <input 
-                        type="text" 
-                        name="jenis_pesawat" 
-                        value={spesifikasiApron.jenis_pesawat} 
-                        onChange={handleSpesifikasiApronChange} 
-                        className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: Narrow Body (B737/A320), ATR 72, Twin Otter, Caravan, Helicopter" 
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block font-bold text-slate-700 mb-1">Tipe &amp; Kekuatan Perkerasan (PCN)</label>
+                      <label className="block font-bold text-slate-700 mb-1">Tipe Perkerasan (PCN)</label>
                       <input 
                         type="text" 
                         name="tipe_perkerasan" 
@@ -944,98 +923,50 @@ export default function TambahAsetPage() {
                     </div>
 
                     <div>
-                      <label className="block font-bold text-slate-700 mb-1">Akses Taxiway &amp; Runway Connection</label>
-                      <input 
-                        type="text" 
-                        name="apron_connection" 
-                        value={spesifikasiApron.apron_connection} 
-                        onChange={handleSpesifikasiApronChange} 
-                        className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: Akses Langsung ke Taxiway Alpha & Runway 12/30" 
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block font-bold text-slate-700 mb-1">Penerangan Apron (Floodlight)</label>
+                      <label className="block font-bold text-slate-700 mb-1">Penerangan Apron</label>
                       <input 
                         type="text" 
                         name="penerangan" 
                         value={spesifikasiApron.penerangan} 
                         onChange={handleSpesifikasiApronChange} 
                         className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: High-Mast Floodlight LED Apron & Edge Light" 
+                        placeholder="Contoh: Floodlight Apron LED" 
                       />
                     </div>
 
                     <div>
-                      <label className="block font-bold text-slate-700 mb-1">Fasilitas &amp; Area Ground Support (GSE)</label>
+                      <label className="block font-bold text-slate-700 mb-1">Fasilitas Ground</label>
                       <input 
                         type="text" 
                         name="fasilitas_ground" 
                         value={spesifikasiApron.fasilitas_ground} 
                         onChange={handleSpesifikasiApronChange} 
                         className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: GPU Area, Pushback Area, GSE Parking Staging" 
+                        placeholder="Contoh: Ground Power Unit (GPU) Area, Pushback Area" 
                       />
                     </div>
 
                     <div>
-                      <label className="block font-bold text-slate-700 mb-1">Pengamanan &amp; Pengawasan Sisi Udara</label>
+                      <label className="block font-bold text-slate-700 mb-1">Keamanan</label>
                       <input 
                         type="text" 
                         name="keamanan" 
                         value={spesifikasiApron.keamanan} 
                         onChange={handleSpesifikasiApronChange} 
                         className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: Akses Terbatas Airside, CCTV 24 Jam, Pagar Avsec" 
+                        placeholder="Contoh: Akses Terbatas Airside, CCTV 24 Jam" 
                       />
                     </div>
 
                     <div>
-                      <label className="block font-bold text-slate-700 mb-1">Fire Safety (Akses PKP-PK)</label>
+                      <label className="block font-bold text-slate-700 mb-1">Fire Safety</label>
                       <input 
                         type="text" 
                         name="fire_safety" 
                         value={spesifikasiApron.fire_safety} 
                         onChange={handleSpesifikasiApronChange} 
                         className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: Akses Langsung PKP-PK Kategori 7, Hydrant Apron" 
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block font-bold text-slate-700 mb-1">Pasokan Listrik Operasional</label>
-                      <input 
-                        type="text" 
-                        name="fasilitas_listrik" 
-                        value={spesifikasiApron.fasilitas_listrik} 
-                        onChange={handleSpesifikasiApronChange} 
-                        className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: 400 Hz Ground Power Supply & 220V Outlets" 
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block font-bold text-slate-700 mb-1">Suplai Air &amp; Sistem Drainase</label>
-                      <input 
-                        type="text" 
-                        name="fasilitas_air" 
-                        value={spesifikasiApron.fasilitas_air} 
-                        onChange={handleSpesifikasiApronChange} 
-                        className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: Hydrant Air Bersih Sisi Udara & Saluran Drainase Apron" 
-                      />
-                    </div>
-
-                    <div className="md:col-span-2">
-                      <label className="block font-bold text-slate-700 mb-1">Marka &amp; Fasilitas Pendukung Lainnya</label>
-                      <input 
-                        type="text" 
-                        name="fasilitas_lainnya" 
-                        value={spesifikasiApron.fasilitas_lainnya} 
-                        onChange={handleSpesifikasiApronChange} 
-                        className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: Marka Apron Standar ICAO Annex 14, Wheel Chocks & Safety Cones Ready" 
+                        placeholder="Contoh: Akses Langsung PKP-PK" 
                       />
                     </div>
                   </div>
@@ -1056,26 +987,20 @@ export default function TambahAsetPage() {
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 text-xs">
                     <div>
-                      <label className="block font-bold text-slate-700 mb-1">Peruntukan / Fungsi Ruangan</label>
+                      <label className="block font-bold text-slate-700 mb-1">Lokasi Zona Terminal</label>
                       <select 
-                        name="peruntukan_ruangan" 
-                        value={spesifikasiRuangan.peruntukan_ruangan} 
+                        name="lokasi_zona" 
+                        value={spesifikasiRuangan.lokasi_zona} 
                         onChange={handleSpesifikasiRuanganChange} 
                         className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-white"
                       >
-                        <option value="Ruang Kantor / Administrasi">Ruang Kantor / Administrasi</option>
-                        <option value="Counter Check-in & Customer Service">Counter Check-in &amp; Layanan Tiket</option>
-                        <option value="Lounge / Ruang Tunggu VIP">Lounge / Ruang Tunggu VIP</option>
-                        <option value="Area Selasar Komersil / Booth">Area Komersil / Booth Stand Usaha</option>
-                        <option value="Ruang Arsip & Logistik">Ruang Arsip &amp; Logistik</option>
-                        <option value="Gudang Kargo Luar Terminal">Gudang Kargo Luar Terminal</option>
-                        <option value="Kios Komersil Luar Terminal">Kios Komersil Luar Terminal</option>
-                        <option value="Shelter Operasional Lapangan">Shelter Operasional Lapangan</option>
+                        <option value="Di Dalam Terminal">Di Dalam Terminal</option>
+                        <option value="Di Luar Terminal">Di Luar Terminal</option>
                       </select>
                     </div>
 
                     <div>
-                      <label className="block font-bold text-slate-700 mb-1">Bentuk Fisik Ruangan</label>
+                      <label className="block font-bold text-slate-700 mb-1">Tipe Ruangan</label>
                       <select 
                         name="tipe_ruangan" 
                         value={spesifikasiRuangan.tipe_ruangan} 
@@ -1084,39 +1009,24 @@ export default function TambahAsetPage() {
                       >
                         <option value="Tertutup">Tertutup (Full Partisi &amp; Pintu)</option>
                         <option value="Terbuka">Terbuka (Open Space / Selasar / Booth)</option>
-                        <option value="Semi-Terbuka">Semi-Terbuka (Partisi Sebagian)</option>
                       </select>
                     </div>
 
                     <div>
-                      <label className="block font-bold text-slate-700 mb-1">Letak / Zona Bangunan</label>
-                      <select 
-                        name="lokasi_zona" 
-                        value={spesifikasiRuangan.lokasi_zona} 
-                        onChange={handleSpesifikasiRuanganChange} 
-                        className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-white"
-                      >
-                        <option value="Di Dalam Terminal">Di Dalam Gedung Terminal</option>
-                        <option value="Di Luar Terminal">Di Luar Gedung Terminal</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block font-bold text-slate-700 mb-1">Pendingin Ruangan (AC)</label>
+                      <label className="block font-bold text-slate-700 mb-1">Fasilitas AC</label>
                       <select 
                         name="fasilitas_ac" 
-                        value={spesifikasiRuangan.fasilitas_ac} 
+                        value={spesifikasiRuangan.fasilitas_ac ? 'true' : 'false'} 
                         onChange={handleSpesifikasiRuanganChange} 
                         className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-white"
                       >
-                        <option value="Tersedia (AC Central)">Tersedia (AC Central Terminal)</option>
-                        <option value="Tersedia (AC Split)">Tersedia (AC Split Mandiri)</option>
-                        <option value="Tidak Ada / Kipas Angin">Tidak Ada / Ventilasi Exhaust Fan</option>
+                        <option value="true">Dengan AC (Tersedia)</option>
+                        <option value="false">Tanpa AC</option>
                       </select>
                     </div>
 
                     <div>
-                      <label className="block font-bold text-slate-700 mb-1">Daya Listrik Ruangan</label>
+                      <label className="block font-bold text-slate-700 mb-1">Fasilitas Listrik</label>
                       <input 
                         type="text" 
                         name="fasilitas_listrik" 
@@ -1128,80 +1038,78 @@ export default function TambahAsetPage() {
                     </div>
 
                     <div>
-                      <label className="block font-bold text-slate-700 mb-1">Koneksi Internet &amp; Jaringan</label>
-                      <select 
-                        name="koneksi_internet" 
-                        value={spesifikasiRuangan.koneksi_internet} 
-                        onChange={handleSpesifikasiRuanganChange} 
-                        className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-white"
-                      >
-                        <option value="Tersedia (LAN & Wi-Fi)">Tersedia (Kabel LAN &amp; Wi-Fi)</option>
-                        <option value="Tersedia (LAN)">Tersedia (Kabel LAN Saja)</option>
-                        <option value="WiFi Terminal">Wi-Fi Publik Terminal</option>
-                        <option value="-">Tidak Ada Jaringan Khusus</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block font-bold text-slate-700 mb-1">Suplai Air &amp; Wastafel</label>
+                      <label className="block font-bold text-slate-700 mb-1">Fasilitas Air</label>
                       <input 
                         type="text" 
                         name="fasilitas_air" 
                         value={spesifikasiRuangan.fasilitas_air} 
                         onChange={handleSpesifikasiRuanganChange} 
                         className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: PAM & Wastafel Dalam atau -" 
+                        placeholder="Contoh: PAM atau -" 
                       />
                     </div>
 
                     <div>
-                      <label className="block font-bold text-slate-700 mb-1">Fasilitas Toilet</label>
+                      <label className="block font-bold text-slate-700 mb-1">Koneksi Internet</label>
                       <select 
-                        name="toilet" 
-                        value={spesifikasiRuangan.toilet} 
+                        name="koneksi_internet" 
+                        value={spesifikasiRuangan.koneksi_internet} 
                         onChange={handleSpesifikasiRuanganChange} 
                         className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-white"
                       >
-                        <option value="1 Toilet Pribadi">1 Toilet Pribadi di Dalam</option>
-                        <option value="2 Toilet">2 Toilet di Dalam</option>
-                        <option value="Toilet Umum Terminal">Toilet Umum Gedung Terminal</option>
-                        <option value="Toilet Portabel Terdekat">Toilet Portabel Terdekat</option>
+                        <option value="Tersedia (LAN & WiFi)">Tersedia (LAN &amp; WiFi)</option>
+                        <option value="Tersedia (LAN)">Tersedia (LAN)</option>
+                        <option value="WiFi Terminal">WiFi Terminal</option>
+                        <option value="WiFi Airside">WiFi Airside</option>
+                        <option value="-">-</option>
                       </select>
                     </div>
 
                     <div>
-                      <label className="block font-bold text-slate-700 mb-1">Kelengkapan Furnitur</label>
+                      <label className="block font-bold text-slate-700 mb-1">Furniture</label>
                       <input 
                         type="text" 
                         name="furniture" 
                         value={spesifikasiRuangan.furniture} 
                         onChange={handleSpesifikasiRuanganChange} 
                         className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: Meja kerja, Kursi, Lemari arsip atau Space Only" 
+                        placeholder="Contoh: Meja kerja, Kursi, Lemari arsip atau Space only" 
                       />
                     </div>
 
                     <div>
-                      <label className="block font-bold text-slate-700 mb-1">Sistem Keamanan &amp; Akses</label>
+                      <label className="block font-bold text-slate-700 mb-1">Toilet</label>
+                      <input 
+                        type="text" 
+                        name="toilet" 
+                        value={spesifikasiRuangan.toilet} 
+                        onChange={handleSpesifikasiRuanganChange} 
+                        className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
+                        placeholder="Contoh: 1 Toilet atau Toilet Umum Terminal" 
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-bold text-slate-700 mb-1">Keamanan</label>
                       <input 
                         type="text" 
                         name="keamanan" 
                         value={spesifikasiRuangan.keamanan} 
                         onChange={handleSpesifikasiRuanganChange} 
                         className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: CCTV Koridor, Kunci Elektronik / Smart Card, Smoke Detector" 
+                        placeholder="Contoh: CCTV Koridor, Kunci Elektronik" 
                       />
                     </div>
 
-                    <div className="md:col-span-2">
-                      <label className="block font-bold text-slate-700 mb-1">Aksesibilitas &amp; Keunggulan Lokasi</label>
+                    <div className="md:col-span-3">
+                      <label className="block font-bold text-slate-700 mb-1">Fasilitas Lainnya</label>
                       <input 
                         type="text" 
                         name="fasilitas_lainnya" 
                         value={spesifikasiRuangan.fasilitas_lainnya} 
                         onChange={handleSpesifikasiRuanganChange} 
                         className="w-full border border-[#d2d6de] px-3 py-2 text-xs outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                        placeholder="Contoh: Dekat Gate 1 Keberangkatan, Lalu lintas penumpang ramai, Akses loading dock kargo" 
+                        placeholder="Contoh: Akses Parkir Terminal, Dekat Gate Keberangkatan" 
                       />
                     </div>
                   </div>

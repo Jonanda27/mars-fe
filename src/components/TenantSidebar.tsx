@@ -32,10 +32,18 @@ export default function TenantSidebar({
 }>) {
   const { user } = useAuthStore();
   const isVerified = user?.status_verifikasi === 'Verified';
+  const isUmum = user?.jenis_tenant === 'Umum';
+
+  const aviationOnlyHrefs = new Set([
+    '/tenant/mini-airport',
+    '/tenant/jadwal-hanggar',
+    '/tenant/kontrak-payung',
+    '/tenant/pesawat',
+  ]);
 
   const navItems: NavItem[] = [
     { href: "/tenant", label: "Dashboard", icon: <LayoutDashboard /> },
-    { href: "/tenant/permohonan", label: "Katalog Aset", icon: <Building2 /> },
+    { href: "/tenant/permohonan", label: "Permohonan Sewa", icon: <Building2 /> },
     { href: "/tenant/mini-airport", label: "Permohonan Mini Airport", icon: <TowerControl /> },
     { href: "/tenant/jadwal-hanggar", label: "Jadwal Pemakaian", icon: <Calendar /> },
     { href: "/tenant/kontrak-payung", label: "Kontrak Payung", icon: <FileSignature /> },
@@ -48,10 +56,12 @@ export default function TenantSidebar({
   ];
 
 
-  // Filter items based on verification: pending accounts must complete profile first
+  // Filter items based on verification & tenant category
   const visibleNavItems: NavItem[] = !isVerified
     ? navItems.filter(item => item.href === '/tenant/profil')
-    : navItems;
+    : isUmum
+      ? navItems.filter(item => !aviationOnlyHrefs.has(item.href))
+      : navItems;
 
   return (
     <BaseSidebar

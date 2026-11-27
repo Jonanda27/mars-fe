@@ -132,6 +132,7 @@ export default function PermohonanTenantPage() {
   const isPendingSignature = statusLower === 'menunggu ttd tenant' || statusLower === 'menunggu ttd';
   const isPendingVerification = statusLower === 'menunggu verifikasi admin' || statusLower === 'menunggu pengesahan kadis';
   const companyName = user?.nama_perusahaan || activePayung?.tenants?.nama_perusahaan || 'PT Geo Citra';
+  const isUmum = user?.jenis_tenant === 'Umum';
 
   const renderContent = () => {
     if (loading) {
@@ -148,7 +149,11 @@ export default function PermohonanTenantPage() {
         <div className="flex flex-col items-center justify-center py-20 text-slate-500 bg-white rounded-lg border border-slate-200 border-dashed">
           <FileText className="w-16 h-16 text-slate-300 mb-4" />
           <h3 className="text-lg font-bold text-slate-700">Belum Ada Permohonan Sewa Mozes Kilangin</h3>
-          <p className="text-sm mt-1">Anda belum memiliki riwayat pengajuan sewa hanggar, apron, atau ruangan di Bandara Mozes Kilangin Timika.</p>
+          <p className="text-sm mt-1">
+            {isUmum
+              ? 'Anda belum memiliki riwayat pengajuan sewa ruangan di Bandara Mozes Kilangin Timika.'
+              : 'Anda belum memiliki riwayat pengajuan sewa hanggar, apron, atau ruangan di Bandara Mozes Kilangin Timika.'}
+          </p>
         </div>
       );
     }
@@ -341,7 +346,10 @@ export default function PermohonanTenantPage() {
       <header className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-2">
         <div>
           <h1 className="text-xl sm:text-[24px] font-normal text-[#333] flex flex-wrap items-baseline gap-1 sm:gap-2">
-            Katalog Aset &amp; Permohonan Sewa <span className="text-xs sm:text-[15px] font-light text-[#777]">Fasilitas Hanggar, Apron &amp; Ruangan Mozes Kilangin</span>
+            Katalog Aset &amp; Permohonan Sewa{' '}
+            <span className="text-xs sm:text-[15px] font-light text-[#777]">
+              {isUmum ? 'Fasilitas Ruangan & Gedung Terminal Mozes Kilangin' : 'Fasilitas Hanggar, Apron & Ruangan Mozes Kilangin'}
+            </span>
           </h1>
         </div>
         <div className="text-[11px] sm:text-[12px] text-[#777] flex items-center bg-white sm:bg-transparent px-2.5 py-1 rounded border sm:border-0 border-gray-200">
@@ -349,18 +357,20 @@ export default function PermohonanTenantPage() {
         </div>
       </header>
 
-      {/* 2. Status Kontrak Payung Induk (Persis Tampilan Gambar) */}
-      <div data-tour="tour-payung-status">
-        <ContractStatusBar
-          activePayung={activePayung}
-          companyName={companyName}
-          isLoading={contractsLoading}
-          isContractActive={isContractActive}
-          isPendingSignature={isPendingSignature}
-          isPendingVerification={isPendingVerification}
-          subtitle="• Izin operasional fasilitas kebandarudaraan & pemanfaatan hanggar aktif"
-        />
-      </div>
+      {/* 2. Status Kontrak Payung Induk (Khusus Maskapai / Hanggar & Apron) */}
+      {!isUmum && (
+        <div data-tour="tour-payung-status">
+          <ContractStatusBar
+            activePayung={activePayung}
+            companyName={companyName}
+            isLoading={contractsLoading}
+            isContractActive={isContractActive}
+            isPendingSignature={isPendingSignature}
+            isPendingVerification={isPendingVerification}
+            subtitle="• Izin operasional fasilitas kebandarudaraan & pemanfaatan hanggar aktif"
+          />
+        </div>
+      )}
 
       {!isVerified && (
         <div className="p-3.5 sm:p-4 bg-yellow-50 border border-yellow-200 text-yellow-800 rounded-lg flex items-start shadow-xs">

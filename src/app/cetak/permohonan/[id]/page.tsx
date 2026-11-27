@@ -7,6 +7,8 @@ import { RentalApplication } from '@/types/rental';
 export default function CetakPermohonan() {
   const { id } = useParams() as { id: string };
   const [app, setApp] = useState<RentalApplication | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     if (id) {
@@ -16,14 +18,26 @@ export default function CetakPermohonan() {
 
   const fetchData = async () => {
     try {
+      setLoading(true);
+      setLoadError(null);
       const data = await rentalService.getApplicationById(Number(id));
       setApp(data);
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
+      setLoadError(error?.response?.data?.message || 'Gagal memuat data permohonan untuk dicetak.');
+    } finally {
+      setLoading(false);
     }
   };
 
-  if (!app) return <div className="p-10">Loading...</div>;
+  if (loading) return <div className="p-10">Loading...</div>;
+  if (loadError || !app) {
+    return (
+      <div className="p-10 text-center text-sm text-red-600">
+        {loadError || 'Data permohonan tidak ditemukan.'}
+      </div>
+    );
+  }
 
   return (
     <div className="bg-gray-100 text-black min-h-screen p-8 print:p-0 print:bg-white">

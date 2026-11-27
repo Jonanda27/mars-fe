@@ -267,9 +267,10 @@ export default function PendaratanDaruratPage() {
   // Compute selected contract details
   const contractFasilitas = useMemo(() => {
     if (!selectedContract?.fasilitas) return {};
-    return typeof selectedContract.fasilitas === 'string'
-      ? JSON.parse(selectedContract.fasilitas)
-      : selectedContract.fasilitas;
+    if (typeof selectedContract.fasilitas === 'string') {
+      try { return JSON.parse(selectedContract.fasilitas); } catch { return {}; }
+    }
+    return selectedContract.fasilitas;
   }, [selectedContract]);
 
   const registrationNumber = contractFasilitas.registration_number || (selectedContract as any)?.registration_number || '-';
@@ -310,9 +311,10 @@ export default function PendaratanDaruratPage() {
   // Sync field form with selected contract
   useEffect(() => {
     if (selectedContract && readyContracts.some(c => c.id === selectedContract.id)) {
-      const fas = typeof selectedContract.fasilitas === 'string'
-        ? JSON.parse(selectedContract.fasilitas)
-        : (selectedContract.fasilitas || {});
+      let fas: any = selectedContract.fasilitas || {};
+      if (typeof fas === 'string') {
+        try { fas = JSON.parse(fas); } catch { fas = {}; }
+      }
       setFieldRegistrationNumber(fas.registration_number || '');
       if (fas.aircraft_type_id) {
         setFieldAircraftTypeId(Number(fas.aircraft_type_id));

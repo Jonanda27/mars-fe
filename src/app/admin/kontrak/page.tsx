@@ -7,6 +7,7 @@ import { Eye } from 'lucide-react';
 import Link from 'next/link';
 import dayjs from 'dayjs';
 import StatusBadge from '@/components/StatusBadge';
+import toast from 'react-hot-toast';
 import { useAuthStore } from '@/store/useAuthStore';
 
 function getAssetLabel(contract: Contract): string {
@@ -41,6 +42,7 @@ export default function KontrakPage() {
         }
       } catch (error) {
         console.error('Failed to fetch contracts', error);
+        if (isMounted) toast.error('Gagal memuat daftar kontrak');
       } finally {
         if (isMounted) {
           setIsLoading(false);

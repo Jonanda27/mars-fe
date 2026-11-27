@@ -12,15 +12,18 @@ interface TenantSidebarCardsProps {
   readonly schedules: FlightSchedule[];
   readonly activeContracts: Contract[];
   readonly user?: UserData;
+  readonly isUmum?: boolean;
 }
 
 export const TenantSidebarCards: React.FC<TenantSidebarCardsProps> = ({
   schedules,
   activeContracts,
+  isUmum = false,
 }) => {
   return (
     <div className="flex flex-col gap-4">
-      {/* Card C: Jadwal Operasional & Slot Hanggar Mendatang */}
+      {/* Card C: Jadwal Operasional & Slot Hanggar Mendatang (Khusus Maskapai) */}
+      {!isUmum && (
       <div className="bg-white border-t-[3px] border-[#3c8dbc] shadow-sm">
         <div className="p-3.5 border-b border-[#f4f4f4] bg-slate-50 flex justify-between items-center">
           <h3 className="text-[14px] text-[#333] font-bold flex items-center">
@@ -79,6 +82,7 @@ export const TenantSidebarCards: React.FC<TenantSidebarCardsProps> = ({
           )}
         </div>
       </div>
+      )}
 
       {/* Card D: Kontrak & PKS Aktif */}
       <div className="bg-white border-t-[3px] border-[#3c8dbc] shadow-sm">
@@ -86,7 +90,7 @@ export const TenantSidebarCards: React.FC<TenantSidebarCardsProps> = ({
           <h3 className="text-[14px] text-[#333] font-bold flex items-center">
             <FileText className="w-4 h-4 mr-2 text-[#3c8dbc]" /> Kontrak &amp; PKS Aktif ({activeContracts.length})
           </h3>
-          <Link href="/tenant/kontrak-payung" className="text-xs font-bold text-[#3c8dbc] hover:underline">
+          <Link href={isUmum ? '/tenant/kontrak-sewa' : '/tenant/kontrak-payung'} className="text-xs font-bold text-[#3c8dbc] hover:underline">
             Detail &rarr;
           </Link>
         </div>

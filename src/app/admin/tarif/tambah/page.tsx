@@ -36,10 +36,22 @@ export default function TambahTarifPage() {
     setLoading(true);
 
     try {
+      const parsedTarif = parseFloat(formData.tarif);
+      if (!Number.isFinite(parsedTarif) || parsedTarif <= 0) {
+        setError('Nilai tarif harus lebih besar dari 0.');
+        setLoading(false);
+        return;
+      }
+      if (formData.valid_from && formData.valid_to && new Date(formData.valid_to) < new Date(formData.valid_from)) {
+        setError('Tanggal Berlaku Sampai tidak boleh lebih awal dari Berlaku Dari.');
+        setLoading(false);
+        return;
+      }
+
       // Validasi dan konversi
       const payload = {
         ...formData,
-        tarif: parseFloat(formData.tarif),
+        tarif: parsedTarif,
         valid_from: formData.valid_from ? new Date(formData.valid_from).toISOString() : undefined,
         valid_to: formData.valid_to ? new Date(formData.valid_to).toISOString() : undefined,
       };

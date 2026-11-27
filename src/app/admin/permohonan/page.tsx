@@ -63,9 +63,10 @@ export default function PermohonanAdminPage() {
   // Permohonan dengan perpanjangan berstatus Pending
   const pendingExtensions = useMemo(() => {
     return applications.filter((app) => {
-      const spec = typeof app.specific_needs === 'string'
-        ? JSON.parse(app.specific_needs)
-        : (app.specific_needs || {});
+      let spec: any = app.specific_needs || {};
+      if (typeof spec === 'string') {
+        try { spec = JSON.parse(spec); } catch { spec = {}; }
+      }
       return spec.extension_request && spec.extension_request.status === 'Pending';
     });
   }, [applications]);

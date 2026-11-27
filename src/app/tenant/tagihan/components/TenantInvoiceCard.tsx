@@ -42,6 +42,13 @@ export const TenantInvoiceCard: React.FC<TenantInvoiceCardProps> = ({
 
   const isScheduled = invoice.status === 'Scheduled';
   const isCancelled = invoice.status === 'Cancelled' || invoice.status === 'Dibatalkan';
+  const isExtension = invoice.details?.type === 'EXTENSION_SKRD';
+  const periodStart = isExtension && invoice.details?.extension_period_start
+    ? invoice.details.extension_period_start
+    : invoice.contracts?.start_date;
+  const periodEnd = isExtension && invoice.details?.extension_period_end
+    ? invoice.details.extension_period_end
+    : invoice.contracts?.end_date;
 
   // Deteksi Surat Naskah Dinas Terkait
   const strdWarning = invoice.warnings?.find(w => (w.type || '').toUpperCase().includes('STRD'));
@@ -131,6 +138,11 @@ export const TenantInvoiceCard: React.FC<TenantInvoiceCardProps> = ({
               {isRuangan && (
                 <span className="bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold px-2 py-0.5 text-[9.5px] sm:text-[10px] rounded">
                   RETRIBUSI SEWA RUANGAN
+                </span>
+              )}
+              {isExtension && (
+                <span className="bg-sky-100 text-sky-900 border border-sky-300 font-bold px-2 py-0.5 text-[9.5px] sm:text-[10px] rounded">
+                  PERPANJANGAN{invoice.details?.additional_days ? ` (+${invoice.details.additional_days} HARI)` : ''}
                 </span>
               )}
 
@@ -311,9 +323,9 @@ export const TenantInvoiceCard: React.FC<TenantInvoiceCardProps> = ({
                     </div>
                   )}
 
-                  {invoice.contracts?.start_date && invoice.contracts?.end_date && (
+                  {periodStart && periodEnd && (
                     <div className="text-[10px] text-slate-500 pt-1 border-t border-slate-200">
-                      Masa: {dayjs(invoice.contracts.start_date).format('DD/MM/YYYY')} - {dayjs(invoice.contracts.end_date).format('DD/MM/YYYY')}
+                      {isExtension ? 'Masa Perpanjangan:' : 'Masa:'} {dayjs(periodStart).format('DD/MM/YYYY')} - {dayjs(periodEnd).format('DD/MM/YYYY')}
                     </div>
                   )}
                 </div>
@@ -349,9 +361,9 @@ export const TenantInvoiceCard: React.FC<TenantInvoiceCardProps> = ({
                       <div className="font-bold text-slate-900 text-xs">
                         {invoice.contracts?.assets?.nama_aset || 'Fasilitas Hanggar & Apron'}
                       </div>
-                      {invoice.contracts?.start_date && invoice.contracts?.end_date && (
+                      {periodStart && periodEnd && (
                         <div className="text-[10px] text-slate-500 pt-1">
-                          Masa: {dayjs(invoice.contracts.start_date).format('DD/MM/YYYY')} - {dayjs(invoice.contracts.end_date).format('DD/MM/YYYY')}
+                          {isExtension ? 'Masa Perpanjangan:' : 'Masa:'} {dayjs(periodStart).format('DD/MM/YYYY')} - {dayjs(periodEnd).format('DD/MM/YYYY')}
                         </div>
                       )}
                     </div>

@@ -131,9 +131,10 @@ export default function TenantJadwalHanggarPage() {
     return allTenantAircrafts.map(ac => {
       // 1. Cari permohonan yang mendaftarkan pesawat ini di specific_needs
       const matchedApp = activeHanggarApps.find(app => {
-        const spec = typeof app.specific_needs === 'string' 
-          ? JSON.parse(app.specific_needs) 
-          : (app.specific_needs || {});
+        let spec: any = app.specific_needs || {};
+        if (typeof spec === 'string') {
+          try { spec = JSON.parse(spec); } catch { spec = {}; }
+        }
         const ids = (spec.aircraft_ids || []).map(String);
         return ids.includes(String(ac.id));
       });

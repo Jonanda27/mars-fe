@@ -139,7 +139,14 @@ const SuratPKS = forwardRef<HTMLDivElement, SuratPKSProps>(({ contract }, ref) =
                   <p style={{ marginBottom: '10px' }}>Pihak Pertama,</p>
                   <div style={{ height: '80px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '10px' }}>
                     {contract.admin_signature ? (
-                      <img src={contract.admin_signature} alt="TTE Admin" style={{ height: '80px', objectFit: 'contain' }} />
+                      /^(data:image\/|https?:\/\/|\/)/i.test(contract.admin_signature) || /\.(png|jpe?g|webp|svg)$/i.test(contract.admin_signature) ? (
+                        <img src={contract.admin_signature} alt="TTE Admin" style={{ height: '80px', objectFit: 'contain' }} />
+                      ) : (
+                        <div style={{ border: '1px dashed #3c8dbc', padding: '6px 10px', fontSize: '8.5pt', color: '#1e3a5f', backgroundColor: '#f8fafc', maxWidth: '240px', lineHeight: 1.3 }}>
+                          <strong>TTE Digital Terverifikasi</strong><br />
+                          <span>{contract.admin_signature}</span>
+                        </div>
+                      )
                     ) : (
                       <span style={{ fontStyle: 'italic', color: '#ccc', fontSize: '10pt' }}>(Tanda Tangan TTE)</span>
                     )}
@@ -151,7 +158,14 @@ const SuratPKS = forwardRef<HTMLDivElement, SuratPKSProps>(({ contract }, ref) =
                   <div style={{ height: '80px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '10px', position: 'relative' }}>
                     <div style={{ position: 'absolute', fontSize: '10pt', color: '#666', zIndex: 0 }}>(Materai 10000)</div>
                     {contract.tenant_signature && (
-                      <img src={contract.tenant_signature} alt="TTE Tenant" style={{ height: '80px', objectFit: 'contain', zIndex: 1, position: 'relative', mixBlendMode: 'multiply' }} />
+                      /^(data:image\/|https?:\/\/|\/)/i.test(contract.tenant_signature) || /\.(png|jpe?g|webp|svg)$/i.test(contract.tenant_signature) ? (
+                        <img src={contract.tenant_signature} alt="TTE Tenant" style={{ height: '80px', objectFit: 'contain', zIndex: 1, position: 'relative', mixBlendMode: 'multiply' }} />
+                      ) : (
+                        <div style={{ position: 'relative', zIndex: 1, border: '1px dashed #059669', padding: '6px 10px', fontSize: '8.5pt', color: '#064e3b', backgroundColor: 'rgba(240, 253, 244, 0.92)', maxWidth: '240px', lineHeight: 1.3 }}>
+                          <strong>Disetujui Tenant (TTE)</strong><br />
+                          <span>{contract.tenant_signature}</span>
+                        </div>
+                      )
                     )}
                   </div>
                   <p>({contract.tenants?.pic || contract.tenants?.nama_perusahaan})</p>

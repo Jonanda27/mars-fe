@@ -91,11 +91,22 @@ export default function EksekutifPermohonanDetailPage() {
     (app?.specific_needs as any)?.extend_from_contract_id
   );
 
-  if (loading || !app) {
+  if (loading) {
     return (
       <div className="p-10 text-center flex flex-col justify-center min-h-[400px] items-center gap-3">
         <Loader2 className="w-10 h-10 animate-spin text-[#3c8dbc]" />
         <span className="text-sm font-bold text-[#777]">Memuat berkas permohonan Kepala Dinas...</span>
+      </div>
+    );
+  }
+
+  if (!app) {
+    return (
+      <div className="p-10 text-center flex flex-col justify-center min-h-[400px] items-center gap-3">
+        <p className="text-sm font-bold text-slate-700">Berkas permohonan tidak ditemukan atau gagal dimuat.</p>
+        <Link href="/eksekutif/permohonan" className="px-4 py-2 bg-[#3c8dbc] text-white text-xs font-bold">
+          Kembali ke Daftar Permohonan
+        </Link>
       </div>
     );
   }

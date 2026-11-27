@@ -65,12 +65,8 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
   },
 
-  logout: async () => {
-    try {
-      await authService.logout();
-    } catch (e) {
-      console.error(e);
-    }
+  logout: () => {
+    authService.logout().catch((e) => console.error(e));
     if (typeof window !== 'undefined') {
       localStorage.removeItem('token');
       localStorage.removeItem('user');

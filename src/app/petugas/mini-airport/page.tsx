@@ -222,6 +222,18 @@ function PetugasMiniAirportContent() {
       toast.error('Pilih permohonan pendaratan yang valid');
       return;
     }
+    if (exitTime && dayjs(exitTime).isBefore(dayjs(entryTime))) {
+      toast.error('Waktu keluar tidak boleh lebih awal dari waktu masuk');
+      return;
+    }
+    if (passengersCount < 0) {
+      toast.error('Jumlah penumpang tidak boleh negatif');
+      return;
+    }
+    if (isOvernight && overnightNights < 1) {
+      toast.error('Jumlah malam menginap minimal 1 malam');
+      return;
+    }
 
     try {
       setIsSubmitting(true);
