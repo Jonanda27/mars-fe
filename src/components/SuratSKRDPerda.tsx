@@ -1,6 +1,7 @@
 import React, { forwardRef, useMemo } from 'react';
 import { Invoice } from '@/types/invoice';
 import { formatRupiah } from '@/utils/formatCurrency';
+import { useOfficials } from '@/hooks/useOfficials';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
@@ -34,6 +35,8 @@ export const SuratSKRDPerda = forwardRef<HTMLDivElement, SuratSKRDPerdaProps>(({
   invoice,
   showLegalCertification = true
 }, ref) => {
+  const { officials } = useOfficials();
+  const kadis = officials?.kepala_dinas;
   const contract = invoice.contracts;
   const tenant = contract?.tenants || invoice.tenants;
 
@@ -333,16 +336,33 @@ export const SuratSKRDPerda = forwardRef<HTMLDivElement, SuratSKRDPerdaProps>(({
             </div>
           </div>
 
-          {/* Sisi Kanan: Pejabat Pengesah / Kepala Bapenda Mimika */}
+          {/* Sisi Kanan: Pejabat Pengesah */}
           <div className="p-3 text-center flex flex-col justify-between min-h-[140px]">
             <div>
               <div>Timika, {tglCetak}</div>
-              <div className="font-bold">Kepala Badan Pendapatan Daerah</div>
-              <div className="font-bold">Kabupaten Mimika,</div>
+              <div className="font-bold">
+                {kadis?.jabatan || 'Kepala Badan Pendapatan Daerah'}
+              </div>
+              {!kadis?.jabatan && <div className="font-bold">Kabupaten Mimika,</div>}
             </div>
-            <div className="mt-12">
-              <div className="border-b border-black w-56 mx-auto"></div>
-              <div className="text-[8.5pt] mt-1">NIP. ....................................................</div>
+            <div className={kadis?.signature_url ? 'mt-2' : 'mt-12'}>
+              {kadis?.signature_url && (
+                <div className="h-12 flex items-center justify-center mb-1">
+                  <img
+                    src={kadis.signature_url}
+                    alt="TTD Pejabat"
+                    className="max-h-12 object-contain mix-blend-multiply"
+                  />
+                </div>
+              )}
+              {kadis?.nama_lengkap ? (
+                <div className="font-bold underline text-[9.5pt]">{kadis.nama_lengkap}</div>
+              ) : (
+                <div className="border-b border-black w-56 mx-auto"></div>
+              )}
+              <div className="text-[8.5pt] mt-1">
+                NIP. {kadis?.nip || '....................................................'}
+              </div>
             </div>
           </div>
         </div>

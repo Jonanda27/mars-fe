@@ -23,6 +23,7 @@ export default function EksekutifSidebar({
     { href: "/eksekutif/permohonan", label: "Persetujuan Surat", icon: <FileText /> },
     { href: "/eksekutif/kontrak", label: "Persetujuan Kontrak", icon: <ShieldCheck /> },
     { href: "/admin/laporan", label: "Laporan Realisasi PAD", icon: <FileSpreadsheet /> },
+    { href: "/eksekutif/profil", label: "Pengaturan Akun", icon: <User /> },
   ];
 
   return (

@@ -14,6 +14,7 @@ interface AuthState {
   logout: () => void;
   registerTenant: (data: RegisterTenantPayload) => Promise<void>;
   syncUser: () => Promise<void>;
+  setUser: (user: UserData) => void;
   resetState: () => void;
 }
 
@@ -118,6 +119,13 @@ export const useAuthStore = create<AuthState>((set) => ({
         set({ isAuthReady: true });
       }
     }
+  },
+
+  setUser: (user: UserData) => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('user', JSON.stringify(user));
+    }
+    set({ user });
   },
 
   resetState: () => set({ isLoading: false, error: null, registerSuccess: false }),

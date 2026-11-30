@@ -36,6 +36,7 @@ export default function DinasSidebar({
     { href: "/dinas/tagihan", label: "SKRD & Penetapan", icon: <RupiahIcon /> },
     { href: "/dinas/peringatan", label: "Penagihan Piutang", icon: <AlertTriangle /> },
     { href: "/dinas/laporan", label: "Laporan Realisasi PAD", icon: <FileSpreadsheet /> },
+    { href: "/dinas/profil", label: "Pengaturan Akun", icon: <User /> },
   ];
 
   return (

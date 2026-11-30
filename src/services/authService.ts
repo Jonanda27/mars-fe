@@ -1,5 +1,13 @@
 import api from './api';
-import { RegisterTenantPayload, AuthResponse, LoginPayload, LoginResponse, UserData } from '../types/auth';
+import {
+  RegisterTenantPayload,
+  AuthResponse,
+  LoginPayload,
+  LoginResponse,
+  UserData,
+  UpdateProfilePayload,
+  OfficialsMap
+} from '../types/auth';
 
 export const authService = {
   login: async (payload: LoginPayload): Promise<LoginResponse> => {
@@ -39,6 +47,20 @@ export const authService = {
       localStorage.setItem('user', JSON.stringify(user));
     }
     return user;
+  },
+
+  updateProfile: async (payload: UpdateProfilePayload): Promise<UserData> => {
+    const response = await api.put('/auth/profile', payload);
+    const user = response.data.data;
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('user', JSON.stringify(user));
+    }
+    return user;
+  },
+
+  getOfficials: async (): Promise<OfficialsMap> => {
+    const response = await api.get('/auth/officials');
+    return response.data.data;
   },
 
   logout: async (): Promise<void> => {

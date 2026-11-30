@@ -3,9 +3,12 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { rentalService } from '@/services/rentalService';
 import { RentalApplication } from '@/types/rental';
+import { useOfficials } from '@/hooks/useOfficials';
 
 export default function CetakPermohonan() {
   const { id } = useParams() as { id: string };
+  const { officials } = useOfficials();
+  const kadis = officials?.kepala_dinas;
   const [app, setApp] = useState<RentalApplication | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -141,9 +144,21 @@ export default function CetakPermohonan() {
           
           <div className="text-center w-1/3">
             <p className="mb-1">Timika, {new Date().toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'})}</p>
-            <p className="mb-16">Menyetujui,</p>
-            <div className="border-b border-black w-4/5 mx-auto"></div>
-            <p className="mt-1 font-bold">Kepala Dinas Perhubungan</p>
+            <p className="mb-2">Menyetujui,</p>
+            {kadis?.signature_url ? (
+              <div className="h-14 flex items-center justify-center my-1">
+                <img src={kadis.signature_url} alt="TTD Kepala Dinas" className="max-h-14 object-contain mix-blend-multiply" />
+              </div>
+            ) : (
+              <div className="h-14"></div>
+            )}
+            {kadis?.nama_lengkap ? (
+              <p className="mt-1 font-bold underline">{kadis.nama_lengkap}</p>
+            ) : (
+              <div className="border-b border-black w-4/5 mx-auto"></div>
+            )}
+            <p className="mt-0.5 font-bold">{kadis?.jabatan || 'Kepala Dinas Perhubungan'}</p>
+            {kadis?.nip && <p className="text-xs text-gray-600">NIP. {kadis.nip}</p>}
           </div>
         </div>
 

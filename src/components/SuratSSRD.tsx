@@ -1,4 +1,5 @@
 import React, { forwardRef } from 'react';
+import { useOfficials } from '@/hooks/useOfficials';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
@@ -155,7 +156,11 @@ interface SuratSSRDProps {
 }
 
 export const SuratSSRD = forwardRef<HTMLDivElement, SuratSSRDProps>(({ data, invoice }, ref) => {
+  const { officials } = useOfficials();
+  const bendahara = officials?.bendahara_dinas;
   const d = data || (invoice ? convertInvoiceToSsrdData(invoice) : defaultSsrdDummy);
+  const petugasName = (invoice && bendahara?.nama_lengkap) ? bendahara.nama_lengkap : d.petugas_penerima_name;
+  const petugasSignature = invoice ? bendahara?.signature_url : null;
 
   const totalRetribusiTerhutang = d.items.reduce((acc, curr) => acc + (Number(curr.retribusi_terhutang) || 0), 0);
   const totalSanksiDenda = d.items.reduce((acc, curr) => acc + (Number(curr.sanksi_denda) || 0), 0);
@@ -522,14 +527,18 @@ export const SuratSSRD = forwardRef<HTMLDivElement, SuratSSRDProps>(({ data, inv
                             <td className="py-0.5 align-top whitespace-nowrap text-slate-700">Tanda Tangan</td>
                             <td className="py-0.5 align-top text-center">:</td>
                             <td className="py-0.5 align-top">
-                              <div className="border-b border-black w-24 h-5">&nbsp;</div>
+                              {petugasSignature ? (
+                                <img src={petugasSignature} alt="TTD Petugas" className="h-8 object-contain mix-blend-multiply" />
+                              ) : (
+                                <div className="border-b border-black w-24 h-5">&nbsp;</div>
+                              )}
                             </td>
                           </tr>
                           <tr>
                             <td className="pt-2 pb-0.5 align-top whitespace-nowrap text-slate-700">Nama Terang</td>
                             <td className="pt-2 pb-0.5 align-top text-center">:</td>
                             <td className="pt-2 pb-0.5 align-top font-bold underline leading-snug">
-                              {d.petugas_penerima_name}
+                              {petugasName}
                             </td>
                           </tr>
                         </tbody>

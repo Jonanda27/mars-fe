@@ -1,6 +1,7 @@
 import React, { forwardRef, useMemo } from 'react';
 import { Invoice } from '@/types/invoice';
 import { formatRupiah } from '@/utils/formatCurrency';
+import { useOfficials } from '@/hooks/useOfficials';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
@@ -30,6 +31,7 @@ interface SuratSKRDProps {
 }
 
 const SuratSKRD = forwardRef<HTMLDivElement, SuratSKRDProps>(({ invoice }, ref) => {
+  const { officials } = useOfficials();
   const contract = invoice.contracts;
   const tenant = contract?.tenants || invoice.tenants;
   const asset = contract?.assets;
@@ -487,27 +489,52 @@ const SuratSKRD = forwardRef<HTMLDivElement, SuratSKRDProps>(({ invoice }, ref) 
                        </div>
                     </div>
                     <div className="w-1/2 p-4 text-center flex flex-col justify-between">
-                       <div className="mb-16 text-sm">
+                       <div className="mb-2 text-sm">
                           {isMiniAirport 
                             ? (miniAirportLocation.toLowerCase().includes('nabire') ? 'Nabire' : 'Papua Tengah') 
                             : 'Timika'}, {dayjs(invoice.created_at).format('DD MMMM YYYY')}<br/>
                           Pejabat Yang Menetapkan
                        </div>
-                       <div className="text-sm">
-                          {isMiniAirport ? (
-                            <>
-                              <div className="underline font-bold">Kepala Dinas Perhubungan</div>
-                              <div className="text-xs text-slate-700">Pemerintah Provinsi Papua Tengah</div>
-                              <div className="text-[11px] text-slate-500 italic">(Pengelola {miniAirportName})</div>
-                              <div>NIP. 19720512 199803 1 004</div>
-                            </>
-                          ) : (
-                            <>
-                              <div className="underline font-bold">Kepala UPBU Mozes Kilangin</div>
-                              <div>NIP. 19700101 199001 1 001</div>
-                            </>
-                          )}
-                       </div>
+                       {(() => {
+                         const official = isMiniAirport ? officials?.kepala_dinas : officials?.kepala_upbu;
+                         return (
+                           <>
+                             <div className={official?.signature_url ? 'h-14 flex items-center justify-center my-1' : 'h-14'}>
+                               {official?.signature_url && (
+                                 <img
+                                   src={official.signature_url}
+                                   alt="TTD Pejabat"
+                                   className="max-h-14 object-contain mix-blend-multiply"
+                                 />
+                               )}
+                             </div>
+                             <div className="text-sm">
+                                {isMiniAirport ? (
+                                  <>
+                                    <div className="underline font-bold">
+                                      {official?.nama_lengkap || 'Kepala Dinas Perhubungan'}
+                                    </div>
+                                    <div className="text-xs text-slate-700">
+                                      {official?.jabatan || 'Pemerintah Provinsi Papua Tengah'}
+                                    </div>
+                                    <div className="text-[11px] text-slate-500 italic">(Pengelola {miniAirportName})</div>
+                                    <div>NIP. {official?.nip || '19720512 199803 1 004'}</div>
+                                  </>
+                                ) : (
+                                  <>
+                                    <div className="underline font-bold">
+                                      {official?.nama_lengkap || 'Kepala UPBU Mozes Kilangin'}
+                                    </div>
+                                    {official?.jabatan && (
+                                      <div className="text-xs text-slate-700">{official.jabatan}</div>
+                                    )}
+                                    <div>NIP. {official?.nip || '19700101 199001 1 001'}</div>
+                                  </>
+                                )}
+                             </div>
+                           </>
+                         );
+                       })()}
                     </div>
                  </div>
               </td>
@@ -615,9 +642,15 @@ const SuratSKRD = forwardRef<HTMLDivElement, SuratSKRDProps>(({ invoice }, ref) 
                            : 'Timika'}, .............................. {dayjs().format('YYYY')}
                       </div>
                       <div className="mb-16 mt-4 font-bold">
-                        {isMiniAirport ? 'Bendahara Penerimaan Dishub Prov. Papua Tengah' : 'Yang Menerima'}
+                        {isMiniAirport
+                          ? (officials?.bendahara_dinas?.jabatan || 'Bendahara Penerimaan Dishub Prov. Papua Tengah')
+                          : 'Yang Menerima'}
                       </div>
-                      <div className="w-3/4 border-b border-dashed border-black"></div>
+                      {isMiniAirport && officials?.bendahara_dinas?.nama_lengkap ? (
+                        <div className="font-bold underline">{officials.bendahara_dinas.nama_lengkap}</div>
+                      ) : (
+                        <div className="w-3/4 border-b border-dashed border-black"></div>
+                      )}
                    </div>
                  </div>
               </td>

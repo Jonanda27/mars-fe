@@ -1,5 +1,6 @@
 import React, { forwardRef } from 'react';
 import { Contract } from '@/types/contract';
+import { useOfficials } from '@/hooks/useOfficials';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
@@ -10,6 +11,9 @@ interface SuratPKSDaruratProps {
 }
 
 const SuratPKSDarurat = forwardRef<HTMLDivElement, SuratPKSDaruratProps>(({ contract }, ref) => {
+  const { officials } = useOfficials();
+  const upbuOfficial = officials?.kepala_upbu;
+  const adminSig = contract.admin_signature || upbuOfficial?.signature_url;
   const tanggalHariIni = dayjs(contract.created_at || contract.start_date).format('DD MMMM YYYY');
   const waktuKedatangan = dayjs(contract.created_at || contract.start_date).format('DD MMMM YYYY, HH:mm');
 
@@ -111,12 +115,12 @@ const SuratPKSDarurat = forwardRef<HTMLDivElement, SuratPKSDaruratProps>(({ cont
                 <tr>
                   <td className="w-36 align-top pl-4 font-semibold">1. Nama</td>
                   <td className="w-4 align-top">:</td>
-                  <td className="align-top font-bold">Asep Soekarna, S.Si.T.</td>
+                  <td className="align-top font-bold">{upbuOfficial?.nama_lengkap || 'Asep Soekarna, S.Si.T.'}</td>
                 </tr>
                 <tr>
                   <td className="align-top pl-4 font-semibold">Jabatan</td>
                   <td className="align-top">:</td>
-                  <td className="align-top">Kepala Kantor UPBU Bandara Mozes Kilangin</td>
+                  <td className="align-top">{upbuOfficial?.jabatan || 'Kepala Kantor UPBU Bandara Mozes Kilangin'}</td>
                 </tr>
                 <tr>
                   <td className="align-top pl-4 font-semibold">Instansi</td>
@@ -288,9 +292,9 @@ const SuratPKSDarurat = forwardRef<HTMLDivElement, SuratPKSDaruratProps>(({ cont
                     <p className="font-semibold mb-0.5">PIHAK PERTAMA,</p>
                     <p className="text-[9pt] text-neutral-500 mb-2">Penyelenggara Bandara Mozes Kilangin</p>
                     <div className="h-20 flex items-center justify-center mb-1">
-                      {contract.admin_signature ? (
+                      {adminSig ? (
                         <img 
-                          src={contract.admin_signature} 
+                          src={adminSig} 
                           alt="TTE UPBU" 
                           className="h-20 object-contain" 
                         />
@@ -300,8 +304,11 @@ const SuratPKSDarurat = forwardRef<HTMLDivElement, SuratPKSDaruratProps>(({ cont
                         </div>
                       )}
                     </div>
-                    <p className="font-bold underline">Asep Soekarna, S.Si.T.</p>
-                    <p className="text-[9pt] text-neutral-600">Kepala Kantor UPBU</p>
+                    <p className="font-bold underline">{upbuOfficial?.nama_lengkap || 'Asep Soekarna, S.Si.T.'}</p>
+                    <p className="text-[9pt] text-neutral-600">{upbuOfficial?.jabatan || 'Kepala Kantor UPBU'}</p>
+                    {upbuOfficial?.nip && (
+                      <p className="text-[8.5pt] text-neutral-600">NIP. {upbuOfficial.nip}</p>
+                    )}
                   </td>
 
                   <td className="w-1/2 align-top pb-1">

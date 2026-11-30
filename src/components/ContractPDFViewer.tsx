@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Contract } from '@/types/contract';
+import { useOfficials } from '@/hooks/useOfficials';
 import { Loader2, Download, X } from 'lucide-react';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
@@ -88,6 +89,7 @@ function computeContractPages(masterTariffs: any[]): ContractPageData[] {
 
 export default function ContractPDFViewer({ contract, tenant, onClose, isInline = false }: Props) {
   const [isDownloading, setIsDownloading] = useState(false);
+  const { officials } = useOfficials();
 
   const tenantData = contract.tenants || tenant;
   let fasilitasObj: any = contract.fasilitas;
@@ -423,18 +425,36 @@ export default function ContractPDFViewer({ contract, tenant, onClose, isInline 
                     </div>
                     <div className="text-center">
                       <p>{isMini ? (airportLocation.toLowerCase().includes('nabire') ? 'Nabire' : 'Papua Tengah') : 'Timika'}, {dayjs(contract.start_date).format('DD MMMM YYYY')}</p>
-                      <p className="mb-14"><strong>PIHAK PERTAMA</strong></p>
-                      <p className="font-bold inline-block min-w-[150px]" style={{ borderBottom: '1px solid #000000' }}>
-                        {isMini ? 'Kepala Dinas Perhubungan' : 'Kepala UPBU Mozes Kilangin'}
-                      </p>
-                      {isMini ? (
-                        <>
-                          <p className="mt-1 text-[11px]">Pemerintah Provinsi Papua Tengah</p>
-                          <p className="text-[10px] text-gray-500 italic">(Pengelola {airportDisplayName})</p>
-                        </>
-                      ) : (
-                        <p className="mt-1 text-[11px]">UPBU Mozes Kilangin Timika</p>
-                      )}
+                      <p className="mb-2"><strong>PIHAK PERTAMA</strong></p>
+                      {(() => {
+                        const official = isMini ? officials?.kepala_dinas : officials?.kepala_upbu;
+                        const hasSig = Boolean(official?.signature_url);
+                        return (
+                          <>
+                            <div className={hasSig ? 'h-14 flex items-center justify-center mb-1' : 'mb-12'}>
+                              {hasSig && (
+                                <img
+                                  src={official!.signature_url!}
+                                  alt="TTD Pihak Pertama"
+                                  className="max-h-14 object-contain mix-blend-multiply"
+                                />
+                              )}
+                            </div>
+                            <p className="font-bold inline-block min-w-[150px]" style={{ borderBottom: '1px solid #000000' }}>
+                              {official?.nama_lengkap || (isMini ? 'Kepala Dinas Perhubungan' : 'Kepala UPBU Mozes Kilangin')}
+                            </p>
+                            <p className="mt-1 text-[11px]">
+                              {official?.jabatan || (isMini ? 'Pemerintah Provinsi Papua Tengah' : 'UPBU Mozes Kilangin Timika')}
+                            </p>
+                            {official?.nip && (
+                              <p className="text-[10px] text-gray-700">NIP. {official.nip}</p>
+                            )}
+                            {isMini && (
+                              <p className="text-[10px] text-gray-500 italic">(Pengelola {airportDisplayName})</p>
+                            )}
+                          </>
+                        );
+                      })()}
                     </div>
                   </div>
                 </div>

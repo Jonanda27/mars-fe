@@ -57,6 +57,7 @@ export default function Sidebar({
     { href: "/admin/tarif", label: "Master Tarif Sewa", icon: <Database /> },
     { href: "/admin/verifikasi", label: "Verifikasi Mitra", icon: <Users /> },
     { href: "/admin/pemakaian", label: "Log Operasional Lapangan", icon: <Activity /> },
+    { href: "/admin/profil", label: "Pengaturan Akun", icon: <User /> },
   ];
 
   const navItems: NavItem[] = isMiniAdmin ? miniAdminNavItems : mozesAdminNavItems;
