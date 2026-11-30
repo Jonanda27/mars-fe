@@ -326,12 +326,12 @@ export default function AdminExecutiveDashboard() {
                   {expiring_contracts.map((c) => {
                     const isUrgent = c.days_remaining <= 7;
                     return (
-                      <li key={c.id} className="p-3 border-b border-[#f4f4f4] flex justify-between items-center hover:bg-slate-50 transition-colors">
-                        <div>
+                      <li key={c.id} className="p-3 border-b border-[#f4f4f4] flex justify-between items-center gap-3 hover:bg-slate-50 transition-colors">
+                        <div className="min-w-0 flex-1">
                           <span className="font-bold text-[#333] block text-[12.5px]">{c.tenant_name}</span>
-                          <span className="text-[11px] text-[#666] font-mono">{c.contract_number} • {c.asset_name}</span>
+                          <span className="text-[11px] text-[#666] font-mono block">{c.contract_number} &bull; {c.asset_name}</span>
                         </div>
-                        <span className={`text-[10px] font-bold px-2 py-1 rounded-none ${
+                        <span className={`shrink-0 whitespace-nowrap text-[10px] font-bold px-2.5 py-1 rounded-none tracking-wide ${
                           isUrgent 
                             ? 'bg-[#dd4b39] text-white animate-pulse' 
                             : 'bg-[#f39c12] text-white'
