@@ -7,6 +7,7 @@ import { Asset } from "@/types/asset";
 import { assetService } from "@/services/assetService";
 import Link from "next/link";
 import StatusBadge from "@/components/StatusBadge";
+import { useAuthStore } from "@/store/useAuthStore";
 
 export default function PanelOrchestrator() {
     const { activePanels, closePanelsToTheRight, selectedAsset } = useGisStore();
@@ -63,10 +64,16 @@ function KatalogAsetPanel() {
     const { setSelectedAsset, openPanel } = useGisStore();
 
     useEffect(() => {
-        assetService.getAssets().then(data => {
-            setAssets(data);
-            setLoading(false);
-        });
+        assetService.getAssets()
+            .then(data => {
+                setAssets(data);
+            })
+            .catch(err => {
+                console.error('Failed to fetch GIS assets:', err);
+            })
+            .finally(() => {
+                setLoading(false);
+            });
     }, []);
 
     if (loading) return <div className="text-center text-xs font-mono text-slate-400 mt-10">Memuat katalog aset...</div>;
@@ -75,9 +82,12 @@ function KatalogAsetPanel() {
         <div className="flex flex-col gap-2.5">
             {assets.map(asset => {
                 let status = asset.status || 'Available';
-                if (asset.contracts && asset.contracts.length > 0) {
-                    const isOccupied = asset.contracts.some(c => c.status === 'Active' || c.status === 'Approved');
-                    if (isOccupied) status = 'Occupied';
+                const hasActiveAircrafts = Array.isArray(asset.active_aircrafts) && asset.active_aircrafts.length > 0;
+                const hasActiveContract = Boolean(
+                    asset.contracts?.some(c => ['active', 'aktif', 'approved', 'signed'].includes((c.status || '').toLowerCase()))
+                );
+                if (hasActiveAircrafts || hasActiveContract) {
+                    status = 'Occupied';
                 }
 
                 let color = "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]";
@@ -278,12 +288,14 @@ function DetailAsetPanel({ asset }: { readonly asset: Asset }) {
                     </>
                 )}
                 
-                <Link 
-                    href={`/admin/aset`}
-                    className="mt-4 flex items-center justify-center gap-2 w-full py-2.5 bg-[#3c8dbc] hover:bg-[#357ca5] text-white text-xs font-bold rounded-lg transition-colors shadow-lg shadow-[#3c8dbc]/20"
-                >
-                    Kelola Aset <ExternalLink size={14} />
-                </Link>
+                {(['admin', 'superadmin', 'admin hanggar', 'admin apron', 'admin ruangan', 'admin_hanggar', 'admin_apron', 'admin_ruangan'].includes((useAuthStore.getState().user?.role || '').toLowerCase())) && (
+                  <Link 
+                      href={`/admin/aset`}
+                      className="mt-4 flex items-center justify-center gap-2 w-full py-2.5 bg-[#3c8dbc] hover:bg-[#357ca5] text-white text-xs font-bold rounded-lg transition-colors shadow-lg shadow-[#3c8dbc]/20"
+                  >
+                      Kelola Aset <ExternalLink size={14} />
+                  </Link>
+                )}
             </div>
         </div>
     );

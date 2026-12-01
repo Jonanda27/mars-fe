@@ -4,15 +4,17 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import dayjs from 'dayjs';
 import {
-  ShieldCheck, Plane, ChevronRight, CheckCircle2, ListChecks, Activity,
+  ShieldCheck, Plane, ChevronRight, CheckCircle2, ListChecks, Activity, CalendarClock,
 } from 'lucide-react';
 import { flightScheduleService } from '@/services/flightScheduleService';
+import { rentalService } from '@/services/rentalService';
 import { logService } from '@/services/logService';
 import { overnightReportService } from '@/services/overnightReportService';
 import { FlightSchedule } from '@/types/flightSchedule';
 import { useAuthStore } from '@/store/useAuthStore';
 import { PetugasDashboardHeader } from './components/dashboard/PetugasDashboardHeader';
 import { PetugasKPICards } from './components/dashboard/PetugasKPICards';
+import { PetugasTodayScheduleCard } from './components/dashboard/PetugasTodayScheduleCard';
 
 /** Jadwal milik Bandara Mozes Kilangin (bukan Mini Airport). */
 const isMozesSchedule = (s: FlightSchedule) => {
@@ -36,17 +38,20 @@ export default function PetugasDashboardPage() {
 
   const [activeLogs, setActiveLogs] = useState<any[]>([]);
   const [todayArrivals, setTodayArrivals] = useState<FlightSchedule[]>([]);
+  const [allMozesSchedules, setAllMozesSchedules] = useState<FlightSchedule[]>([]);
   const [pendingSchedules, setPendingSchedules] = useState<FlightSchedule[]>([]);
+  const [pendingExtensionsCount, setPendingExtensionsCount] = useState(0);
   const [closingData, setClosingData] = useState<{ is_already_submitted: boolean; existing_report: any } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   const fetchDashboard = useCallback(async () => {
     setIsLoading(true);
-    const [logs, arrivals, schedules, closing] = await Promise.allSettled([
+    const [logs, arrivals, schedules, closing, extensions] = await Promise.allSettled([
       logService.getActiveLogs(),
       flightScheduleService.getTodayExpectedArrivals(),
       flightScheduleService.getAllSchedules(),
       overnightReportService.getTodayDraftRoster(),
+      rentalService.getPendingExtensions(),
     ]);
 
     if (logs.status === 'fulfilled') setActiveLogs(logs.value || []);
@@ -54,13 +59,14 @@ export default function PetugasDashboardPage() {
       setTodayArrivals((arrivals.value || []).filter(isMozesSchedule));
     }
     if (schedules.status === 'fulfilled') {
+      const mozesList = (schedules.value || []).filter(isMozesSchedule);
+      setAllMozesSchedules(mozesList);
       setPendingSchedules(
-        (schedules.value || []).filter(
-          (s: FlightSchedule) => isMozesSchedule(s) && s.status === 'Menunggu Verifikasi Petugas'
-        )
+        mozesList.filter((s: FlightSchedule) => s.status === 'Menunggu Verifikasi Petugas')
       );
     }
     if (closing.status === 'fulfilled') setClosingData(closing.value || null);
+    if (extensions.status === 'fulfilled') setPendingExtensionsCount((extensions.value || []).length);
     setIsLoading(false);
   }, []);
 
@@ -77,13 +83,20 @@ export default function PetugasDashboardPage() {
       icon: <ShieldCheck className="w-4 h-4" />,
     },
     {
+      key: 'perpanjangan',
+      count: pendingExtensionsCount,
+      label: 'pengajuan perpanjangan menunggu verifikasi lapangan',
+      href: '/petugas/verifikasi-perpanjangan',
+      icon: <CalendarClock className="w-4 h-4" />,
+    },
+    {
       key: 'checkin',
       count: todayArrivals.length,
       label: 'kedatangan hari ini belum check-in',
       href: '/petugas/log-operasional',
       icon: <Plane className="w-4 h-4" />,
     },
-  ].filter(t => t.count > 0), [pendingSchedules, todayArrivals]);
+  ].filter(t => t.count > 0), [pendingSchedules, pendingExtensionsCount, todayArrivals]);
 
   const recentActivity = useMemo(
     () => [...activeLogs]
@@ -112,6 +125,12 @@ export default function PetugasDashboardPage() {
         activeLogsCount={activeLogs.length}
         todayArrivalsCount={todayArrivals.length}
         closingData={closingData}
+      />
+
+      {/* Jadwal Kedatangan & Pergerakan Pesawat (Hari Ini & 7 Hari Mendatang) */}
+      <PetugasTodayScheduleCard
+        schedules={allMozesSchedules}
+        isLoading={isLoading}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">

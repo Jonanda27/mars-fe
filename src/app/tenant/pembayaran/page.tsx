@@ -46,7 +46,7 @@ export default function RiwayatPembayaranPage() {
         inv.status === 'Paid' || 
         inv.status === 'Lunas' || 
         inv.status === 'Pending Verification' ||
-        inv.payment_date !== null;
+        Boolean(inv.payment_date);
 
       if (!isPaidStatus) return false;
 
@@ -63,6 +63,7 @@ export default function RiwayatPembayaranPage() {
       // Filter by month
       if (selectedMonth) {
         const targetDate = inv.payment_date || inv.created_at;
+        if (!targetDate) return false;
         const invMonth = dayjs(targetDate).format('YYYY-MM');
         if (invMonth !== selectedMonth) return false;
       }
@@ -175,7 +176,7 @@ export default function RiwayatPembayaranPage() {
                           {inv.invoice_number}
                         </span>
                         <div className="text-[11px] text-slate-500 mt-0.5">
-                          {dayjs(payDate).format('DD MMM YYYY, HH:mm')} WIT
+                          {payDate ? `${dayjs(payDate).format('DD MMM YYYY, HH:mm')} WIT` : '-'}
                         </div>
                       </div>
                       <StatusBadge status={inv.status} />
@@ -243,10 +244,10 @@ export default function RiwayatPembayaranPage() {
                       <tr key={inv.id} className="hover:bg-blue-50/40 transition-colors">
                         <td className="py-3.5 px-4 lg:px-5 whitespace-nowrap">
                           <div className="font-bold text-[#333]">
-                            {dayjs(payDate).format('DD MMM YYYY')}
+                            {payDate ? dayjs(payDate).format('DD MMM YYYY') : '-'}
                           </div>
                           <div className="text-[11px] text-[#777]">
-                            {dayjs(payDate).format('HH:mm')} WIT
+                            {payDate ? `${dayjs(payDate).format('HH:mm')} WIT` : '-'}
                           </div>
                         </td>
                         <td className="py-3.5 px-4 lg:px-5">

@@ -6,8 +6,11 @@ import BaseSidebar, { NavItem } from './BaseSidebar';
 import { 
   UserCog, 
   Circle, 
-  User,
-  ShieldCheck
+  ShieldCheck,
+  Building2,
+  Users,
+  Database,
+  Layers
 } from 'lucide-react';
 
 export default function SuperAdminSidebar({ 
@@ -25,6 +28,10 @@ export default function SuperAdminSidebar({
 
   const navItems: NavItem[] = [
     { href: "/superadmin/users", label: "Manajemen Akun", icon: <UserCog /> },
+    { href: "/superadmin/bandara", label: "Master Bandara & Zona", icon: <Building2 /> },
+    { href: "/admin/aset", label: "Master Aset & Fasilitas", icon: <Layers /> },
+    { href: "/admin/tarif", label: "Master Tarif & Tax", icon: <Database /> },
+    { href: "/admin/penyewa", label: "Manajemen Mitra", icon: <Users /> },
   ];
 
   return (

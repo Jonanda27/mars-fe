@@ -181,24 +181,30 @@ export default function AdminExecutiveDashboard() {
                   const isHanggar = asset.jenis_aset === 'Hanggar';
                   const isFull = asset.occupancy_percent >= 100;
                   const isPartial = asset.occupancy_percent > 0 && asset.occupancy_percent < 100;
-                  const isAvailable = asset.occupancy_percent === 0;
+                  const hasContract = Boolean(asset.current_tenant);
 
                   return (
                     <div 
                       key={asset.id} 
                       className={`bg-white p-4 relative shadow-sm border transition-all ${
-                        isFull || isPartial ? 'border-[#3c8dbc]' : 'border-[#d2d6de]'
+                        isFull || isPartial || hasContract ? 'border-[#3c8dbc]' : 'border-[#d2d6de]'
                       }`}
                     >
                       {/* Badge status pojok kanan */}
                       <div className={`absolute top-0 right-0 text-white px-2.5 py-1 text-[10px] font-bold uppercase ${
                         isFull 
                           ? 'bg-[#3c8dbc]' 
-                          : isPartial 
+                          : (isPartial || hasContract)
                             ? 'bg-[#00c0ef]' 
                             : 'bg-slate-400'
                       }`}>
-                        {isFull ? 'Terisi Penuh (100%)' : isPartial ? `Terisi Sebagian (${asset.occupancy_percent}%)` : 'Tersedia'}
+                        {isFull
+                          ? 'Terisi Penuh (100%)'
+                          : isPartial
+                            ? `Terisi Sebagian (${asset.occupancy_percent}%)`
+                            : hasContract
+                              ? 'Kontrak Aktif'
+                              : 'Tersedia'}
                       </div>
 
                       <h4 className="font-bold text-[17px] text-[#333] flex items-center gap-1.5">

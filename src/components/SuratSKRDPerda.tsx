@@ -1,25 +1,12 @@
 import React, { forwardRef, useMemo } from 'react';
 import { Invoice } from '@/types/invoice';
 import { formatRupiah } from '@/utils/formatCurrency';
+import { terbilang } from '@/utils/safeFormat';
 import { useOfficials } from '@/hooks/useOfficials';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
 dayjs.locale('id');
-
-const terbilang = (angka: number): string => {
-  const bilne = ["", "Satu", "Dua", "Tiga", "Empat", "Lima", "Enam", "Tujuh", "Delapan", "Sembilan", "Sepuluh", "Sebelas"];
-  if (angka < 12) return bilne[angka];
-  if (angka < 20) return terbilang(angka - 10) + " Belas";
-  if (angka < 100) return terbilang(Math.floor(angka / 10)) + " Puluh " + terbilang(angka % 10);
-  if (angka < 200) return "Seratus " + terbilang(angka - 100);
-  if (angka < 1000) return terbilang(Math.floor(angka / 100)) + " Ratus " + terbilang(angka % 100);
-  if (angka < 2000) return "Seribu " + terbilang(angka - 1000);
-  if (angka < 1000000) return terbilang(Math.floor(angka / 1000)) + " Ribu " + terbilang(angka % 1000);
-  if (angka < 1000000000) return terbilang(Math.floor(angka / 1000000)) + " Juta " + terbilang(angka % 1000000);
-  if (angka < 1000000000000) return terbilang(Math.floor(angka / 1000000000)) + " Miliar " + terbilang(angka % 1000000000);
-  return "";
-};
 
 const toTerbilang = (angka: number) => {
   if (angka === 0) return 'Nol Rupiah';
@@ -176,7 +163,7 @@ export const SuratSKRDPerda = forwardRef<HTMLDivElement, SuratSKRDPerdaProps>(({
             <div className="flex">
               <span className="w-36 flex-shrink-0 font-medium">NPWDR</span>
               <span className="w-3 text-center">:</span>
-              <span className="font-mono text-black font-semibold">{tenant?.npwp || '94.04.1.2024.0001'}</span>
+              <span className="font-mono text-black font-semibold">{tenant?.npwp || '-'}</span>
             </div>
             <div className="flex">
               <span className="w-36 flex-shrink-0 font-medium">Masa Retribusi</span>
@@ -238,6 +225,15 @@ export const SuratSKRDPerda = forwardRef<HTMLDivElement, SuratSKRDPerdaProps>(({
                   {contract?.assets?.nama_aset && (
                     <div className="text-[8pt] text-slate-700 italic pl-3">
                       Objek: {contract.assets.nama_aset} ({contract.assets.kode_aset || 'Kawasan Mozes Kilangin'})
+                    </div>
+                  )}
+                  {Array.isArray(invoice.details) && invoice.details.length > 0 && (
+                    <div className="mt-1 pl-3 space-y-0.5 text-[7.5pt] text-slate-700">
+                      {invoice.details.map((seg: any, sIdx: number) => (
+                        <div key={seg.log_id || sIdx}>
+                          &bull; {seg.registration_number || '-'} ({seg.parking_location || 'Hanggar'} &bull; {seg.total_nights || 1} Malam) = Rp {Number(seg.subtotal || 0).toLocaleString('id-ID')}
+                        </div>
+                      ))}
                     </div>
                   )}
                 </td>
@@ -315,7 +311,7 @@ export const SuratSKRDPerda = forwardRef<HTMLDivElement, SuratSKRDPerdaProps>(({
             <div className="flex items-start">
               <span className="w-4 font-bold flex-shrink-0">2.</span>
               <p className="m-0 text-justify">
-                Apabila SKRD ini tidak atau kurang dibayar setelah tanggal jatuh tempo, dikenakan sanksi administrasi berupa bunga 2 % perbulan.
+                Apabila SKRD ini tidak atau kurang dibayar setelah tanggal jatuh tempo, dikenakan sanksi administrasi berupa bunga 1% perbulan.
               </p>
             </div>
           </div>

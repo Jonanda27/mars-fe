@@ -1,8 +1,10 @@
 import React from 'react';
 import { RentalApplication } from '@/types/rental';
 import { Aircraft } from '@/types/aircraft';
-import { FileText, Loader2, CheckCircle2, Plane } from 'lucide-react';
+import { FileText, Loader2, CheckCircle2, Plane, Warehouse } from 'lucide-react';
 import dayjs from 'dayjs';
+import { LocationSegment } from './step2/types';
+import { calculateAircraftArea } from './step2/utils';
 
 interface Step2WaitingAdminProps {
   app: RentalApplication;
@@ -17,6 +19,18 @@ export const Step2WaitingAdmin: React.FC<Step2WaitingAdminProps> = ({
   allTenantAircrafts,
   masterAircraftTypes,
 }) => {
+  const locationSegments: LocationSegment[] = Array.isArray(app.specific_needs?.location_segments)
+    ? app.specific_needs.location_segments
+    : [];
+  const isHybrid = locationSegments.length > 0;
+  const appTypeLower = app.application_type?.toLowerCase() || '';
+  const isHangarOrApron = appTypeLower.includes('hanggar') || appTypeLower.includes('apron');
+  const totalNights = isHybrid
+    ? locationSegments.reduce((sum, seg) => sum + Number(seg.nights || 0), 0)
+    : app.start_date && app.end_date
+      ? Math.max(0, dayjs(app.end_date).diff(dayjs(app.start_date), 'day'))
+      : 0;
+
   return (
     <div className="bg-white border-t-[4px] border-[#3c8dbc] shadow-md rounded-lg mb-8 overflow-hidden">
       
@@ -60,26 +74,86 @@ export const Step2WaitingAdmin: React.FC<Step2WaitingAdminProps> = ({
                <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Tujuan / Perihal</p>
                <p className="text-[14px] text-slate-800 font-medium">{app.purpose || '-'}</p>
             </div>
-            <div className="flex gap-8">
-              <div>
-                 <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Aset Terpilih</p>
-                 <p className="text-[14px] text-[#3c8dbc] font-bold">{app.assets?.nama_aset}</p>
-                 <p className="text-xs text-slate-500 mt-0.5">{app.assets?.kode_aset}</p>
+            {isHybrid ? (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                    Rincian Lokasi &amp; Jadwal Hybrid
+                  </p>
+                  <span className="text-[11px] font-bold text-[#3c8dbc]">
+                    Total: {totalNights} Malam
+                  </span>
+                </div>
+                <div className="space-y-2">
+                  {locationSegments.map((seg, idx) => {
+                    const isApron = seg.location_type === 'Apron';
+                    return (
+                      <div
+                        key={seg.id || idx}
+                        className={`border border-slate-200 border-l-4 p-3 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+                          isApron ? 'border-l-amber-500' : 'border-l-[#3c8dbc]'
+                        }`}
+                      >
+                        <div className="space-y-0.5">
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase px-1.5 py-0.5 border ${
+                                isApron
+                                  ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                  : 'bg-blue-50 text-[#3c8dbc] border-blue-200'
+                              }`}
+                            >
+                              {isApron ? <Plane className="w-3 h-3" /> : <Warehouse className="w-3 h-3" />}
+                              Segmen {idx + 1} &bull; {seg.location_type}
+                            </span>
+                          </div>
+                          <p className="text-[13px] font-bold text-slate-800">{seg.asset_name || '-'}</p>
+                        </div>
+                        <div className="sm:text-right">
+                          <p className="text-[12px] font-medium text-slate-700">
+                            {seg.start_date ? dayjs(seg.start_date).format('DD MMM YYYY') : '-'}
+                            <span className="mx-1.5 text-slate-400">→</span>
+                            {seg.end_date ? dayjs(seg.end_date).format('DD MMM YYYY') : '-'}
+                          </p>
+                          <p className="text-[11px] font-bold text-[#3c8dbc] mt-0.5">
+                            {seg.nights || 0} Malam
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                {app.start_date && app.end_date && (
+                  <p className="text-[12px] text-slate-500">
+                    Periode Gabungan:{' '}
+                    <span className="font-semibold text-slate-700">
+                      {dayjs(app.start_date).format('DD MMM YYYY')} → {dayjs(app.end_date).format('DD MMM YYYY')}
+                    </span>
+                  </p>
+                )}
               </div>
-              <div>
-                 <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Periode Sewa</p>
-                 <p className="text-[14px] text-slate-800 font-medium">
-                   {app.start_date ? dayjs(app.start_date).format('DD MMM YYYY') : '-'}
-                   <span className="mx-2 text-slate-400">→</span>
-                   {app.end_date ? dayjs(app.end_date).format('DD MMM YYYY') : '-'}
-                 </p>
-                 {app.start_date && app.end_date && (
-                   <p className="text-[12px] text-slate-500 mt-0.5">
-                     Durasi: <span className="font-bold text-[#3c8dbc]">{dayjs(app.end_date).diff(dayjs(app.start_date), 'day')} Malam</span>
+            ) : (
+              <div className="flex gap-8">
+                <div>
+                   <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Aset Terpilih</p>
+                   <p className="text-[14px] text-[#3c8dbc] font-bold">{app.assets?.nama_aset}</p>
+                   <p className="text-xs text-slate-500 mt-0.5">{app.assets?.kode_aset}</p>
+                </div>
+                <div>
+                   <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Periode Sewa</p>
+                   <p className="text-[14px] text-slate-800 font-medium">
+                     {app.start_date ? dayjs(app.start_date).format('DD MMM YYYY') : '-'}
+                     <span className="mx-2 text-slate-400">→</span>
+                     {app.end_date ? dayjs(app.end_date).format('DD MMM YYYY') : '-'}
                    </p>
-                 )}
+                   {app.start_date && app.end_date && (
+                     <p className="text-[12px] text-slate-500 mt-0.5">
+                       Durasi: <span className="font-bold text-[#3c8dbc]">{totalNights} Malam</span>
+                     </p>
+                   )}
+                </div>
               </div>
-            </div>
+            )}
             
             {app.specific_needs?.facilities && (
               <div className="bg-[#f4f8fb] border border-[#d2e3ee] p-4 rounded-md">
@@ -89,7 +163,7 @@ export const Step2WaitingAdmin: React.FC<Step2WaitingAdminProps> = ({
             )}
           </div>
 
-          {app.application_type?.toLowerCase().includes('hanggar') && app.specific_needs?.aircraft_ids && (
+          {isHangarOrApron && app.specific_needs?.aircraft_ids && (
             <div>
                <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-3">Daftar Armada Pesawat Diajukan</p>
                <div className="border border-slate-200 rounded-lg overflow-hidden bg-white">
@@ -98,17 +172,7 @@ export const Step2WaitingAdmin: React.FC<Step2WaitingAdminProps> = ({
                       const aircraft = allTenantAircrafts.find(a => a.id.toString() === idStr) || tenantAircrafts.find(a => a.id.toString() === idStr);
                       if (!aircraft) return <li key={idStr} className="p-3 text-sm text-slate-500">ID Pesawat: {idStr}</li>;
                       
-                      let aircraftArea = 0;
-                      if (aircraft.custom_type_area) {
-                        aircraftArea = Number.parseFloat(aircraft.custom_type_area.toString());
-                      } else if (aircraft.aircraft_types?.luas_efektif_m2) {
-                        aircraftArea = Number.parseFloat(aircraft.aircraft_types.luas_efektif_m2.toString());
-                      } else if (aircraft.aircraft_type_id) {
-                        const masterType = masterAircraftTypes.find(t => t.id === aircraft.aircraft_type_id);
-                        if (masterType?.luas_efektif_m2) {
-                          aircraftArea = Number.parseFloat(masterType.luas_efektif_m2.toString());
-                        }
-                      }
+                      const aircraftArea = calculateAircraftArea(aircraft, masterAircraftTypes);
                       const typeName = aircraft.custom_type_name || aircraft.aircraft_types?.jenis_pesawat || masterAircraftTypes.find(t => t.id === aircraft.aircraft_type_id)?.jenis_pesawat || 'Tipe Tidak Diketahui';
                       
                       return (

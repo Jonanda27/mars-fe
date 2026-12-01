@@ -14,8 +14,10 @@ import SuratPKS from '@/components/SuratPKS';
 import ContractPDFViewer from '@/components/ContractPDFViewer';
 import StatusBadge from '@/components/StatusBadge';
 import { getFileUrl } from '@/utils/url';
+import { useConfirmDialog } from '@/components/ConfirmModal';
 
 export default function DinasContractDetailPage() {
+  const { askConfirm, confirmDialog } = useConfirmDialog();
   const params = useParams();
   const [contract, setContract] = useState<Contract | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -43,8 +45,10 @@ export default function DinasContractDetailPage() {
   };
 
   const handleSaveTTE = async (signatureData: string) => {
+    if (!contract?.id) return;
     try {
       setIsUpdating(true);
+      await contractService.updateContract(contract.id, { admin_signature: signatureData });
       toast.success('Tanda tangan elektronik berhasil disimpan!');
       setShowSignaturePad(false);
       fetchContract();
@@ -142,7 +146,13 @@ export default function DinasContractDetailPage() {
           {['Active', 'Aktif', 'Approved', 'Waiting Payment', 'Expiring'].includes(contract.status || '') && (!contract.invoices || contract.invoices.length === 0) && (
             <button
               onClick={async () => {
-                if (window.confirm('Yakin ingin menerbitkan SKRD untuk kontrak ini?')) {
+                const confirmed = await askConfirm({
+                  title: 'Terbitkan SKRD Kontrak',
+                  message: 'Yakin ingin menerbitkan SKRD untuk kontrak ini?',
+                  confirmText: 'Ya, Terbitkan SKRD',
+                  variant: 'primary',
+                });
+                if (confirmed) {
                   try {
                     setIsUpdating(true);
                     await invoiceService.generateSkrd(contract.id as number);
@@ -218,6 +228,7 @@ export default function DinasContractDetailPage() {
         );
       })()}
 
+      {confirmDialog}
     </div>
   );
 }

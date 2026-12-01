@@ -3,13 +3,14 @@ import { RentalApplication } from '@/types/rental';
 import { Asset } from '@/types/asset';
 import StatusBadge from '@/components/StatusBadge';
 import { formatRupiah } from '@/utils/formatCurrency';
-import { calculateHangarRentalTotal } from '@/utils/aircraftTariff';
+import { calculateHangarRentalTotal, calculateHybridRentalTotal } from '@/utils/aircraftTariff';
 import { CheckCircle2, Loader2, Info, X, ArrowDown, Warehouse, Plane, AlertTriangle } from 'lucide-react';
 import dayjs from 'dayjs';
 import Link from 'next/link';
 
 import { useAuthStore } from '@/store/useAuthStore';
 import { rentalService, StandAvailability } from '@/services/rentalService';
+import { assetService } from '@/services/assetService';
 import { normalizeRole, isAdminRole } from '@/utils/routeGuard';
 
 interface AdminReviewActionPanelProps {
@@ -188,6 +189,153 @@ export const AdminReviewActionPanel: React.FC<AdminReviewActionPanelProps> = ({
 
   const aircraftDetails = app.specific_needs?.aircraft_details || [];
   const hangarCalc = calculateHangarRentalTotal(aircraftDetails, durasiMalam);
+
+  // Hybrid (Hanggar + Apron) state & capacity tracking
+  const initialSegments: any[] = Array.isArray(spec?.location_segments) ? spec.location_segments : [];
+  const isHybrid = !isMini && initialSegments.length > 0;
+  const [hybridSegments, setHybridSegments] = useState<any[]>(initialSegments);
+  const [hybridCapacities, setHybridCapacities] = useState<
+    Record<string, { totalArea: number; usedArea: number; remainingArea: number }>
+  >({});
+
+  useEffect(() => {
+    setHybridSegments(Array.isArray(spec?.location_segments) ? spec.location_segments : []);
+  }, [app.id]);
+
+  useEffect(() => {
+    if (!isHybrid) return;
+    hybridSegments.forEach((seg) => {
+      const aId = seg.asset_id ? String(seg.asset_id) : '';
+      if (!aId || hybridCapacities[aId]) return;
+      assetService
+        .getAssetCapacity(Number(aId))
+        .then((cap) => {
+          setHybridCapacities((prev) => ({
+            ...prev,
+            [aId]: {
+              totalArea: Number(cap?.totalArea ?? 0),
+              usedArea: Number(cap?.usedArea ?? 0),
+              remainingArea: Number(cap?.remainingArea ?? 0)
+            }
+          }));
+        })
+        .catch(() => {
+          const fallbackAsset = availableAssets.find((a) => String(a.id) === aId);
+          const total = Number(fallbackAsset?.luas || 0);
+          setHybridCapacities((prev) => ({
+            ...prev,
+            [aId]: { totalArea: total, usedArea: 0, remainingArea: total }
+          }));
+        });
+    });
+  }, [isHybrid, hybridSegments, hybridCapacities, availableAssets]);
+
+  const handleHybridAssetChange = (segIndex: number, assetIdValue: string) => {
+    const matched = availableAssets.find((a) => String(a.id) === assetIdValue);
+    setHybridSegments((prev) =>
+      prev.map((seg, idx) =>
+        idx === segIndex
+          ? { ...seg, asset_id: assetIdValue, asset_name: matched?.nama_aset || seg.asset_name }
+          : seg
+      )
+    );
+    if (segIndex === 0) {
+      handleAssetSelect({ target: { value: assetIdValue } } as React.ChangeEvent<HTMLSelectElement>);
+    }
+  };
+
+  const hasMissingHybridAsset = isHybrid && hybridSegments.some((seg) => !seg.asset_id);
+  const isAnyHybridOverCapacity =
+    isHybrid &&
+    hybridSegments.some((seg) => {
+      const cap = hybridCapacities[String(seg.asset_id)];
+      return cap ? cap.usedArea + requiredArea > cap.totalArea : false;
+    });
+
+  const renderCapacitySimulation = (
+    locationLabel: string,
+    cap: { totalArea: number; usedArea: number; remainingArea: number }
+  ) => {
+    const newUsedArea = cap.usedArea + requiredArea;
+    const newRemainingArea = cap.totalArea - newUsedArea;
+    const isProjectedOver = newUsedArea > cap.totalArea;
+    const usedPercent = cap.totalArea > 0 ? Math.min(100, (cap.usedArea / cap.totalArea) * 100) : 0;
+    const addPercent = cap.totalArea > 0 ? Math.min(Math.max(0, 100 - usedPercent), (requiredArea / cap.totalArea) * 100) : 0;
+
+    return (
+      <div className="space-y-2 mt-2">
+        <div className="p-3.5 border border-slate-200 bg-white rounded-none shadow-xs">
+          <div className="flex justify-between items-center mb-2.5">
+            <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+              <Warehouse className="w-3.5 h-3.5 text-slate-500" />
+              Kapasitas Saat Ini ({locationLabel})
+            </span>
+            <span className="text-[11px] font-bold px-2 py-0.5 bg-slate-100 text-slate-700 border border-slate-200">
+              Sisa: {cap.remainingArea} m²
+            </span>
+          </div>
+          <div className="w-full bg-slate-100 rounded-none h-2.5 mb-2 overflow-hidden border border-slate-200/80">
+            <div className="bg-slate-400 h-2.5 transition-all duration-300" style={{ width: `${usedPercent}%` }} />
+          </div>
+          <div className="text-[11px] text-slate-500 flex justify-between mb-2.5 font-medium">
+            <span>Terpakai: <strong className="text-slate-700">{cap.usedArea} m²</strong></span>
+            <span>Total: <strong className="text-slate-700">{cap.totalArea} m²</strong></span>
+          </div>
+          <div className="text-[11px] font-bold py-1.5 px-3 rounded-none text-center bg-[#f4f8fb] text-[#3c8dbc] border border-[#d2e3ee] flex items-center justify-center gap-1.5">
+            <Plane className="w-3.5 h-3.5" />
+            <span>Kebutuhan Pemohon: <strong>{requiredArea} m²</strong></span>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-center relative py-1 my-1">
+          <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t border-slate-200"></div>
+          </div>
+          <div className="relative bg-white px-2.5 py-0.5 border border-slate-300 text-slate-600 flex items-center gap-1 shadow-2xs">
+            <ArrowDown className="w-3.5 h-3.5 text-[#3c8dbc]" />
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600">Jika Disetujui</span>
+          </div>
+        </div>
+
+        <div className={`p-3.5 border rounded-none shadow-xs ${isProjectedOver ? 'bg-red-50/70 border-red-300' : 'bg-[#f4f8fb] border-[#d2e3ee]'}`}>
+          <div className="flex justify-between items-center mb-2.5">
+            <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#3c8dbc]" />
+              Kapasitas Setelah Disetujui
+            </span>
+            <span className={`text-[11px] font-bold px-2 py-0.5 border ${
+              isProjectedOver ? 'bg-red-100 text-red-700 border-red-200' : 'bg-emerald-100 text-emerald-800 border-emerald-200'
+            }`}>
+              {isProjectedOver ? `Kurang: ${Math.abs(newRemainingArea)} m²` : `Sisa: ${newRemainingArea} m²`}
+            </span>
+          </div>
+          <div className="w-full bg-slate-200 rounded-none h-2.5 mb-2 overflow-hidden flex border border-slate-300/80">
+            <div className="bg-slate-400 h-2.5 transition-all duration-300" style={{ width: `${usedPercent}%` }} />
+            <div className={`${isProjectedOver ? 'bg-red-500' : 'bg-[#3c8dbc]'} h-2.5 transition-all duration-300`} style={{ width: `${addPercent}%` }} />
+          </div>
+          <div className="text-[11px] text-slate-500 flex justify-between mb-2.5 font-medium">
+            <span>Total Terpakai: <strong className={isProjectedOver ? 'text-red-600' : 'text-[#3c8dbc]'}>{newUsedArea} m²</strong></span>
+            <span>Total: <strong className="text-slate-700">{cap.totalArea} m²</strong></span>
+          </div>
+          <div className={`text-[11px] font-bold py-1.5 px-3 rounded-none text-center flex items-center justify-center gap-1.5 border ${
+            isProjectedOver ? 'bg-red-100 text-red-700 border-red-300' : 'bg-emerald-50 text-emerald-800 border-emerald-300'
+          }`}>
+            {isProjectedOver ? (
+              <>
+                <AlertTriangle className="w-3.5 h-3.5 text-red-600" />
+                <span>Melebihi Kapasitas {locationLabel}: Kurang <strong>{Math.abs(newRemainingArea)} m²</strong></span>
+              </>
+            ) : (
+              <>
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                <span>Kapasitas {locationLabel}: Sisa <strong>{newRemainingArea} m²</strong></span>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className="bg-white rounded-none shadow-sm border border-slate-200 overflow-hidden">
@@ -380,8 +528,97 @@ export const AdminReviewActionPanel: React.FC<AdminReviewActionPanelProps> = ({
           </div>
         )}
 
-        {/* Khusus Non-Mini Airport: Penetapan Alokasi Aset Ruangan/Hanggar */}
-        {!isMini && (isAdminStep || currentStep > 3) && (
+        {/* Khusus Non-Mini Airport: Penetapan Alokasi Aset (Hybrid 2 Segmen vs 1 Lokasi) */}
+        {!isMini && (isAdminStep || currentStep > 3) && isHybrid && (
+          <div className="mb-6 space-y-4">
+            <div>
+              <label className="block text-sm font-bold text-slate-800 mb-1">
+                Alokasi Aset Hybrid (Hanggar &amp; Apron) <span className="text-red-500">*</span>
+              </label>
+              <p className="text-[11px] text-slate-500 leading-relaxed">
+                Admin wajib memverifikasi alokasi aset dan kapasitas untuk kedua segmen lokasi.
+              </p>
+            </div>
+
+            {hybridSegments.map((seg, idx) => {
+              const isApronSeg = (seg.location_type || '').toLowerCase().includes('apron');
+              const segAssets = availableAssets.filter((a) =>
+                (a.jenis_aset || '').toLowerCase().includes((seg.location_type || '').toLowerCase())
+              );
+              const segCap = seg.asset_id ? hybridCapacities[String(seg.asset_id)] : undefined;
+              const segNights = Number(seg.nights || 1);
+              const segCalc = calculateHybridRentalTotal([{ ...seg, nights: segNights }], aircraftDetails, availableAssets);
+              const segBreakdown = segCalc.breakdown[0];
+
+              return (
+                <div
+                  key={seg.id || idx}
+                  className={`border border-slate-200 border-l-4 p-3.5 bg-slate-50/50 space-y-3 ${
+                    isApronSeg ? 'border-l-amber-500' : 'border-l-[#3c8dbc]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase px-2 py-0.5 border ${
+                        isApronSeg
+                          ? 'bg-amber-50 text-amber-800 border-amber-200'
+                          : 'bg-blue-50 text-[#3c8dbc] border-blue-200'
+                      }`}
+                    >
+                      {isApronSeg ? <Plane className="w-3.5 h-3.5" /> : <Warehouse className="w-3.5 h-3.5" />}
+                      Segmen {idx + 1} &bull; {seg.location_type}
+                    </span>
+                    <span className="text-[11px] font-bold text-slate-600">{segNights} Malam</span>
+                  </div>
+
+                  <select
+                    value={seg.asset_id || ''}
+                    onChange={(e) => handleHybridAssetChange(idx, e.target.value)}
+                    disabled={!isAdminStep || saving || !canValidate}
+                    className="w-full border border-slate-300 px-3 py-2 rounded-none text-xs outline-none focus:border-[#3c8dbc] bg-white disabled:bg-slate-100 disabled:text-slate-500 font-medium"
+                  >
+                    <option value="">-- Pilih Aset {seg.location_type} --</option>
+                    {segAssets.map((asset) => (
+                      <option key={asset.id} value={asset.id}>
+                        {asset.kode_aset} - {asset.nama_aset}
+                      </option>
+                    ))}
+                  </select>
+
+                  {segBreakdown && segBreakdown.ratePerMalam > 0 && (
+                    <div className="bg-white border border-slate-200 px-3 py-2 text-[11px] flex justify-between items-center">
+                      <span className="text-slate-500">
+                        Estimasi {seg.location_type} ({segNights} mlm &times; {formatRupiah(segBreakdown.ratePerMalam)}):
+                      </span>
+                      <strong className={isApronSeg ? 'text-amber-700' : 'text-[#3c8dbc]'}>
+                        {formatRupiah(segBreakdown.subtotal)}
+                      </strong>
+                    </div>
+                  )}
+
+                  {segCap && renderCapacitySimulation(seg.location_type, segCap)}
+                </div>
+              );
+            })}
+
+            {hangarCalc.totalPerMalam > 0 && (() => {
+              const hybridSummary = calculateHybridRentalTotal(hybridSegments, aircraftDetails, availableAssets);
+              return (
+                <div className="bg-[#f4f8fb] border border-[#d2e3ee] p-3 text-xs flex items-start gap-2">
+                  <Info className="w-4 h-4 text-[#3c8dbc] flex-shrink-0 mt-0.5" />
+                  <div className="space-y-0.5">
+                    <p className="text-[11px] text-slate-600">
+                      Total Estimasi Gabungan (1 e-SKRD &bull; {hybridSummary.totalNights} malam):
+                    </p>
+                    <p className="text-xs font-bold text-[#3c8dbc]">{formatRupiah(hybridSummary.totalEstimasi)}</p>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+        )}
+
+        {!isMini && (isAdminStep || currentStep > 3) && !isHybrid && (
           <div className="mb-6">
             <label htmlFor="alokasi-aset-select" className="block text-sm font-bold text-slate-800 mb-1">
               Alokasikan Aset <span className="text-red-500">*</span>
@@ -431,7 +668,7 @@ export const AdminReviewActionPanel: React.FC<AdminReviewActionPanelProps> = ({
                       </div>
                     ) : (
                       <p className="text-[11px] leading-relaxed text-slate-600">
-                        Tarif Dasar Aset: <strong>{formatRupiah((asset as any)?.tarif_dasar || (asset as any)?.master_tariffs?.tarif)} / {(asset as any)?.satuan}</strong>
+                        Tarif Dasar Aset: <strong>{formatRupiah((asset as any)?.tarif_dasar || (asset as any)?.master_tariffs?.tarif)}{(asset as any)?.satuan ? ` / ${(asset as any).satuan}` : ''}</strong>
                       </p>
                     )}
                   </div>
@@ -440,111 +677,7 @@ export const AdminReviewActionPanel: React.FC<AdminReviewActionPanelProps> = ({
                     <div className="text-xs text-slate-500 flex items-center"><Loader2 className="w-3 h-3 mr-1 animate-spin"/> Mengecek kapasitas...</div>
                   )}
                   
-                  {isHanggar && assetCapacity && !fetchingCapacity && (
-                    <div className="space-y-2 mt-2">
-                      {/* 1. Kondisi Kapasitas Hanggar Saat Ini */}
-                      <div className="p-3.5 border border-slate-200 bg-white rounded-none shadow-xs">
-                        <div className="flex justify-between items-center mb-2.5">
-                          <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                            <Warehouse className="w-3.5 h-3.5 text-slate-500" />
-                            Kapasitas Saat Ini
-                          </span>
-                          <span className="text-[11px] font-bold px-2 py-0.5 bg-slate-100 text-slate-700 border border-slate-200">
-                            Sisa: {assetCapacity.remainingArea} m²
-                          </span>
-                        </div>
-                        <div className="w-full bg-slate-100 rounded-none h-2.5 mb-2 overflow-hidden border border-slate-200/80">
-                          <div 
-                            className="bg-slate-400 h-2.5 transition-all duration-300" 
-                            style={{ width: `${Math.min(100, (assetCapacity.usedArea / assetCapacity.totalArea) * 100)}%` }}
-                          />
-                        </div>
-                        <div className="text-[11px] text-slate-500 flex justify-between mb-2.5 font-medium">
-                          <span>Terpakai: <strong className="text-slate-700">{assetCapacity.usedArea} m²</strong></span>
-                          <span>Total: <strong className="text-slate-700">{assetCapacity.totalArea} m²</strong></span>
-                        </div>
-                        <div className="text-[11px] font-bold py-1.5 px-3 rounded-none text-center bg-[#f4f8fb] text-[#3c8dbc] border border-[#d2e3ee] flex items-center justify-center gap-1.5">
-                          <Plane className="w-3.5 h-3.5" />
-                          <span>Kebutuhan Pemohon: <strong>{requiredArea} m²</strong></span>
-                        </div>
-                      </div>
-
-                      {/* Panah Ke Bawah / Indikator Transisi Persetujuan */}
-                      <div className="flex items-center justify-center relative py-1 my-1">
-                        <div className="absolute inset-0 flex items-center">
-                          <div className="w-full border-t border-slate-200"></div>
-                        </div>
-                        <div className="relative bg-white px-2.5 py-0.5 border border-slate-300 text-slate-600 flex items-center gap-1 shadow-2xs">
-                          <ArrowDown className="w-3.5 h-3.5 text-[#3c8dbc]" />
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600">Jika Disetujui</span>
-                        </div>
-                      </div>
-
-                      {/* 2. Proyeksi Kapasitas Hanggar Setelah Disetujui */}
-                      {(() => {
-                        const newUsedArea = assetCapacity.usedArea + requiredArea;
-                        const newRemainingArea = assetCapacity.totalArea - newUsedArea;
-                        const isProjectedOver = newUsedArea > assetCapacity.totalArea;
-                        const usedPercent = Math.min(100, (assetCapacity.usedArea / assetCapacity.totalArea) * 100);
-                        const addPercent = Math.min(Math.max(0, 100 - usedPercent), (requiredArea / assetCapacity.totalArea) * 100);
-
-                        return (
-                          <div className={`p-3.5 border rounded-none shadow-xs ${isProjectedOver ? 'bg-red-50/70 border-red-300' : 'bg-[#f4f8fb] border-[#d2e3ee]'}`}>
-                            <div className="flex justify-between items-center mb-2.5">
-                              <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                                <CheckCircle2 className="w-3.5 h-3.5 text-[#3c8dbc]" />
-                                Kapasitas Setelah Disetujui
-                              </span>
-                              <span className={`text-[11px] font-bold px-2 py-0.5 border ${
-                                isProjectedOver 
-                                  ? 'bg-red-100 text-red-700 border-red-200' 
-                                  : 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                              }`}>
-                                {isProjectedOver ? `Kurang: ${Math.abs(newRemainingArea)} m²` : `Sisa: ${newRemainingArea} m²`}
-                              </span>
-                            </div>
-
-                            {/* Dual Segment Progress Bar */}
-                            <div className="w-full bg-slate-200 rounded-none h-2.5 mb-2 overflow-hidden flex border border-slate-300/80">
-                              <div 
-                                className="bg-slate-400 h-2.5 transition-all duration-300" 
-                                style={{ width: `${usedPercent}%` }}
-                                title={`Terpakai Sebelumnya: ${assetCapacity.usedArea} m²`}
-                              />
-                              <div 
-                                className={`${isProjectedOver ? 'bg-red-500' : 'bg-[#3c8dbc]'} h-2.5 transition-all duration-300`} 
-                                style={{ width: `${addPercent}%` }}
-                                title={`Tambahan Pemohon: ${requiredArea} m²`}
-                              />
-                            </div>
-
-                            <div className="text-[11px] text-slate-500 flex justify-between mb-2.5 font-medium">
-                              <span>Total Terpakai: <strong className={isProjectedOver ? 'text-red-600' : 'text-[#3c8dbc]'}>{newUsedArea} m²</strong></span>
-                              <span>Total: <strong className="text-slate-700">{assetCapacity.totalArea} m²</strong></span>
-                            </div>
-
-                            <div className={`text-[11px] font-bold py-1.5 px-3 rounded-none text-center flex items-center justify-center gap-1.5 border ${
-                              isProjectedOver 
-                                ? 'bg-red-100 text-red-700 border-red-300' 
-                                : 'bg-emerald-50 text-emerald-800 border-emerald-300'
-                            }`}>
-                              {isProjectedOver ? (
-                                <>
-                                  <AlertTriangle className="w-3.5 h-3.5 text-red-600" />
-                                  <span>Melebihi Kapasitas: Kurang <strong>{Math.abs(newRemainingArea)} m²</strong></span>
-                                </>
-                              ) : (
-                                <>
-                                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                                  <span>Kapasitas Hanggar: Sisa <strong>{newRemainingArea} m²</strong></span>
-                                </>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })()}
-                    </div>
-                  )}
+                  {isHanggar && assetCapacity && !fetchingCapacity && renderCapacitySimulation('Hanggar', assetCapacity)}
                 </div>
               );
             })()}
@@ -560,14 +693,24 @@ export const AdminReviewActionPanel: React.FC<AdminReviewActionPanelProps> = ({
               </div>
             )}
             <button 
-              onClick={() => handleAction(isMini ? 'Aktif' : ((isHangar || isApron) ? 'Aktif' : 'Draft Kontrak'), selectedStand)} 
+              onClick={() =>
+                handleAction(
+                  isMini ? 'Aktif' : ((isHangar || isApron) ? 'Aktif' : 'Draft Kontrak'),
+                  isMini
+                    ? selectedStand
+                    : isHybrid
+                      ? { location_segments: hybridSegments, hasSegmentOverCapacity: isAnyHybridOverCapacity }
+                      : undefined
+                )
+              } 
               disabled={
                 saving || 
-                (!isMini && !!isOverCapacity) || 
+                (isHybrid && (hasMissingHybridAsset || isAnyHybridOverCapacity)) ||
+                (!isMini && !isHybrid && !!isOverCapacity) || 
                 (isMini && (areAllStandsOccupied || !selectedStand || isSelectedStandOccupied))
               } 
               className={`w-full text-white py-3 px-4 rounded-none font-bold transition-all flex justify-center items-center shadow-sm disabled:opacity-70 disabled:cursor-not-allowed hover:shadow-md cursor-pointer ${
-                (!isMini && isOverCapacity) || (isMini && (areAllStandsOccupied || !selectedStand || isSelectedStandOccupied))
+                (isHybrid && (hasMissingHybridAsset || isAnyHybridOverCapacity)) || (!isMini && !isHybrid && isOverCapacity) || (isMini && (areAllStandsOccupied || !selectedStand || isSelectedStandOccupied))
                   ? 'bg-slate-400' 
                   : 'bg-green-600 hover:bg-green-700'
               }`}
@@ -581,6 +724,8 @@ export const AdminReviewActionPanel: React.FC<AdminReviewActionPanelProps> = ({
                     : !selectedStand 
                     ? 'Pilih Stand Apron Terlebih Dahulu' 
                     : 'Validasi & Terbitkan Izin Pendaratan Aktif') 
+                : isHybrid
+                    ? 'Validasi & Setujui Sewa Hybrid (Hanggar & Apron)'
                 : (isHangar 
                     ? 'Validasi & Setujui Sewa Hanggar' 
                     : (isApron 
@@ -589,7 +734,7 @@ export const AdminReviewActionPanel: React.FC<AdminReviewActionPanelProps> = ({
             </button>
             
             <button 
-              onClick={() => handleAction('Rejected')} 
+              onClick={() => handleAction('Ditolak')} 
               disabled={saving} 
               className="w-full bg-white hover:bg-red-50 text-red-600 border-2 border-red-100 hover:border-red-200 py-2.5 px-4 rounded-none font-bold transition-all flex justify-center items-center disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
             >
@@ -619,13 +764,17 @@ export const AdminReviewActionPanel: React.FC<AdminReviewActionPanelProps> = ({
           </div>
         )}
 
-        {currentStep > 3 && (
+        {(currentStep > 3 || ['Selesai', 'Expired', 'Ditolak', 'Rejected', 'Batal', 'Dibatalkan', 'Cancelled'].includes(app.status)) && (
           <div className="pt-4 border-t border-slate-100">
             <div className={`p-4 rounded-none flex flex-col gap-2 items-center text-center
-              ${app.status === 'Signed' || app.status === 'Draft Kontrak' || app.status === 'Approved' || app.status === 'Aktif' ? 'bg-blue-50 border border-blue-100' : 'bg-red-50 border border-red-100'}
+              ${['Signed', 'Draft Kontrak', 'Approved', 'Aktif'].includes(app.status)
+                ? 'bg-blue-50 border border-blue-100'
+                : app.status === 'Selesai'
+                  ? 'bg-emerald-50 border border-emerald-200'
+                  : 'bg-red-50 border border-red-100'}
             `}>
-              {app.status === 'Signed' || app.status === 'Draft Kontrak' || app.status === 'Approved' || app.status === 'Aktif' ? (
-                <CheckCircle2 className="w-10 h-10 text-blue-500 mb-1" />
+              {['Signed', 'Draft Kontrak', 'Approved', 'Aktif', 'Selesai'].includes(app.status) ? (
+                <CheckCircle2 className={`w-10 h-10 mb-1 ${app.status === 'Selesai' ? 'text-emerald-600' : 'text-blue-500'}`} />
               ) : (
                 <X className="w-10 h-10 text-red-500 mb-1" />
               )}

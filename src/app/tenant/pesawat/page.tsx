@@ -8,8 +8,10 @@ import { AircraftFormCard } from './components/AircraftFormCard';
 import { AircraftFilterBar } from './components/AircraftFilterBar';
 import { AircraftGridView } from './components/AircraftGridView';
 import { AircraftListView } from './components/AircraftListView';
+import { useConfirmDialog } from '@/components/ConfirmModal';
 
 export default function DataPesawatPage() {
+  const { askConfirm, confirmDialog } = useConfirmDialog();
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -165,7 +167,13 @@ const buildAircraftPayload = (formData: {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm('Apakah Anda yakin ingin menghapus data pesawat ini?')) return;
+    const confirmed = await askConfirm({
+      title: 'Konfirmasi Hapus Pesawat',
+      message: 'Apakah Anda yakin ingin menghapus data pesawat ini?',
+      confirmText: 'Ya, Hapus',
+      variant: 'danger',
+    });
+    if (!confirmed) return;
     try {
       await aircraftService.deleteTenantAircraft(id);
       setArmadaList(prev => prev.filter(item => item.id !== id));
@@ -177,7 +185,7 @@ const buildAircraftPayload = (formData: {
 
   const filteredArmada = armadaList.filter(item => {
     const typeName = item.aircraft_types?.jenis_pesawat || '';
-    const matchesSearch = item.registration_number.toLowerCase().includes(searchQuery.toLowerCase()) || 
+    const matchesSearch = (item.registration_number || '').toLowerCase().includes(searchQuery.toLowerCase()) || 
                           typeName.toLowerCase().includes(searchQuery.toLowerCase());
     
     let matchesCategory = true;
@@ -244,6 +252,7 @@ const buildAircraftPayload = (formData: {
           )}
         </>
       )}
+      {confirmDialog}
     </div>
   );
 }

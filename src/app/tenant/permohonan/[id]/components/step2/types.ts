@@ -2,6 +2,16 @@ import React from 'react';
 import { Asset } from '@/types/asset';
 import { Aircraft } from '@/types/aircraft';
 
+export interface LocationSegment {
+  id: string;
+  location_type: 'Hanggar' | 'Apron';
+  asset_id: string;
+  asset_name?: string;
+  start_date: string;
+  end_date: string;
+  nights: number;
+}
+
 export interface Step2AssetFormProps {
   readonly formData: {
     application_type: string;
@@ -18,10 +28,12 @@ export interface Step2AssetFormProps {
   readonly specificNeeds: {
     aircraft_ids: string[];
     kebutuhan_ruang_pendukung: string;
+    location_segments?: LocationSegment[];
   };
   readonly setSpecificNeeds: React.Dispatch<React.SetStateAction<{
     aircraft_ids: string[];
     kebutuhan_ruang_pendukung: string;
+    location_segments?: LocationSegment[];
   }>>;
   readonly availableAssets: Asset[];
   readonly tenantAircrafts: Aircraft[];

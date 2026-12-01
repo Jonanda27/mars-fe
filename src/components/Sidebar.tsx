@@ -16,7 +16,8 @@ import {
   Map as MapIcon,
   ClipboardCheck,
   Receipt,
-  FileSpreadsheet
+  FileSpreadsheet,
+  Calendar
 } from 'lucide-react';
 
 export default function Sidebar({ 
@@ -36,28 +37,29 @@ export default function Sidebar({
   const isMiniAdmin = userRole === 'admin_mini_airport' || Boolean(user?.mini_airport_id);
 
   const miniAdminNavItems: NavItem[] = [
-    { href: "/admin", label: "Dashboard Operasional", icon: <BarChart3 /> },
-    { href: "/admin/permohonan", label: `Izin Pendaratan ${user?.airport_code ? `(${user.airport_code})` : 'Mini Airport'}`, icon: <ClipboardCheck /> },
-    { href: "/admin/pemakaian", label: "Log Realisasi Lapangan", icon: <Activity /> },
-    { href: "/admin/kontrak", label: "PKS Payung Mini Airport", icon: <FileText /> },
-    { href: "/admin/tagihan", label: "Monitoring e-SKRD Dinas", icon: <Receipt /> },
-    { href: "/admin/laporan", label: "Laporan Realisasi PAD", icon: <FileSpreadsheet /> },
-    { href: "/admin/tarif", label: "Master Tax Retribusi Daerah", icon: <Database /> },
-    { href: "/admin/verifikasi", label: "Verifikasi Mitra", icon: <Users /> },
+    { section: "Utama", href: "/admin", label: "Dashboard Operasional", icon: <BarChart3 /> },
+    { section: "Layanan & Kontrak", href: "/admin/permohonan", label: `Izin Pendaratan ${user?.airport_code ? `(${user.airport_code})` : 'Mini Airport'}`, icon: <ClipboardCheck /> },
+    { section: "Layanan & Kontrak", href: "/admin/kontrak", label: "PKS Payung Mini Airport", icon: <FileText /> },
+    { section: "Layanan & Kontrak", href: "/admin/verifikasi", label: "Verifikasi Mitra", icon: <Users /> },
+    { section: "Keuangan & Pelaporan", href: "/admin/tagihan", label: "Monitoring e-SKRD Dinas", icon: <Receipt /> },
+    { section: "Keuangan & Pelaporan", href: "/admin/laporan", label: "Laporan Realisasi PAD", icon: <FileSpreadsheet /> },
+    { section: "Operasional & Master", href: "/admin/pemakaian", label: "Log Realisasi Lapangan", icon: <Activity /> },
+    { section: "Operasional & Master", href: "/admin/tarif", label: "Master Tax Retribusi Daerah", icon: <Database /> },
   ];
 
   const mozesAdminNavItems: NavItem[] = [
-    { href: "/admin", label: "Dashboard Operasional", icon: <BarChart3 /> },
-    { href: "/admin/permohonan", label: "Permohonan Sewa Mozes", icon: <ClipboardCheck /> },
-    { href: "/admin/kontrak", label: "Kontrak & Dokumen PKS", icon: <FileText /> },
-    { href: "/admin/tagihan", label: "Monitoring e-SKRD", icon: <Receipt /> },
-    { href: "/admin/laporan", label: "Laporan Realisasi PAD", icon: <FileSpreadsheet /> },
-    { href: "/admin/dashboard", label: "Peta Spasial GIS", icon: <MapIcon /> },
-    { href: "/admin/aset", label: "Aset & Fasilitas (m²)", icon: <Building2 /> },
-    { href: "/admin/tarif", label: "Master Tarif Sewa", icon: <Database /> },
-    { href: "/admin/verifikasi", label: "Verifikasi Mitra", icon: <Users /> },
-    { href: "/admin/pemakaian", label: "Log Operasional Lapangan", icon: <Activity /> },
-    { href: "/admin/profil", label: "Pengaturan Akun", icon: <User /> },
+    { section: "Utama", href: "/admin", label: "Dashboard Operasional", icon: <BarChart3 /> },
+    { section: "Utama", href: "/admin/dashboard", label: "Peta Spasial GIS", icon: <MapIcon /> },
+    { section: "Utama", href: "/admin/jadwal", label: "Kalender Jadwal Aset", icon: <Calendar /> },
+    { section: "Layanan & Kontrak", href: "/admin/permohonan", label: "Permohonan Sewa Mozes", icon: <ClipboardCheck /> },
+    { section: "Layanan & Kontrak", href: "/admin/kontrak", label: "Kontrak & Dokumen PKS", icon: <FileText /> },
+    { section: "Layanan & Kontrak", href: "/admin/verifikasi", label: "Verifikasi Mitra", icon: <Users /> },
+    { section: "Keuangan & Pelaporan", href: "/admin/tagihan", label: "Monitoring e-SKRD", icon: <Receipt /> },
+    { section: "Keuangan & Pelaporan", href: "/admin/laporan", label: "Laporan Realisasi PAD", icon: <FileSpreadsheet /> },
+    { section: "Operasional & Master", href: "/admin/pemakaian", label: "Log Operasional Lapangan", icon: <Activity /> },
+    { section: "Operasional & Master", href: "/admin/aset", label: "Aset & Fasilitas (m²)", icon: <Building2 /> },
+    { section: "Operasional & Master", href: "/admin/tarif", label: "Master Tarif Sewa", icon: <Database /> },
+    ...(userRole === 'admin' ? [{ section: "Pengaturan", href: "/admin/profil", label: "Pengaturan Akun", icon: <User /> }] : []),
   ];
 
   const navItems: NavItem[] = isMiniAdmin ? miniAdminNavItems : mozesAdminNavItems;
@@ -91,7 +93,7 @@ export default function Sidebar({
           <Circle className="w-[10px] h-[10px] mr-1 fill-[#00a65a] text-[#00a65a]" /> {getStatusText()}
         </>
       }
-      headerTitle="Main Navigation"
+      headerTitle=""
       navItems={navItems}
     />
   );

@@ -99,16 +99,28 @@ export default function GisNavbar() {
 
   const initials = user?.username?.substring(0, 2).toUpperCase() || "AD";
   const roleLabel = user?.role || "Admin";
+  const roleLower = (user?.role || '').toLowerCase();
+  const backHref = roleLower.includes('eksekutif')
+    ? '/eksekutif'
+    : roleLower.includes('bendahara')
+      ? '/bendahara'
+      : (roleLower.includes('dinas') || roleLower === 'kadis' || roleLower === 'bapenda')
+        ? '/dinas'
+        : roleLower.includes('petugas')
+          ? '/petugas'
+          : roleLower === 'tenant'
+            ? '/tenant'
+            : '/admin';
 
   return (
     <nav className="absolute top-0 left-0 right-0 h-14 px-4 sm:px-5 flex items-center justify-between bg-gradient-to-b from-[#091322]/95 via-[#0b1628]/80 to-transparent z-50 pointer-events-auto">
       {/* KIRI: Back & MARS Aviation Brand */}
       <div className="flex items-center gap-3.5 min-w-0">
         <Link
-          href="/admin"
+          href={backHref}
           onClick={handleLogoClick}
           className="group flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#3c8dbc]/15 hover:bg-[#3c8dbc]/25 border border-[#3c8dbc]/35 text-slate-200 hover:text-sky-300 transition-all text-[11px] font-mono uppercase tracking-wider shrink-0"
-          title="Kembali ke Dashboard Admin"
+          title="Kembali ke Dashboard"
         >
           <ChevronLeft size={14} className="group-hover:-translate-x-0.5 transition-transform" />
           <span className="hidden sm:inline">Back</span>

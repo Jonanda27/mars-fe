@@ -278,7 +278,7 @@ export default function ContractPDFViewer({ contract, tenant, onClose, isInline 
                 {/* Paragraf Pembuka */}
                 <div className="text-[13px] leading-relaxed text-justify mb-4 space-y-2">
                   <p className="m-0 p-0">
-                    Pada hari ini, tanggal <strong>{dayjs(contract.start_date).format('DD')}</strong> bulan <strong>{dayjs(contract.start_date).format('MMMM')}</strong> tahun <strong>{dayjs(contract.start_date).format('YYYY')}</strong>, yang bertanda tangan di bawah ini:
+                    Pada hari ini, tanggal <strong>{contract.start_date ? dayjs(contract.start_date).format('DD') : '-'}</strong> bulan <strong>{contract.start_date ? dayjs(contract.start_date).format('MMMM') : '-'}</strong> tahun <strong>{contract.start_date ? dayjs(contract.start_date).format('YYYY') : '-'}</strong>, yang bertanda tangan di bawah ini:
                   </p>
                   
                   <div className="ml-6 space-y-1">
@@ -321,7 +321,7 @@ export default function ContractPDFViewer({ contract, tenant, onClose, isInline 
                   <div>
                     <h3 className="font-bold text-center m-0 p-0">PASAL 1<br/>MASA BERLAKU</h3>
                     <p className="m-0 p-0 mt-1">
-                      Kontrak ini berlaku efektif selama 1 (satu) tahun terhitung mulai tanggal <strong>{dayjs(contract.start_date).format('DD MMMM YYYY')}</strong> sampai dengan tanggal <strong>{dayjs(contract.end_date).format('DD MMMM YYYY')}</strong>. Selama masa kontrak berstatus <strong>{contract.status?.toUpperCase() || 'ACTIVE'}</strong>, Pihak Kedua berhak memanfaatkan fasilitas penerbangan dan pendaratan bandara.
+                      Kontrak ini berlaku efektif selama 1 (satu) tahun terhitung mulai tanggal <strong>{contract.start_date ? dayjs(contract.start_date).format('DD MMMM YYYY') : '-'}</strong> sampai dengan tanggal <strong>{contract.end_date ? dayjs(contract.end_date).format('DD MMMM YYYY') : '-'}</strong>. Selama masa kontrak berstatus <strong>{contract.status?.toUpperCase() || 'ACTIVE'}</strong>, Pihak Kedua berhak memanfaatkan fasilitas penerbangan dan pendaratan bandara.
                     </p>
                   </div>
                 </div>
@@ -424,7 +424,7 @@ export default function ContractPDFViewer({ contract, tenant, onClose, isInline 
                       <p className="mt-1 text-[11px]">{tenantData?.nama_perusahaan || 'Direktur Perusahaan'}</p>
                     </div>
                     <div className="text-center">
-                      <p>{isMini ? (airportLocation.toLowerCase().includes('nabire') ? 'Nabire' : 'Papua Tengah') : 'Timika'}, {dayjs(contract.start_date).format('DD MMMM YYYY')}</p>
+                      <p>{isMini ? (airportLocation.toLowerCase().includes('nabire') ? 'Nabire' : 'Papua Tengah') : 'Timika'}, {contract.start_date ? dayjs(contract.start_date).format('DD MMMM YYYY') : '-'}</p>
                       <p className="mb-2"><strong>PIHAK PERTAMA</strong></p>
                       {(() => {
                         const official = isMini ? officials?.kepala_dinas : officials?.kepala_upbu;

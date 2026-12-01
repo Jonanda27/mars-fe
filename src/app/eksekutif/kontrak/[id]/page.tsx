@@ -7,6 +7,7 @@ import { contractService } from '@/services/contractService';
 import { Contract } from '@/types/contract';
 import { resolveUrl } from '@/utils/url';
 import { getErrorMessage } from '@/services/api';
+import { safeJsonParse } from '@/utils/safeFormat';
 import { 
   ShieldCheck, 
   ArrowLeft, 
@@ -21,7 +22,9 @@ import {
   UserCheck,
   AlertTriangle,
   Plane,
-  Building2
+  Building2,
+  Upload,
+  X
 } from 'lucide-react';
 import dayjs from 'dayjs';
 import toast from 'react-hot-toast';
@@ -38,6 +41,7 @@ export default function EksekutifKontrakDetailPage() {
   const [processing, setProcessing] = useState(false);
   const [showRejectModal, setShowRejectModal] = useState(false);
   const [rejectReason, setRejectReason] = useState('');
+  const [kadisSignedFile, setKadisSignedFile] = useState<File | null>(null);
 
   useEffect(() => {
     fetchContractDetails();
@@ -58,11 +62,16 @@ export default function EksekutifKontrakDetailPage() {
 
   const handleApprove = async () => {
     if (!contract) return;
+    if (!kadisSignedFile) {
+      toast.error('Harap unggah dokumen PDF kontrak yang telah ditandatangani basah & distempel Kepala Dinas.');
+      return;
+    }
     const contractId = Number(contract.id || id);
     try {
       setProcessing(true);
-      await contractService.approveContractByKadis(contractId);
+      await contractService.approveContractByKadis(contractId, kadisSignedFile);
       toast.success(`Kontrak ${contract.contract_number} berhasil disahkan oleh Kepala Dinas dan status kini AKTIF!`);
+      setKadisSignedFile(null);
       await fetchContractDetails();
     } catch (error: any) {
       console.error('Error approving contract:', error);
@@ -119,14 +128,9 @@ export default function EksekutifKontrakDetailPage() {
                          s.includes('review') ||
                          s === 'draft';
   const isAktif = s === 'aktif' || s === 'active';
+  const miniFasilitas = safeJsonParse<Record<string, any>>(contract.fasilitas, {});
   const isMiniAirport = contract.contract_type === 'PKS Payung Mini Airport' || 
-    Boolean(
-      contract.fasilitas && 
-      typeof contract.fasilitas === 'object' && 
-      ((contract.fasilitas as any).category === 'Mini Airport' || 
-       (contract.fasilitas as any).mini_airport_id || 
-       (contract.fasilitas as any).airport_code)
-    ) ||
+    Boolean(miniFasilitas?.category === 'Mini Airport' || miniFasilitas?.mini_airport_id || miniFasilitas?.airport_code) ||
     Boolean(contract.contract_number && contract.contract_number.startsWith('PKS-PAYUNG/'));
 
   const isHanggar = !isMiniAirport && (
@@ -135,7 +139,6 @@ export default function EksekutifKontrakDetailPage() {
     (contract.assets?.jenis_aset || '').toLowerCase().includes('hanggar')
   );
 
-  const miniFasilitas = (contract.fasilitas as any) || {};
   const miniAirportName = miniFasilitas.airport_name || 'Mini Airport Perintis';
   const miniAirportCode = miniFasilitas.airport_code || '';
 
@@ -177,24 +180,24 @@ export default function EksekutifKontrakDetailPage() {
 
       {/* Action Banner for Kadis (if Pending) */}
       {isPendingKadis && (
-        <div className="bg-white border-t-[3px] border-[#3c8dbc] shadow-sm p-5 mb-5">
+        <div className="bg-white border-t-[3px] border-[#3c8dbc] shadow-sm p-5 mb-5 space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <span className="bg-blue-50 text-[#3c8dbc] border border-blue-200 text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider">
                   Tindakan Kepala Dinas Diperlukan
                 </span>
-                <span className="text-xs text-slate-500">Berkas Scan TTD Basah telah diterima</span>
+                <span className="text-xs text-slate-500">Berkas Scan TTD Basah Mitra telah diterima</span>
               </div>
               <h3 className="text-[17px] font-bold text-[#333]">
                 Pengesahan Perjanjian Kerja Sama (PKS)
               </h3>
               <p className="text-[13px] text-slate-600 mt-0.5 max-w-2xl">
-                Silakan periksa kelengkapan dokumen tanda tangan basah dan meterai pada pratinjau di bawah. Jika telah sesuai, berikan pengesahan resmi agar status kontrak menjadi <strong>AKTIF</strong>.
+                Unduh berkas TTD basah mitra, bubuhkan <strong>tanda tangan basah &amp; stempel resmi Kepala Dinas</strong>, lalu unggah kembali dokumen PDF final sebelum menekan tombol pengesahan.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
               <button
                 type="button"
                 onClick={() => setShowRejectModal(true)}
@@ -206,12 +209,82 @@ export default function EksekutifKontrakDetailPage() {
               <button
                 type="button"
                 onClick={handleApprove}
-                disabled={processing}
-                className="bg-[#00a65a] hover:bg-[#008d4c] text-white px-5 py-2.5 rounded-none font-bold text-xs transition-colors shadow-sm disabled:opacity-60 flex items-center justify-center cursor-pointer"
+                disabled={processing || !kadisSignedFile}
+                className="bg-[#00a65a] hover:bg-[#008d4c] text-white px-5 py-2.5 rounded-none font-bold text-xs transition-colors shadow-sm disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer"
               >
                 {processing && <Loader2 className="w-4 h-4 animate-spin mr-1.5" />}
                 Sahkan &amp; Setujui Kontrak
               </button>
+            </div>
+          </div>
+
+          <div className="bg-slate-50 border border-slate-200 p-4 grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+            <div className="space-y-1.5">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+                1. Unduh Berkas TTD Mitra (Untuk Dicetak &amp; Distempel)
+              </span>
+              {contract.signed_document_url ? (
+                <a
+                  href={resolveUrl(contract.signed_document_url)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 bg-white hover:bg-slate-100 text-[#3c8dbc] border border-[#3c8dbc] px-3.5 py-2 text-xs font-bold transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Unduh PDF TTD Mitra
+                </a>
+              ) : (
+                <p className="text-xs text-amber-700 italic">Mitra belum mengunggah berkas PDF TTD basah.</p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="kadis-signed-upload" className="text-[11px] font-bold uppercase tracking-wider text-slate-700 block">
+                2. Unggah Dokumen Final TTD Basah &amp; Stempel Kadis (PDF) <span className="text-red-500">*</span>
+              </label>
+              {kadisSignedFile ? (
+                <div className="flex items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs">
+                  <span className="font-semibold text-emerald-800 truncate flex items-center gap-1.5">
+                    <FileText className="w-4 h-4 shrink-0" />
+                    {kadisSignedFile.name}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setKadisSignedFile(null)}
+                    className="text-slate-500 hover:text-red-600 p-0.5 cursor-pointer"
+                    title="Hapus file"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              ) : (
+                <label
+                  htmlFor="kadis-signed-upload"
+                  className="flex items-center justify-center gap-2 bg-white hover:bg-blue-50/50 border border-dashed border-slate-300 hover:border-[#3c8dbc] px-3 py-2 text-xs font-semibold text-slate-600 cursor-pointer transition-colors"
+                >
+                  <Upload className="w-4 h-4 text-[#3c8dbc]" />
+                  <span>Pilih File PDF Hasil TTD Basah &amp; Stempel (Maks. 5MB)</span>
+                  <input
+                    id="kadis-signed-upload"
+                    type="file"
+                    accept="application/pdf,.pdf"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+                        toast.error('File harus berformat PDF.');
+                        return;
+                      }
+                      if (file.size > 5 * 1024 * 1024) {
+                        toast.error('Ukuran file maksimal 5MB.');
+                        return;
+                      }
+                      setKadisSignedFile(file);
+                    }}
+                  />
+                </label>
+              )}
             </div>
           </div>
         </div>

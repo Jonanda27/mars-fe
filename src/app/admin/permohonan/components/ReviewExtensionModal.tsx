@@ -6,6 +6,7 @@ import {
 import { RentalApplication } from '@/types/rental';
 import { rentalService } from '@/services/rentalService';
 import StatusBadge from '@/components/StatusBadge';
+import { safeJsonParse } from '@/utils/safeFormat';
 import dayjs from 'dayjs';
 import toast from 'react-hot-toast';
 
@@ -28,7 +29,8 @@ export const ReviewExtensionModal: React.FC<ReviewExtensionModalProps> = ({
   const [adminNotes, setAdminNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const extensionReq = application?.specific_needs?.extension_request || null;
+  const parsedSpec = safeJsonParse<Record<string, any>>(application?.specific_needs, {});
+  const extensionReq = parsedSpec?.extension_request || null;
   const originalEndDate = extensionReq?.original_end_date || application?.end_date;
   const requestedEndDate = extensionReq?.requested_end_date;
   const additionalDays = extensionReq?.additional_days || 0;
@@ -76,7 +78,7 @@ export const ReviewExtensionModal: React.FC<ReviewExtensionModalProps> = ({
   const currentAsset = availableAssets.find((a) => a.id === application.asset_id) || application.assets;
   
   // Status Hanggar (Aviasi)
-  const isCurrentAssetHangar = currentAsset?.jenis_aset === 'Hanggar';
+  const isCurrentAssetHangar = (currentAsset?.jenis_aset || '').toLowerCase().includes('hanggar');
   const isCurrentAssetFull = isCurrentAssetHangar && (
     currentAsset?.is_available === false || 
     (currentAsset?.available_before !== undefined && currentAsset.available_before < (currentAsset.applicant_area || 0))
@@ -149,6 +151,20 @@ export const ReviewExtensionModal: React.FC<ReviewExtensionModalProps> = ({
         </div>
 
         <div className="p-5 space-y-4 text-xs text-slate-700 max-h-[82vh] overflow-y-auto">
+          {(application as any).is_physically_in_hangar && (
+            <div className="bg-amber-50 border border-amber-300 border-l-4 border-l-amber-500 p-3 text-amber-950 flex items-start gap-2.5">
+              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <div className="text-[11.5px] leading-relaxed">
+                <strong className="block font-bold text-amber-900">
+                  Prioritas Operasional: Pesawat Sudah Masuk / Dibongkar di Hanggar
+                </strong>
+                <span>
+                  Armada pada permohonan ini terdeteksi sedang aktif di dalam Hanggar. Apabila terjadi benturan slot dengan jadwal penyewa berikutnya, prioritaskan di Hanggar atau alihkan penempatan sementara ke <strong>Apron</strong>.
+                </span>
+              </div>
+            </div>
+          )}
+
           {/* Ringkasan Durasi & Alasan Tenant */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="bg-slate-50 border border-slate-200 p-3 rounded-none">
@@ -487,11 +503,12 @@ export const ReviewExtensionModal: React.FC<ReviewExtensionModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {availableAssets.map((asset) => {
                     const isSelected = selectedAssetId === asset.id;
-                    const isFull = asset.jenis_aset === 'Hanggar' && (
+                    const jenisLower = (asset.jenis_aset || '').toLowerCase();
+                    const isFull = jenisLower.includes('hanggar') && (
                       asset.is_available === false || 
                       (asset.remaining_area !== undefined && asset.remaining_area < 0)
                     );
-                    const isApron = asset.jenis_aset === 'Apron';
+                    const isApron = jenisLower.includes('apron');
 
                     return (
                       <button

@@ -83,7 +83,7 @@ export const ScheduleRosterTable: React.FC<ScheduleRosterTableProps> = ({
                         </td>
                         <td className="py-3 px-4 text-center">
                           <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
-                            item.parking_location === 'Apron'
+                            (item.parking_location || '').toLowerCase().includes('apron')
                               ? 'bg-amber-50 text-amber-800 border border-amber-200'
                               : 'bg-blue-50 text-[#3c8dbc] border border-[#3c8dbc]/20'
                           }`}>
@@ -180,7 +180,7 @@ export const ScheduleRosterTable: React.FC<ScheduleRosterTableProps> = ({
                       </div>
                       <div className="shrink-0">
                         <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
-                          item.parking_location === 'Apron'
+                          (item.parking_location || '').toLowerCase().includes('apron')
                             ? 'bg-amber-50 text-amber-800 border border-amber-200'
                             : 'bg-blue-50 text-[#3c8dbc] border border-[#3c8dbc]/20'
                         }`}>

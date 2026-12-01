@@ -152,3 +152,64 @@ export const calculateHangarRentalTotal = (aircrafts: any[], totalMalam: number)
     breakdown,
   };
 };
+
+export const DEFAULT_APRON_TARIFF = 2000000;
+
+/**
+ * Mendapatkan tarif sewa apron harian per unit pesawat (Rp / malam).
+ */
+export const getApronTariff = (apronAsset?: any): number => {
+  const raw = apronAsset?.master_tariffs?.tarif ?? apronAsset?.tarif_dasar;
+  const parsed = raw !== undefined && raw !== null ? Number(raw) : NaN;
+  return !Number.isNaN(parsed) && parsed > 0 ? parsed : DEFAULT_APRON_TARIFF;
+};
+
+export interface HybridSegmentTariffInput {
+  id?: string;
+  location_type: string;
+  asset_id?: string | number;
+  asset_name?: string;
+  nights?: number;
+}
+
+/**
+ * Hitung kalkulasi tarif sewa Hybrid (Hanggar + Apron) per segmen berdasarkan armada & durasi masing-masing lokasi.
+ */
+export const calculateHybridRentalTotal = (
+  segments: HybridSegmentTariffInput[],
+  aircrafts: any[],
+  assets: any[] = []
+) => {
+  const unitCount = (aircrafts || []).length;
+  const hangarCalcOneNight = calculateHangarRentalTotal(aircrafts, 1);
+
+  const breakdown = (segments || []).map((seg) => {
+    const nights = Math.max(0, Number(seg.nights || 0));
+    const isApron = (seg.location_type || '').toLowerCase().includes('apron');
+    const matchedAsset = assets.find((a) => String(a.id) === String(seg.asset_id));
+    const apronUnitTariff = getApronTariff(matchedAsset);
+    const ratePerMalam = isApron ? apronUnitTariff * unitCount : hangarCalcOneNight.totalPerMalam;
+    const subtotal = ratePerMalam * nights;
+
+    return {
+      ...seg,
+      isApron,
+      nights,
+      unitTariff: isApron ? apronUnitTariff : undefined,
+      ratePerMalam,
+      subtotal,
+    };
+  });
+
+  const apronSegment = (segments || []).find((s) => (s.location_type || '').toLowerCase().includes('apron'));
+  const apronAsset = apronSegment ? assets.find((a) => String(a.id) === String(apronSegment.asset_id)) : undefined;
+
+  return {
+    totalNights: breakdown.reduce((sum, item) => sum + item.nights, 0),
+    totalEstimasi: breakdown.reduce((sum, item) => sum + item.subtotal, 0),
+    hangarRatePerMalam: hangarCalcOneNight.totalPerMalam,
+    apronUnitTariff: getApronTariff(apronAsset),
+    apronRatePerMalam: getApronTariff(apronAsset) * unitCount,
+    breakdown,
+  };
+};

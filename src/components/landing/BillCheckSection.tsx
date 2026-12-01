@@ -191,11 +191,11 @@ export default function BillCheckSection() {
 
                   {searchResult.status === 'PAID' ? (
                     <Link
-                      href="/cetak/skrd/sample"
+                      href="/login"
                       className="w-full sm:w-auto justify-center px-3.5 py-2 bg-gray-800 hover:bg-gray-700 text-white font-bold rounded-lg text-xs transition-colors flex items-center gap-1.5"
                     >
                       <Download className="w-3.5 h-3.5" />
-                      <span>Cetak Bukti</span>
+                      <span>Masuk Portal untuk Cetak</span>
                     </Link>
                   ) : searchResult.tokenDarurat ? (
                     <Link

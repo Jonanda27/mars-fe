@@ -7,6 +7,7 @@ import { rentalService } from '@/services/rentalService';
 import { resolveUrl } from '@/utils/url';
 import { getErrorMessage } from '@/services/api';
 import { RentalApplication } from '@/types/rental';
+import { safeJsonParse } from '@/utils/safeFormat';
 import { 
   FileText, ArrowLeft, Loader2, CheckCircle2, XCircle, 
   Building2, Calendar, MapPin, ExternalLink, Download, 
@@ -77,18 +78,18 @@ export default function EksekutifPermohonanDetailPage() {
     return Math.max(1, diff);
   }, [app?.start_date, app?.end_date]);
 
+  const parsedSpec = useMemo(() => safeJsonParse<Record<string, any>>(app?.specific_needs, {}), [app?.specific_needs]);
+
   const aircraftDetails = useMemo(() => {
-    if (!app?.specific_needs) return [];
-    const spec = app.specific_needs as any;
-    if (Array.isArray(spec.aircraft_details) && spec.aircraft_details.length > 0) {
-      return spec.aircraft_details;
+    if (Array.isArray(parsedSpec.aircraft_details) && parsedSpec.aircraft_details.length > 0) {
+      return parsedSpec.aircraft_details;
     }
     return [];
-  }, [app?.specific_needs]);
+  }, [parsedSpec]);
 
   const isExtension = Boolean(
     app?.application_type?.toLowerCase().includes('perpanjangan') ||
-    (app?.specific_needs as any)?.extend_from_contract_id
+    parsedSpec?.extend_from_contract_id
   );
 
   if (loading) {

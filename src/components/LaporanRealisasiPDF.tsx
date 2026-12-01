@@ -164,9 +164,9 @@ const LaporanRealisasiPDF = forwardRef<HTMLDivElement, LaporanRealisasiPDFProps>
                   {inv.total_amount.toLocaleString('id-ID')}
                 </td>
                 <td className="border border-black p-1 text-center font-bold uppercase">
-                  {inv.status === 'Paid' ? (
+                  {['paid', 'lunas'].includes((inv.status || '').trim().toLowerCase()) ? (
                     <span className="text-emerald-800">Lunas</span>
-                  ) : inv.status === 'Cancelled' ? (
+                  ) : ['cancelled', 'dibatalkan'].includes((inv.status || '').trim().toLowerCase()) ? (
                     <span className="text-gray-500 line-through">Batal</span>
                   ) : (
                     <span className="text-red-700">Piutang</span>

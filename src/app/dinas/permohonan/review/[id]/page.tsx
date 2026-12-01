@@ -13,6 +13,7 @@ import toast from 'react-hot-toast';
 import { useAuthStore } from '@/store/useAuthStore';
 import StatusBadge from '@/components/StatusBadge';
 import dayjs from 'dayjs';
+import { useConfirmDialog } from '@/components/ConfirmModal';
 
 // Subcomponents imported from admin review components
 import { TenantProfileCard } from '@/app/admin/permohonan/review/[id]/components/TenantProfileCard';
@@ -21,6 +22,7 @@ import { MiniAirportPlanCard } from '@/app/admin/permohonan/review/[id]/componen
 import { AdminReviewActionPanel } from '@/app/admin/permohonan/review/[id]/components/AdminReviewActionPanel';
 
 export default function DinasReviewPermohonanPage() {
+  const { askConfirm, confirmDialog } = useConfirmDialog();
   const router = useRouter();
   const params = useParams();
   const { id } = params as { id: string };
@@ -104,7 +106,14 @@ export default function DinasReviewPermohonanPage() {
   const isOverCapacity = assetCapacity?.isHangar && requiredArea > assetCapacity.remainingArea;
 
   const handleVerifyLetter = async (status: string) => {
-    if (confirm(`Apakah Anda yakin ingin menandai surat ini sebagai ${status}?`)) {
+    const isApprove = status === 'Surat Disetujui';
+    const confirmed = await askConfirm({
+      title: isApprove ? 'Setujui Surat Permohonan' : 'Tolak Surat Permohonan',
+      message: `Apakah Anda yakin ingin menandai surat ini sebagai ${status}?`,
+      confirmText: isApprove ? 'Ya, Setujui' : 'Ya, Tolak',
+      variant: isApprove ? 'success' : 'danger',
+    });
+    if (confirmed) {
       setSaving(true);
       try {
         await rentalService.verifyLetter(Number.parseInt(id, 10), status);
@@ -118,15 +127,35 @@ export default function DinasReviewPermohonanPage() {
     }
   };
 
-  const handleAction = async (status: string) => {
-    if ((status === 'Approved' || status === 'Draft Kontrak' || status === 'Aktif') && !selectedAssetId) {
-      toast.error('Anda harus menetapkan alokasi aset sebelum menyetujui permohonan!');
-      return;
-    }
-    
-    if ((status === 'Approved' || status === 'Draft Kontrak' || status === 'Aktif') && isOverCapacity) {
-      toast.error('Kapasitas hanggar tidak mencukupi untuk jumlah armada yang diajukan. Silakan pilih hanggar lain atau tolak permohonan.');
-      return;
+  const handleAction = async (status: string, extraData?: any) => {
+    const isMini = Boolean(
+      app?.application_type?.toLowerCase().includes('mini') ||
+      (app?.specific_needs && typeof app.specific_needs === 'object' && 'airport_name' in app.specific_needs)
+    );
+
+    const hybridSegments = Array.isArray(extraData?.location_segments) ? extraData.location_segments : undefined;
+    const hasMissingHybridAsset = Boolean(hybridSegments && hybridSegments.some((s: any) => !s.asset_id));
+
+    if (!isMini && (status === 'Approved' || status === 'Draft Kontrak' || status === 'Aktif')) {
+      if (hybridSegments) {
+        if (hasMissingHybridAsset) {
+          toast.error('Anda harus menetapkan alokasi aset pada seluruh segmen Hybrid sebelum menyetujui permohonan!');
+          return;
+        }
+        if (extraData?.hasSegmentOverCapacity) {
+          toast.error('Kapasitas salah satu lokasi Hybrid (Hanggar/Apron) tidak mencukupi untuk jumlah armada yang diajukan.');
+          return;
+        }
+      } else {
+        if (!selectedAssetId) {
+          toast.error('Anda harus menetapkan alokasi aset sebelum menyetujui permohonan!');
+          return;
+        }
+        if (isOverCapacity) {
+          toast.error('Kapasitas hanggar tidak mencukupi untuk jumlah armada yang diajukan. Silakan pilih hanggar lain atau tolak permohonan.');
+          return;
+        }
+      }
     }
     
     const isHangar = Boolean(
@@ -139,17 +168,33 @@ export default function DinasReviewPermohonanPage() {
       ? 'Apakah Anda yakin ingin menyetujui dan memvalidasi permohonan sewa hanggar ini?'
       : `Apakah Anda yakin ingin menandai permohonan ini sebagai ${status}?`;
 
-    if (confirm(confirmMessage)) {
+    const isReject = status === 'Ditolak' || status === 'Rejected';
+    const confirmed = await askConfirm({
+      title: isReject ? 'Tolak Permohonan' : 'Konfirmasi Validasi Permohonan',
+      message: confirmMessage,
+      confirmText: isReject ? 'Ya, Tolak' : 'Ya, Lanjutkan',
+      variant: isReject ? 'danger' : 'primary',
+    });
+    if (confirmed) {
       setSaving(true);
       try {
+        const assetIdToPass = !isMini && selectedAssetId ? Number.parseInt(selectedAssetId, 10) : undefined;
         if (status === 'Draft Kontrak') {
-          if (app?.asset_id?.toString() !== selectedAssetId) {
-             await rentalService.updateApplicationStatus(Number.parseInt(id, 10), 'Reviewed', Number.parseInt(selectedAssetId, 10));
+          if (!isMini && app?.asset_id?.toString() !== selectedAssetId && assetIdToPass) {
+             await rentalService.updateApplicationStatus(Number.parseInt(id, 10), 'Reviewed', assetIdToPass);
           }
           await rentalService.approveKadis(Number.parseInt(id, 10));
           toast.success('Validasi berhasil! Draft PKS berhasil dibuat otomatis.');
         } else {
-          await rentalService.updateApplicationStatus(Number.parseInt(id, 10), status, Number.parseInt(selectedAssetId, 10));
+          const allocatedStand = typeof extraData === 'string' ? extraData : extraData?.allocated_stand;
+          const locationSegments = typeof extraData === 'object' && extraData !== null ? extraData?.location_segments : undefined;
+          await rentalService.updateApplicationStatus(
+            Number.parseInt(id, 10),
+            status,
+            assetIdToPass,
+            allocatedStand,
+            locationSegments
+          );
           if (isHangar && status === 'Aktif') {
             toast.success('Validasi berhasil! Permohonan sewa hanggar telah disetujui.');
           }
@@ -270,6 +315,7 @@ export default function DinasReviewPermohonanPage() {
         </div>
 
       </div>
+      {confirmDialog}
     </div>
   );
 }

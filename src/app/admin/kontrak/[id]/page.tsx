@@ -14,8 +14,10 @@ import SuratPKS from '@/components/SuratPKS';
 import ContractPDFViewer from '@/components/ContractPDFViewer';
 import StatusBadge from '@/components/StatusBadge';
 import { getFileUrl } from '@/utils/url';
+import { useConfirmDialog } from '@/components/ConfirmModal';
 
 export default function AdminContractDetailPage() {
+  const { askConfirm, confirmDialog } = useConfirmDialog();
   const params = useParams();
   const [contract, setContract] = useState<Contract | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -43,10 +45,10 @@ export default function AdminContractDetailPage() {
   };
 
   const handleSaveTTE = async (signatureData: string) => {
+    if (!contract?.id) return;
     try {
       setIsUpdating(true);
-      // Logic for saving Admin TTE
-      // await contractService.updateContract(contract.id, { admin_signature: signatureData, status: 'Menunggu TTD Tenant' });
+      await contractService.updateContract(contract.id, { admin_signature: signatureData });
       toast.success('Tanda tangan elektronik berhasil disimpan!');
       setShowSignaturePad(false);
       fetchContract();
@@ -189,7 +191,13 @@ export default function AdminContractDetailPage() {
           {(contract.status === 'Active' || contract.status === 'Aktif' || contract.status === 'Waiting Payment' || contract.status === 'Expiring') && (
             <button
               onClick={async () => {
-                if (window.confirm('PERINGATAN: Anda yakin ingin men-Terminasi kontrak ini secara paksa? Aset akan kembali menjadi Available.')) {
+                const confirmed = await askConfirm({
+                  title: 'Terminasi Paksa Kontrak',
+                  message: 'PERINGATAN: Anda yakin ingin men-Terminasi kontrak ini secara paksa? Aset akan kembali menjadi Available.',
+                  confirmText: 'Ya, Terminasi',
+                  variant: 'danger',
+                });
+                if (confirmed) {
                   try {
                     await contractService.terminateContract(contract.id as number);
                     toast.success('Kontrak berhasil di-Terminasi secara paksa.');
@@ -260,6 +268,7 @@ export default function AdminContractDetailPage() {
         );
       })()}
 
+      {confirmDialog}
     </div>
   );
 }

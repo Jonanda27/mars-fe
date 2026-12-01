@@ -50,7 +50,9 @@ export default function TenantPermohonanDetailPage() {
 
   const isHangar = useMemo(() => Boolean(
     app?.application_type?.toLowerCase().includes('hanggar') ||
+    app?.application_type?.toLowerCase().includes('apron') ||
     app?.assets?.kategori?.toLowerCase().includes('hanggar') ||
+    app?.assets?.kategori?.toLowerCase().includes('apron') ||
     app?.contracts?.contract_type === 'Payung' ||
     app?.contracts?.contract_type === 'PKS Payung Mozes Kilangin'
   ), [app?.application_type, app?.assets?.kategori, app?.contracts?.contract_type]);

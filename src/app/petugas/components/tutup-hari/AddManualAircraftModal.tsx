@@ -7,6 +7,8 @@ interface AddManualAircraftModalProps {
   readonly setManualReg: (val: string) => void;
   readonly manualTenantId: string;
   readonly setManualTenantId: (val: string) => void;
+  readonly manualAssetId: string;
+  readonly setManualAssetId: (val: string) => void;
   readonly manualType: string;
   readonly setManualType: (val: string) => void;
   readonly manualLocation: string;
@@ -17,6 +19,7 @@ interface AddManualAircraftModalProps {
   readonly manualNotes: string;
   readonly setManualNotes: (val: string) => void;
   readonly tenantsList: any[];
+  readonly assetsList: any[];
   readonly onClose: () => void;
   readonly onSubmit: (e: React.FormEvent) => void;
 }
@@ -27,6 +30,8 @@ export const AddManualAircraftModal: React.FC<AddManualAircraftModalProps> = ({
   setManualReg,
   manualTenantId,
   setManualTenantId,
+  manualAssetId,
+  setManualAssetId,
   manualType,
   setManualType,
   manualLocation,
@@ -37,6 +42,7 @@ export const AddManualAircraftModal: React.FC<AddManualAircraftModalProps> = ({
   manualNotes,
   setManualNotes,
   tenantsList,
+  assetsList,
   onClose,
   onSubmit,
 }) => {
@@ -128,6 +134,26 @@ export const AddManualAircraftModal: React.FC<AddManualAircraftModalProps> = ({
                 <option value="Helipad">Helipad Area</option>
               </select>
             </div>
+          </div>
+
+          <div>
+            <label className="block mb-1 font-bold text-slate-800 uppercase tracking-wider text-[11px]">
+              Aset / Fasilitas Spesifik
+            </label>
+            <select
+              value={manualAssetId}
+              onChange={(e) => setManualAssetId(e.target.value)}
+              className="w-full border border-slate-300 p-2 text-slate-800 focus:border-[#3c8dbc] focus:ring-1 focus:ring-[#3c8dbc] outline-none bg-white font-medium"
+            >
+              <option value="">-- Pilih Aset Hanggar / Apron (Opsional) --</option>
+              {assetsList
+                .filter((a) => ['hanggar', 'apron'].includes((a.jenis_aset || '').toLowerCase()))
+                .map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.nama_aset} ({a.jenis_aset})
+                  </option>
+                ))}
+            </select>
           </div>
 
           <div>

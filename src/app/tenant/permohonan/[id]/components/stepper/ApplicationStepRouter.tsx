@@ -131,7 +131,7 @@ export const ApplicationStepRouter: React.FC<ApplicationStepRouterProps> = ({
 
       {/* Fallback / Status Lainnya (e.g. Ditolak) */}
       {!isWaitingKadis && 
-        app.status !== 'Menunggu TTD Kontrak Payung' &&
+        !(isHangar && (isPayungStep || app.status === 'Menunggu Pengesahan Kadis' || app.status === 'Menunggu TTD Kontrak Payung')) &&
         app.status !== 'Surat Disetujui' && 
         app.status !== 'Menunggu Validasi Admin' && 
         app.status !== 'Draft Kontrak' && 

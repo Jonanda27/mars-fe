@@ -36,7 +36,61 @@ export const ApprovedScheduleCheckinTable: React.FC<ApprovedScheduleCheckinTable
             <p className="text-[11px] text-slate-400">Pengajuan jadwal baru dapat diperiksa pada menu <strong>Verifikasi Jadwal Masuk</strong>.</p>
           </div>
         ) : (
-          <table className="w-full text-left border-collapse text-xs">
+          <>
+            {/* Mobile Card View */}
+            <div className="md:hidden divide-y divide-slate-200">
+              {todayArrivals.map((sch) => (
+                <div key={sch.id} className="p-3.5 space-y-2.5 bg-white">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <span className="font-mono text-[11px] font-bold text-[#3c8dbc] block">
+                        {sch.schedule_number}
+                      </span>
+                      <span className="font-mono font-bold text-slate-900 text-sm">
+                        {sch.registration_number}
+                      </span>
+                      <span className="text-[11px] text-slate-500 ml-1.5">
+                        ({sch.aircraft_type || 'Standar'})
+                      </span>
+                    </div>
+                    <span className={`shrink-0 px-2 py-0.5 text-[10px] font-bold ${
+                      (sch.parking_location || '').toLowerCase().includes('apron')
+                        ? 'bg-amber-100 text-amber-800 border border-amber-300'
+                        : 'bg-blue-50 text-[#3c8dbc] border border-blue-200'
+                    }`}>
+                      {sch.parking_location || 'Hanggar'}
+                    </span>
+                  </div>
+                  <div className="text-xs text-slate-700 flex flex-wrap justify-between gap-1">
+                    <span className="font-semibold">{sch.tenant?.nama_perusahaan || '-'}</span>
+                    <span className="text-[11px] text-slate-500">
+                      {dayjs(sch.estimated_arrival).format('HH:mm [WIT], DD MMM YYYY')}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onCheckInFromSchedule(sch)}
+                    disabled={isCheckingInSchedule === sch.id}
+                    className="w-full py-2.5 px-3 bg-[#00a65a] hover:bg-[#008d4c] text-white font-bold text-xs shadow-xs inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  >
+                    {isCheckingInSchedule === sch.id ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        Memproses...
+                      </>
+                    ) : (
+                      <>
+                        <LogIn className="w-3.5 h-3.5" />
+                        Konfirmasi Kedatangan
+                      </>
+                    )}
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <table className="hidden md:table w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-[#f8fafc] text-slate-700 font-bold uppercase tracking-wider border-b border-slate-200">
                 <th className="py-2.5 px-4">No. Jadwal</th>
@@ -62,7 +116,7 @@ export const ApprovedScheduleCheckinTable: React.FC<ApprovedScheduleCheckinTable
                   </td>
                   <td className="py-3 px-4 text-center">
                     <span className={`inline-block px-2 py-0.5 text-[10px] font-bold ${
-                      sch.parking_location === 'Apron'
+                      (sch.parking_location || '').toLowerCase().includes('apron')
                         ? 'bg-amber-100 text-amber-800 border border-amber-300'
                         : 'bg-blue-50 text-[#3c8dbc] border border-blue-200'
                     }`}>
@@ -96,6 +150,7 @@ export const ApprovedScheduleCheckinTable: React.FC<ApprovedScheduleCheckinTable
               ))}
             </tbody>
           </table>
+          </>
         )}
       </div>
   );

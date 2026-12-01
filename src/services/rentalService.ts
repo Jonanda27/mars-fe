@@ -32,8 +32,14 @@ export const rentalService = {
     return response.data.data;
   },
 
-  updateApplicationStatus: async (id: number, status: string, asset_id?: number, allocated_stand?: string): Promise<RentalApplication> => {
-    const response = await api.put(`/rentals/${id}/status`, { status, asset_id, allocated_stand });
+  updateApplicationStatus: async (
+    id: number,
+    status: string,
+    asset_id?: number,
+    allocated_stand?: string,
+    location_segments?: any[]
+  ): Promise<RentalApplication> => {
+    const response = await api.put(`/rentals/${id}/status`, { status, asset_id, allocated_stand, location_segments });
     return response.data.data;
   },
 

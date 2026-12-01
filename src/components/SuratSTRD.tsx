@@ -74,19 +74,7 @@ export const defaultStrdDummy: StrdData = {
   bank_name: 'Bank Papua Cabang Timika'
 };
 
-const terbilang = (angka: number): string => {
-  const bilne = ["", "Satu", "Dua", "Tiga", "Empat", "Lima", "Enam", "Tujuh", "Delapan", "Sembilan", "Sepuluh", "Sebelas"];
-  if (angka < 12) return bilne[angka];
-  if (angka < 20) return terbilang(angka - 10) + " Belas";
-  if (angka < 100) return terbilang(Math.floor(angka / 10)) + " Puluh " + terbilang(angka % 10);
-  if (angka < 200) return "Seratus " + terbilang(angka - 100);
-  if (angka < 1000) return terbilang(Math.floor(angka / 100)) + " Ratus " + terbilang(angka % 100);
-  if (angka < 2000) return "Seribu " + terbilang(angka - 1000);
-  if (angka < 1000000) return terbilang(Math.floor(angka / 1000)) + " Ribu " + terbilang(angka % 1000);
-  if (angka < 1000000000) return terbilang(Math.floor(angka / 1000000)) + " Juta " + terbilang(angka % 1000000);
-  if (angka < 1000000000000) return terbilang(Math.floor(angka / 1000000000)) + " Miliar " + terbilang(angka % 1000000000);
-  return "";
-};
+import { terbilang } from '@/utils/safeFormat';
 
 const toTerbilang = (angka: number): string => {
   if (angka <= 0) return 'Nol Rupiah';
@@ -124,7 +112,7 @@ export const SuratSTRD = forwardRef<HTMLDivElement, SuratSTRDProps>(({ data = de
     : Math.max(0, grandTotal - totalPaid);
   const hasPayments = totalPaid > 0 || paymentsList.length > 0;
 
-  const tglTerbitFormatted = dayjs(d.issue_date).format('DD MMMM YYYY');
+  const tglTerbitFormatted = d.issue_date ? dayjs(d.issue_date).format('DD MMMM YYYY') : '-';
 
   return (
     <div
@@ -421,7 +409,7 @@ export const SuratSTRD = forwardRef<HTMLDivElement, SuratSTRDProps>(({ data = de
                           {idx + 1}.
                         </td>
                         <td className="text-center py-0.5 px-2 font-mono" style={{ borderRight: '1px solid #000000' }}>
-                          {dayjs(pay.payment_date).format('DD/MM/YYYY')}
+                          {pay.payment_date ? dayjs(pay.payment_date).format('DD/MM/YYYY') : '-'}
                         </td>
                         <td className="py-0.5 px-2 font-mono text-[8pt]" style={{ borderRight: '1px solid #000000' }}>
                           {pay.reference_no || '-'}

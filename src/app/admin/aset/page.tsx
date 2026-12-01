@@ -10,8 +10,10 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import StatusBadge from '@/components/StatusBadge';
+import { useConfirmDialog } from '@/components/ConfirmModal';
 
 export default function MasterAsetPage() {
+  const { askConfirm, confirmDialog } = useConfirmDialog();
   const [assets, setAssets] = useState<Asset[]>([]);
   const [loading, setLoading] = useState(true);
   const [filterType, setFilterType] = useState<'All' | 'Hanggar' | 'Apron' | 'Ruangan'>('All'); 
@@ -35,7 +37,13 @@ export default function MasterAsetPage() {
   }, []);
 
   const handleDelete = async (id: number, kode: string) => {
-    if (confirm(`Apakah Anda yakin ingin menghapus aset ${kode}?`)) {
+    const confirmed = await askConfirm({
+      title: 'Konfirmasi Hapus Aset',
+      message: `Apakah Anda yakin ingin menghapus aset ${kode}?`,
+      confirmText: 'Ya, Hapus',
+      variant: 'danger',
+    });
+    if (confirmed) {
       try {
         await assetService.deleteAsset(id);
         toast.success(`Aset ${kode} berhasil dihapus`);
@@ -50,10 +58,10 @@ export default function MasterAsetPage() {
   const filteredAssets = useMemo(() => {
     return assets.filter(a => {
       // Normalisasi jenis aset untuk kategori legacy jika ada
-      let cat = a.jenis_aset;
-      if (cat.toLowerCase().includes('apron')) cat = 'Apron';
-      else if (cat.toLowerCase().includes('hanggar')) cat = 'Hanggar';
-      else cat = 'Ruangan';
+      const rawCat = (a.jenis_aset || '').toLowerCase();
+      let cat = 'Ruangan';
+      if (rawCat.includes('apron')) cat = 'Apron';
+      else if (rawCat.includes('hanggar')) cat = 'Hanggar';
 
       const matchType = filterType === 'All' ? true : cat === filterType;
       const term = searchTerm.toLowerCase().trim();
@@ -224,8 +232,9 @@ export default function MasterAsetPage() {
                   </tr>
                 ) : (
                   filteredAssets.map((asset) => {
-                    const isHgr = asset.jenis_aset === 'Hanggar';
-                    const isApn = asset.jenis_aset === 'Apron';
+                    const jenisLower = (asset.jenis_aset || '').toLowerCase();
+                    const isHgr = jenisLower.includes('hanggar');
+                    const isApn = jenisLower.includes('apron');
 
                     return (
                       <tr key={asset.id} className="hover:bg-slate-50/80 transition-colors">
@@ -292,6 +301,7 @@ export default function MasterAsetPage() {
           )}
         </div>
       </div>
+      {confirmDialog}
     </div>
   );
 }

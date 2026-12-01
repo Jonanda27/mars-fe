@@ -10,6 +10,7 @@ import {
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useAirportStore } from '@/store/useAirportStore';
+import { safeJsonParse } from '@/utils/safeFormat';
 import { useZoneStore } from '@/store/useZoneStore';
 import { useTariffStore } from '@/store/useTariffStore';
 import { JenisAsetOption } from '@/types/asset';
@@ -126,9 +127,7 @@ export default function EditAsetPage() {
         });
         
         if (data.spesifikasi_detail) {
-          const detail = typeof data.spesifikasi_detail === 'string' 
-            ? JSON.parse(data.spesifikasi_detail) 
-            : data.spesifikasi_detail;
+          const detail = safeJsonParse<Record<string, any>>(data.spesifikasi_detail, {});
 
           if (ja === 'Hanggar') {
             setSpesifikasiHanggar(prev => ({ ...prev, ...detail }));

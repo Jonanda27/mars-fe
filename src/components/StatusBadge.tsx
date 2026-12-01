@@ -193,6 +193,10 @@ export default function StatusBadge({ status, className = '', label }: Readonly<
     displayText = 'Selesai';
   } else if (lower === 'cancelled' || lower === 'canceled') {
     displayText = 'Dibatalkan';
+  } else if (lower === 'cancelled_and_reissued') {
+    displayText = 'Diterbitkan Ulang';
+  } else if (lower === 'rejected') {
+    displayText = 'Ditolak';
   } else if (lower === 'menunggu ttd tenant' || lower === 'menunggu ttd anda') {
     displayText = 'Menunggu TTD';
   } else if (lower === 'waiting payment') {

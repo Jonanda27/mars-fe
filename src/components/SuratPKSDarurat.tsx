@@ -1,6 +1,7 @@
 import React, { forwardRef } from 'react';
 import { Contract } from '@/types/contract';
 import { useOfficials } from '@/hooks/useOfficials';
+import { safeJsonParse, isImageSignature } from '@/utils/safeFormat';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
@@ -17,10 +18,8 @@ const SuratPKSDarurat = forwardRef<HTMLDivElement, SuratPKSDaruratProps>(({ cont
   const tanggalHariIni = dayjs(contract.created_at || contract.start_date).format('DD MMMM YYYY');
   const waktuKedatangan = dayjs(contract.created_at || contract.start_date).format('DD MMMM YYYY, HH:mm');
 
-  // Extract fasilitas data if stored as json object or string
-  const fasilitas = typeof contract.fasilitas === 'string' 
-    ? JSON.parse(contract.fasilitas) 
-    : (contract.fasilitas || {});
+  // Extract fasilitas data safely if stored as json object or string
+  const fasilitas = safeJsonParse<Record<string, any>>(contract.fasilitas, {});
 
   const picName = fasilitas.pic_name || contract.tenants?.pic || 'Capt. Pilot In Command';
   const picPhone = fasilitas.pic_phone || contract.tenants?.nomor_telepon || '-';
@@ -292,12 +291,16 @@ const SuratPKSDarurat = forwardRef<HTMLDivElement, SuratPKSDaruratProps>(({ cont
                     <p className="font-semibold mb-0.5">PIHAK PERTAMA,</p>
                     <p className="text-[9pt] text-neutral-500 mb-2">Penyelenggara Bandara Mozes Kilangin</p>
                     <div className="h-20 flex items-center justify-center mb-1">
-                      {adminSig ? (
+                      {isImageSignature(adminSig) ? (
                         <img 
                           src={adminSig} 
                           alt="TTE UPBU" 
                           className="h-20 object-contain" 
                         />
+                      ) : adminSig ? (
+                        <div className="border border-blue-300 bg-blue-50 px-3 py-1.5 rounded text-[8.5pt] text-blue-800 font-semibold">
+                          ✓ Ditandatangani Secara Elektronik (TTE)
+                        </div>
                       ) : (
                         <div className="border border-dashed border-neutral-300 px-4 py-2 text-[9pt] text-neutral-400 italic">
                           [TTE Otoritas UPBU Mozes Kilangin]
@@ -315,12 +318,16 @@ const SuratPKSDarurat = forwardRef<HTMLDivElement, SuratPKSDaruratProps>(({ cont
                     <p className="font-semibold mb-0.5">PIHAK KEDUA,</p>
                     <p className="text-[9pt] text-neutral-500 mb-2">Pilot In Command (PIC) / Operator</p>
                     <div className="h-20 flex items-center justify-center mb-1 relative">
-                      {contract.tenant_signature ? (
+                      {isImageSignature(contract.tenant_signature) ? (
                         <img 
-                          src={contract.tenant_signature} 
+                          src={contract.tenant_signature!} 
                           alt="TTE PIC Lapangan" 
                           className="h-20 object-contain" 
                         />
+                      ) : contract.tenant_signature ? (
+                        <div className="border border-emerald-300 bg-emerald-50 px-3 py-1.5 rounded text-[8.5pt] text-emerald-800 font-semibold">
+                          ✓ Ditandatangani Secara Elektronik (TTE PIC)
+                        </div>
                       ) : (
                         <div className="border border-dashed border-neutral-300 px-4 py-2 text-[9pt] text-neutral-400 italic">
                           [Tanda Tangan TTE PIC di Lokasi]

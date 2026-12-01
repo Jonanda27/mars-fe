@@ -99,9 +99,10 @@ function BuatPermohonanForm() {
       setLoading(true);
       const html2pdf = (await import('html2pdf.js')).default;
       const element = templateRef.current;
+      const safeType = formData.application_type.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
       const opt = {
         margin: 0,
-        filename: `Template_Permohonan_${formData.application_type.replace(/\s+/g, '_')}.pdf`,
+        filename: `Template_Permohonan_${safeType}.pdf`,
         image: { type: 'jpeg' as const, quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true },
         jsPDF: { unit: 'mm' as const, format: 'a4' as const, orientation: 'portrait' as const }
@@ -263,6 +264,7 @@ function BuatPermohonanForm() {
                           <>
                             <option value="Sewa Hanggar">Sewa Hanggar</option>
                             <option value="Sewa Apron">Sewa Apron</option>
+                            <option value="Sewa Hanggar & Apron (Hybrid)">Sewa Hanggar &amp; Apron (Hybrid)</option>
                             <option value="Sewa Ruangan">Sewa Ruangan</option>
                           </>
                         )}

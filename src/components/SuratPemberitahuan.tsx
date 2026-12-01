@@ -112,9 +112,9 @@ export const SuratPemberitahuan = forwardRef<HTMLDivElement, SuratPemberitahuanP
           pejabat_nip: kadis.nip || data.pejabat_nip,
         }
       : data;
-    const tglSuratFormatted = dayjs(d.tanggal_surat).format('DD MMMM YYYY');
-    const tglSkrdFormatted = dayjs(d.skrd_date).format('DD MMMM YYYY');
-    const tglJatuhTempoFormatted = dayjs(d.due_date).format('DD MMMM YYYY');
+    const tglSuratFormatted = d.tanggal_surat ? dayjs(d.tanggal_surat).format('DD MMMM YYYY') : '-';
+    const tglSkrdFormatted = d.skrd_date ? dayjs(d.skrd_date).format('DD MMMM YYYY') : '-';
+    const tglJatuhTempoFormatted = d.due_date ? dayjs(d.due_date).format('DD MMMM YYYY') : '-';
     
     // QR Code data untuk verifikasi dokumen resmi naskah dinas
     const qrData = encodeURIComponent(`MARS-PEMBERITAHUAN:${d.nomor_surat}|${d.skrd_number}|${d.tenant_name}|${d.amount}`);

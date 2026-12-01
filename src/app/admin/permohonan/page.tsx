@@ -10,6 +10,7 @@ import StatusBadge from '@/components/StatusBadge';
 import { useAuthStore } from '@/store/useAuthStore';
 import { ReviewExtensionModal } from './components/ReviewExtensionModal';
 import { normalizeRole } from '@/utils/routeGuard';
+import { safeJsonParse } from '@/utils/safeFormat';
 
 export default function PermohonanAdminPage() {
   const { user } = useAuthStore();
@@ -250,9 +251,7 @@ export default function PermohonanAdminPage() {
                   </tr>
                 ) : (
                   displayedApplications.map((app) => {
-                    const spec = typeof app.specific_needs === 'string'
-                      ? JSON.parse(app.specific_needs)
-                      : (app.specific_needs || {});
+                    const spec = safeJsonParse<Record<string, any>>(app.specific_needs, {});
                     const extReq = spec.extension_request;
                     const hasPendingExt = extReq && extReq.status === 'Pending';
                     const hasApprovedExt = extReq && extReq.status === 'Approved';

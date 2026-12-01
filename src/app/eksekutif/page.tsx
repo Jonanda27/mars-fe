@@ -120,7 +120,7 @@ export default function EksekutifDashboardPage() {
               {formatRupiah(kpi.realisasi_pad)}
             </span>
             <span className="text-[11px] text-[#3c8dbc] font-bold mt-1">
-              Target: Rp 15 M ({kpi.achievement_percent}%) &bull; {kpi.paid_invoices_count} SKRD Lunas
+              Target: {formatRupiah(kpi.target_pad || 15000000000)} ({kpi.achievement_percent}%) &bull; {kpi.paid_invoices_count} SKRD Lunas
             </span>
           </div>
         </div>

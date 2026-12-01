@@ -1,9 +1,10 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { 
   Calendar, Clock, AlertCircle, Info, Loader2, CheckCircle2, ArrowRight, ShieldCheck 
 } from 'lucide-react';
 import { RentalApplication } from '@/types/rental';
 import { rentalService } from '@/services/rentalService';
+import { safeJsonParse } from '@/utils/safeFormat';
 import dayjs from 'dayjs';
 import toast from 'react-hot-toast';
 
@@ -23,6 +24,11 @@ export const RequestExtensionModal: React.FC<RequestExtensionModalProps> = ({
   const [requestedEndDate, setRequestedEndDate] = useState('');
   const [reason, setReason] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    setRequestedEndDate('');
+    setReason('');
+  }, [isOpen, application?.id]);
 
   // Tanggal minimal untuk perpanjangan adalah H+1 dari end_date saat ini
   const minDate = useMemo(() => {
@@ -52,9 +58,7 @@ export const RequestExtensionModal: React.FC<RequestExtensionModalProps> = ({
   // Cek apakah sudah ada request perpanjangan pending
   const existingPendingRequest = useMemo(() => {
     if (!application?.specific_needs) return null;
-    const spec = typeof application.specific_needs === 'string'
-      ? JSON.parse(application.specific_needs)
-      : application.specific_needs;
+    const spec = safeJsonParse<Record<string, any>>(application.specific_needs, {});
     if (spec?.extension_request?.status === 'Pending') {
       return spec.extension_request;
     }

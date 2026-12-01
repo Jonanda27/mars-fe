@@ -9,6 +9,7 @@ export interface NavItem {
   href: string;
   label: string;
   icon: React.ReactElement;
+  section?: string;
   disabled?: boolean;
   badge?: string;
 }
@@ -127,8 +128,11 @@ export default function BaseSidebar({
           )}
 
           {/* Navigation Items */}
-          <ul className="text-[14px] mt-2">
-            {navItems.map((item) => {
+          <ul className="text-[14px] mt-1">
+            {navItems.map((item, idx) => {
+              const prevSection = idx > 0 ? navItems[idx - 1].section : undefined;
+              const showSectionHeader = Boolean(item.section && item.section !== prevSection);
+
               const isRootDashboard =
                 item.href === '/tenant' ||
                 item.href === '/admin' ||
@@ -141,53 +145,74 @@ export default function BaseSidebar({
                 ? pathname === item.href
                 : pathname === item.href || (pathname ? pathname.startsWith(`${item.href}/`) : false);
 
+              const sectionNode = showSectionHeader ? (
+                isExpanded ? (
+                  <li
+                    key={`section-${item.section}`}
+                    className={`text-[9.5px] text-[#6d8a96] bg-[#1a2226] px-4 py-1 uppercase tracking-wider font-semibold ${
+                      idx > 0 ? 'mt-1.5' : ''
+                    }`}
+                  >
+                    {item.section}
+                  </li>
+                ) : (
+                  idx > 0 && <li key={`section-${item.section}`} className="my-1.5 border-t border-[#1a2226]" />
+                )
+              ) : null;
+
               if (item.disabled) {
                 return (
-                  <li key={item.href}>
-                    <div
-                      title={!isExpanded ? `${item.label} (Belum Tersedia)` : undefined}
-                      className={`flex items-center py-3 ${
-                        isExpanded ? 'px-4' : 'justify-center'
-                      } border-l-[3px] border-transparent text-[#666] cursor-not-allowed opacity-50 relative`}
-                    >
-                      {React.cloneElement(item.icon as React.ReactElement<{ className?: string }>, {
-                        className: `w-4 h-4 flex-shrink-0 ${isExpanded ? 'mr-3' : ''}`,
-                      })}
-                      {isExpanded && (
-                        <div className="flex justify-between items-center w-full">
-                          <span className="whitespace-nowrap">{item.label}</span>
-                          <span className="text-[9px] bg-[#333] text-white px-1.5 py-0.5 rounded ml-2">
-                            {item.badge || 'WIP'}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  </li>
+                  <React.Fragment key={item.href}>
+                    {sectionNode}
+                    <li>
+                      <div
+                        title={!isExpanded ? `${item.label} (Belum Tersedia)` : undefined}
+                        className={`flex items-center py-2.5 ${
+                          isExpanded ? 'px-4' : 'justify-center'
+                        } border-l-[3px] border-transparent text-[#666] cursor-not-allowed opacity-50 relative`}
+                      >
+                        {React.cloneElement(item.icon as React.ReactElement<{ className?: string }>, {
+                          className: `w-4 h-4 flex-shrink-0 ${isExpanded ? 'mr-3' : ''}`,
+                        })}
+                        {isExpanded && (
+                          <div className="flex justify-between items-center w-full">
+                            <span className="whitespace-nowrap">{item.label}</span>
+                            <span className="text-[9px] bg-[#333] text-white px-1.5 py-0.5 rounded ml-2">
+                              {item.badge || 'WIP'}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </li>
+                  </React.Fragment>
                 );
               }
 
               return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    onClick={onCloseMobile}
-                    title={!isExpanded ? item.label : undefined}
-                    className={`flex items-center py-3 ${
-                      isExpanded ? 'px-4' : 'justify-center'
-                    } transition-colors duration-200 border-l-[3px] ${
-                      isActive
-                        ? 'bg-[#1e282c] border-[#3c8dbc] text-white'
-                        : 'border-transparent text-[#b8c7ce] hover:bg-[#1e282c] hover:text-white'
-                    }`}
-                  >
-                    {React.cloneElement(item.icon as React.ReactElement<{ className?: string }>, {
-                      className: `w-4 h-4 flex-shrink-0 ${isExpanded ? 'mr-3' : ''} ${
-                        isActive ? 'text-[#3c8dbc]' : ''
-                      }`,
-                    })}
-                    {isExpanded && <span className="whitespace-nowrap">{item.label}</span>}
-                  </Link>
-                </li>
+                <React.Fragment key={item.href}>
+                  {sectionNode}
+                  <li>
+                    <Link
+                      href={item.href}
+                      onClick={onCloseMobile}
+                      title={!isExpanded ? item.label : undefined}
+                      className={`flex items-center py-2.5 ${
+                        isExpanded ? 'px-4' : 'justify-center'
+                      } transition-colors duration-200 border-l-[3px] ${
+                        isActive
+                          ? 'bg-[#1e282c] border-[#3c8dbc] text-white'
+                          : 'border-transparent text-[#b8c7ce] hover:bg-[#1e282c] hover:text-white'
+                      }`}
+                    >
+                      {React.cloneElement(item.icon as React.ReactElement<{ className?: string }>, {
+                        className: `w-4 h-4 flex-shrink-0 ${isExpanded ? 'mr-3' : ''} ${
+                          isActive ? 'text-[#3c8dbc]' : ''
+                        }`,
+                      })}
+                      {isExpanded && <span className="whitespace-nowrap">{item.label}</span>}
+                    </Link>
+                  </li>
+                </React.Fragment>
               );
             })}
           </ul>

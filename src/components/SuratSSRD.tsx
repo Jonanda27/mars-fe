@@ -65,19 +65,7 @@ export const defaultSsrdDummy: SsrdData = {
   ntpn_no: 'NTPN-982341209887'
 };
 
-const terbilang = (angka: number): string => {
-  const bilne = ["", "Satu", "Dua", "Tiga", "Empat", "Lima", "Enam", "Tujuh", "Delapan", "Sembilan", "Sepuluh", "Sebelas"];
-  if (angka < 12) return bilne[angka];
-  if (angka < 20) return terbilang(angka - 10) + " Belas";
-  if (angka < 100) return terbilang(Math.floor(angka / 10)) + " Puluh " + terbilang(angka % 10);
-  if (angka < 200) return "Seratus " + terbilang(angka - 100);
-  if (angka < 1000) return terbilang(Math.floor(angka / 100)) + " Ratus " + terbilang(angka % 100);
-  if (angka < 2000) return "Seribu " + terbilang(angka - 1000);
-  if (angka < 1000000) return terbilang(Math.floor(angka / 1000)) + " Ribu " + terbilang(angka % 1000);
-  if (angka < 1000000000) return terbilang(Math.floor(angka / 1000000)) + " Juta " + terbilang(angka % 1000000);
-  if (angka < 1000000000000) return terbilang(Math.floor(angka / 1000000000)) + " Miliar " + terbilang(angka % 1000000000);
-  return "";
-};
+import { terbilang } from '@/utils/safeFormat';
 
 const toTerbilang = (angka: number): string => {
   if (angka <= 0) return 'Nol Rupiah';
@@ -134,7 +122,7 @@ export const convertInvoiceToSsrdData = (invoice: Invoice): SsrdData => {
     tenant_name: tenant?.nama_perusahaan || '-',
     phone_fax_email: tenant?.kontak || tenant?.email || '-',
     address: tenant?.alamat || 'Bandara Mozes Kilangin, Timika',
-    npwdr: tenant?.npwp || '94.04.1.2024.0001',
+    npwdr: tenant?.npwp || '-',
     dasar_setoran: dasarSetoran,
     masa_retribusi: dayjs(invoice.created_at || new Date()).format('MMMM YYYY'),
     tahun_retribusi: currentYear,
@@ -166,7 +154,7 @@ export const SuratSSRD = forwardRef<HTMLDivElement, SuratSSRDProps>(({ data, inv
   const totalSanksiDenda = d.items.reduce((acc, curr) => acc + (Number(curr.sanksi_denda) || 0), 0);
   const grandTotal = d.items.reduce((acc, curr) => acc + (Number(curr.jumlah_terhutang) || 0), 0);
 
-  const tglBayarFormatted = dayjs(d.payment_date).format('DD MMMM YYYY');
+  const tglBayarFormatted = d.payment_date ? dayjs(d.payment_date).format('DD MMMM YYYY') : '-';
 
   const isDasarChecked = (type: DasarSetoranType) => {
     if (Array.isArray(d.dasar_setoran)) {

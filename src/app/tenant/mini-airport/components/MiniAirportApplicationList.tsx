@@ -93,6 +93,12 @@ export const MiniAirportApplicationList: React.FC<MiniAirportApplicationListProp
       if (statusFilter === 'LANDED') {
         return ['telah mendarat', 'mendarat', 'direalisasikan', 'realisasi'].includes(s);
       }
+      if (statusFilter === 'COMPLETED') {
+        return ['selesai', 'completed', 'checked-out', 'expired'].includes(s);
+      }
+      if (statusFilter === 'REJECTED') {
+        return ['ditolak', 'rejected', 'dibatalkan', 'batal', 'cancelled'].includes(s);
+      }
       return true;
     });
   }, [miniAirportApps, searchQuery, statusFilter, selectedAirportId, selectedAirportName]);
@@ -143,6 +149,8 @@ export const MiniAirportApplicationList: React.FC<MiniAirportApplicationListProp
               <option value="WAITING_ADMIN">Menunggu Validasi</option>
               <option value="ACTIVE">Izin Aktif</option>
               <option value="LANDED">Telah Mendarat</option>
+              <option value="COMPLETED">Selesai / Kedaluwarsa</option>
+              <option value="REJECTED">Ditolak / Dibatalkan</option>
             </select>
             <div className="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none text-slate-400">
               <ChevronDown className="w-3.5 h-3.5" />

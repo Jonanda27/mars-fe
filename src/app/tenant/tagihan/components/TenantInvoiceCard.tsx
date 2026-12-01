@@ -546,7 +546,7 @@ export const TenantInvoiceCard: React.FC<TenantInvoiceCardProps> = ({
           )}
 
           {/* Tombol Lihat e-SSRD (Bukti Setor Kasda Resmi Perbup 25/2024) */}
-          {(invoice.status === 'Paid' || Number(invoice.paid_amount || 0) > 0) && (
+          {(['paid', 'lunas'].includes((invoice.status || '').trim().toLowerCase()) || Number(invoice.paid_amount || 0) > 0) && (
             <button 
               type="button"
               data-tour="tour-tagihan-btn-ssrd"

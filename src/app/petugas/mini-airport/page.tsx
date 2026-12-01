@@ -157,8 +157,8 @@ function PetugasMiniAirportContent() {
 
     // 2. Pax Tax (Per Orang)
     const pax = masterTaxes.find((t) => t.kategori === 'Penumpang' && t.kode_tax === 'TAX-PAX-DOM') || masterTaxes.find((t) => t.kategori === 'Penumpang');
-    const paxQty = Math.max(1, passengersCount);
-    if (pax) {
+    const paxQty = Math.max(0, Number(passengersCount) || 0);
+    if (pax && paxQty > 0) {
       taxes.push({ 
         nama_tax: 'Tax Pelayanan Penumpang (PJP2U)', 
         kategori: 'Penumpang', 

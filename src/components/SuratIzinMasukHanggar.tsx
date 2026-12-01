@@ -10,7 +10,7 @@ interface SuratIzinMasukHanggarProps {
 }
 
 export const SuratIzinMasukHanggar = forwardRef<HTMLDivElement, SuratIzinMasukHanggarProps>(({ schedule }, ref) => {
-  const tanggalHariIni = dayjs(schedule.verified_at || schedule.created_at).format('DD MMMM YYYY');
+  const tanggalHariIni = (schedule.verified_at || schedule.created_at) ? dayjs(schedule.verified_at || schedule.created_at).format('DD MMMM YYYY') : '-';
   const waktuMasuk = schedule.estimated_arrival 
     ? dayjs(schedule.estimated_arrival).format('DD MMMM YYYY, HH:mm') + ' WIT'
     : '-';

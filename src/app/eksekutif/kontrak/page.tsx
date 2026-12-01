@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { contractService } from '@/services/contractService';
 import { Contract } from '@/types/contract';
+import { safeJsonParse } from '@/utils/safeFormat';
 import { 
   ShieldCheck, 
   FileText, 
@@ -54,14 +55,9 @@ export default function EksekutifKontrakPage() {
   };
 
   const isMiniAirport = (c: Contract) => {
+    const f = safeJsonParse<Record<string, any>>(c.fasilitas, {});
     return c.contract_type === 'PKS Payung Mini Airport' || 
-           Boolean(
-             c.fasilitas && 
-             typeof c.fasilitas === 'object' && 
-             ((c.fasilitas as any).category === 'Mini Airport' || 
-              (c.fasilitas as any).mini_airport_id || 
-              (c.fasilitas as any).airport_code)
-           ) ||
+           Boolean(f?.category === 'Mini Airport' || f?.mini_airport_id || f?.airport_code) ||
            Boolean(c.contract_number && c.contract_number.startsWith('PKS-PAYUNG/'));
   };
 

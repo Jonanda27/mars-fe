@@ -4,6 +4,7 @@ import { Bell, LogOut, Inbox, Menu } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useRouter } from 'next/navigation';
 import { useNotificationStore, Notification } from '@/store/useNotificationStore';
+import { formatSafeDate } from '@/utils/safeFormat';
 import toast from 'react-hot-toast';
 
 interface TopNavbarProps {
@@ -51,7 +52,7 @@ function NotificationList({ notifications, onNotifClick }: NotificationListProps
           <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed">{notif.message}</p>
           <div className="flex justify-between items-center mt-2">
             <span className="text-[10px] text-gray-400">
-              {new Date(notif.created_at).toLocaleDateString('id-ID', { hour: '2-digit', minute:'2-digit' })}
+              {formatSafeDate(notif.created_at, { hour: '2-digit', minute: '2-digit' })}
             </span>
             {notif.link_url && (
               <span className="text-[10px] font-semibold text-[#3c8dbc] flex items-center">
@@ -141,8 +142,15 @@ export default function TopNavbar({ onToggleSidebar }: TopNavbarProps) {
     setShowNotifDropdown(false);
     if (link) {
       let targetLink = link;
-      if (user?.role?.toLowerCase() === 'dinas' && targetLink.startsWith('/admin')) {
-        targetLink = targetLink.replace(/^\/admin/, '/dinas');
+      const roleLower = (user?.role || '').toLowerCase();
+      if (targetLink.startsWith('/admin')) {
+        if (['dinas', 'kepala dinas', 'kadis', 'bapenda'].includes(roleLower)) {
+          targetLink = targetLink.replace(/^\/admin/, '/dinas');
+        } else if (roleLower === 'bendahara') {
+          targetLink = targetLink.replace(/^\/admin/, '/bendahara');
+        } else if (roleLower === 'eksekutif') {
+          targetLink = targetLink.replace(/^\/admin/, '/eksekutif');
+        }
       }
       router.push(targetLink);
     }

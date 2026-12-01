@@ -10,6 +10,7 @@ import {
   FileText, Plus, Loader2, AlertTriangle, Clock, CheckCircle2, HelpCircle 
 } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
+import { safeJsonParse } from '@/utils/safeFormat';
 import { formatDate } from '@/utils/date';
 import StatusBadge from '@/components/StatusBadge';
 import { ContractStatusBar } from '@/components/ContractStatusBar';
@@ -161,13 +162,12 @@ export default function PermohonanTenantPage() {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 sm:gap-6">
         {applications.map((app) => {
-          const spec = typeof app.specific_needs === 'string'
-            ? JSON.parse(app.specific_needs)
-            : (app.specific_needs || {});
+          const spec = safeJsonParse<Record<string, any>>(app.specific_needs, {});
           const extReq = spec.extension_request;
           const hasPendingExt = extReq && extReq.status === 'Pending';
           const hasApprovedExt = extReq && extReq.status === 'Approved';
-          const isActiveRental = ['Aktif', 'Active', 'Disetujui', 'Approved', 'Signed', 'Draft Kontrak'].includes(app.status || '');
+          const isNotExpiredByDate = !app.end_date || !dayjs(app.end_date).isBefore(dayjs(), 'day');
+          const isActiveRental = ['Aktif', 'Active', 'Disetujui', 'Approved', 'Signed'].includes(app.status || '') && isNotExpiredByDate;
           const prevEndDate = extReq?.original_end_date || (app.end_date && extReq?.additional_days ? dayjs(app.end_date).subtract(extReq.additional_days, 'day').format('YYYY-MM-DD') : null);
 
           return (

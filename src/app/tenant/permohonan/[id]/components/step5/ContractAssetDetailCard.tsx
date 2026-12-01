@@ -4,7 +4,8 @@ import {
 } from 'lucide-react';
 import { RentalApplication } from '@/types/rental';
 import { formatRupiah } from '@/utils/formatCurrency';
-import { getAircraftTariff } from '@/utils/aircraftTariff';
+import { getAircraftTariff, calculateHybridRentalTotal } from '@/utils/aircraftTariff';
+import { safeJsonParse } from '@/utils/safeFormat';
 import dayjs from 'dayjs';
 import StatusBadge from '@/components/StatusBadge';
 
@@ -27,9 +28,10 @@ export const ContractAssetDetailCard: React.FC<ContractAssetDetailCardProps> = (
   hangarRentalCalc,
   calculateAircraftArea,
 }) => {
-  const spec = typeof app.specific_needs === 'string'
-    ? JSON.parse(app.specific_needs)
-    : (app.specific_needs || {});
+  const spec = safeJsonParse<Record<string, any>>(app.specific_needs, {});
+  const locationSegments: any[] = Array.isArray(spec?.location_segments) ? spec.location_segments : [];
+  const isHybrid = locationSegments.length > 0;
+  const hybridCalc = isHybrid ? calculateHybridRentalTotal(locationSegments, approvedAircrafts) : null;
   const extReq = spec?.extension_request;
   const hasApprovedExt = extReq && extReq.status === 'Approved';
   const prevEndDate = extReq?.original_end_date || (app.end_date && extReq?.additional_days ? dayjs(app.end_date).subtract(extReq.additional_days, 'day').format('YYYY-MM-DD') : null);
@@ -57,7 +59,49 @@ export const ContractAssetDetailCard: React.FC<ContractAssetDetailCardProps> = (
             <p className="text-[13px] font-semibold text-slate-800">{app.purpose || '-'}</p>
           </div>
 
-          {app.asset_id && (
+          {isHybrid ? (
+            <div className="space-y-2.5">
+              <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">
+                Aset &amp; Jadwal Penempatan Dialokasikan (Hybrid)
+              </span>
+              {locationSegments.map((seg: any, idx: number) => {
+                const isApronSeg = seg.location_type === 'Apron';
+                return (
+                  <div
+                    key={seg.id || idx}
+                    className={`bg-slate-50 border border-slate-200 border-l-4 p-3 rounded-none flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+                      isApronSeg ? 'border-l-amber-500' : 'border-l-[#3c8dbc]'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center gap-1.5 mb-1">
+                        <span
+                          className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase px-1.5 py-0.5 border ${
+                            isApronSeg
+                              ? 'bg-amber-50 text-amber-800 border-amber-200'
+                              : 'bg-blue-50 text-[#3c8dbc] border-blue-200'
+                          }`}
+                        >
+                          {isApronSeg ? <Plane className="w-3 h-3" /> : <Warehouse className="w-3 h-3" />}
+                          Segmen {idx + 1} &bull; {seg.location_type}
+                        </span>
+                      </div>
+                      <p className="text-[13px] font-bold text-slate-800">{seg.asset_name || '-'}</p>
+                    </div>
+                    <div className="sm:text-right">
+                      <p className="text-[11px] font-medium text-slate-600">
+                        {seg.start_date ? dayjs(seg.start_date).format('DD MMM YYYY') : '-'} &rarr;{' '}
+                        {seg.end_date ? dayjs(seg.end_date).format('DD MMM YYYY') : '-'}
+                      </p>
+                      <p className={`text-[11px] font-bold mt-0.5 ${isApronSeg ? 'text-amber-700' : 'text-[#3c8dbc]'}`}>
+                        {seg.nights || 0} Malam
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : app.asset_id && (
             <div className="bg-slate-50 border border-slate-200 p-3.5 rounded-none">
               <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block mb-1">
                 Aset Penempatan Dialokasikan ({app.assets?.jenis_aset || 'Fasilitas'})
@@ -113,8 +157,16 @@ export const ContractAssetDetailCard: React.FC<ContractAssetDetailCardProps> = (
           </div>
 
           <div className="flex justify-between items-center bg-[#f4f8fb] border border-[#d2e3ee] px-3.5 py-2 text-xs font-semibold text-slate-700">
-            <span>{isHangar ? 'Total Durasi Pemanfaatan Hanggar:' : 'Total Durasi Sewa Ruangan:'}</span>
-            <span className="font-bold text-[#3c8dbc] text-[13px]">{totalMalam} {isHangar ? 'Malam' : 'Hari'}</span>
+            <span>
+              {isHybrid
+                ? 'Total Durasi Pemanfaatan Hybrid:'
+                : isHangar
+                  ? 'Total Durasi Pemanfaatan Hanggar:'
+                  : 'Total Durasi Sewa Ruangan:'}
+            </span>
+            <span className="font-bold text-[#3c8dbc] text-[13px]">
+              {isHybrid && hybridCalc ? hybridCalc.totalNights : totalMalam} {isHangar ? 'Malam' : 'Hari'}
+            </span>
           </div>
 
           {app.specific_needs?.facilities && (
@@ -178,12 +230,29 @@ export const ContractAssetDetailCard: React.FC<ContractAssetDetailCardProps> = (
                             {area} m²
                           </span>
                         </div>
-                        <div>
-                          <span className="block text-[10px] font-bold text-slate-400 uppercase">Tarif Master</span>
-                          <span className="text-[12px] font-bold text-[#3c8dbc] bg-blue-50 px-2 py-0.5 border border-blue-100 whitespace-nowrap">
-                            {formatRupiah(dailyTariff)} / malam
-                          </span>
-                        </div>
+                        {isHybrid && hybridCalc ? (
+                          <div className="flex items-center gap-2">
+                            <div>
+                              <span className="block text-[10px] font-bold text-slate-400 uppercase">Hanggar</span>
+                              <span className="text-[11px] font-bold text-[#3c8dbc] bg-blue-50 px-2 py-0.5 border border-blue-100 whitespace-nowrap">
+                                {formatRupiah(dailyTariff)} / mlm
+                              </span>
+                            </div>
+                            <div>
+                              <span className="block text-[10px] font-bold text-slate-400 uppercase">Apron</span>
+                              <span className="text-[11px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 border border-amber-200 whitespace-nowrap">
+                                {formatRupiah(hybridCalc.apronUnitTariff)} / mlm
+                              </span>
+                            </div>
+                          </div>
+                        ) : (
+                          <div>
+                            <span className="block text-[10px] font-bold text-slate-400 uppercase">Tarif Master</span>
+                            <span className="text-[12px] font-bold text-[#3c8dbc] bg-blue-50 px-2 py-0.5 border border-blue-100 whitespace-nowrap">
+                              {formatRupiah(dailyTariff)} / malam
+                            </span>
+                          </div>
+                        )}
                       </div>
                     </div>
                   );
@@ -194,7 +263,11 @@ export const ContractAssetDetailCard: React.FC<ContractAssetDetailCardProps> = (
             {approvedAircrafts.length > 0 && (
               <div className="mt-4 pt-3 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-[11px] font-medium text-slate-600 bg-slate-50 p-2.5">
                 <span>Total Kapasitas Terpakai: <strong className="text-slate-800">{totalArmadaArea} m²</strong></span>
-                <span>Total Tarif Harian: <strong className="text-[#3c8dbc] font-bold text-[12px]">{formatRupiah(hangarRentalCalc.totalPerMalam)} / malam</strong></span>
+                {isHybrid ? (
+                  <span>Total Armada: <strong className="text-[#3c8dbc] font-bold text-[12px]">{approvedAircrafts.length} Unit</strong></span>
+                ) : (
+                  <span>Total Tarif Harian: <strong className="text-[#3c8dbc] font-bold text-[12px]">{formatRupiah(hangarRentalCalc.totalPerMalam)} / malam</strong></span>
+                )}
               </div>
             )}
           </div>

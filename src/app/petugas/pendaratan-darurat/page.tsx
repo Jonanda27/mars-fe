@@ -13,6 +13,7 @@ import {
 import { assetService } from '@/services/assetService';
 import { logService } from '@/services/logService';
 import { contractService } from '@/services/contractService';
+import { safeJsonParse } from '@/utils/safeFormat';
 import { aircraftService } from '@/services/aircraftService';
 import { Asset } from '@/types/asset';
 import { Contract } from '@/types/contract';
@@ -249,18 +250,23 @@ export default function PendaratanDaruratPage() {
     return { readyContracts: ready, activeOnFieldContracts: active };
   }, [emergencyContracts]);
 
-  // Synchronize selectedContract strictly with readyContracts & auto-set intelligent default tab
+  // Synchronize selectedContract strictly with readyContracts & auto-set intelligent default tab once
+  const hasAutoSelectedTab = React.useRef(false);
   useEffect(() => {
     if (readyContracts.length === 0) {
       setSelectedContract(null);
-      // Auto-switch to active field tab if no check-in is pending
-      setActiveTab('active');
+      if (!hasAutoSelectedTab.current) {
+        setActiveTab('active');
+        hasAutoSelectedTab.current = true;
+      }
     } else {
       if (!selectedContract || !readyContracts.some(c => c.id === selectedContract.id)) {
         setSelectedContract(readyContracts[0]);
       }
-      // If there are contracts waiting and active tab wasn't explicitly switched, default to checkin
-      setActiveTab('checkin');
+      if (!hasAutoSelectedTab.current) {
+        setActiveTab('checkin');
+        hasAutoSelectedTab.current = true;
+      }
     }
   }, [readyContracts.length]);
 
@@ -489,7 +495,7 @@ export default function PendaratanDaruratPage() {
                 ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                 {readyContracts.map((c) => {
-                  const fas = typeof c.fasilitas === 'string' ? JSON.parse(c.fasilitas) : (c.fasilitas || {});
+                  const fas = safeJsonParse<Record<string, any>>(c.fasilitas, {});
                   const isSelected = selectedContract?.id === c.id;
 
                   return (
@@ -1069,7 +1075,7 @@ export default function PendaratanDaruratPage() {
                       </thead>
                       <tbody className="divide-y divide-slate-200 text-slate-700">
                         {activeOnFieldContracts.map((c) => {
-                          const fas = typeof c.fasilitas === 'string' ? JSON.parse(c.fasilitas) : (c.fasilitas || {});
+                          const fas = safeJsonParse<Record<string, any>>(c.fasilitas, {});
                           const activeLog = (c as any).operational_logs?.find((l: any) => !l.exit_time);
                           return (
                             <tr key={c.id} className="hover:bg-slate-50 transition-colors">
@@ -1078,7 +1084,7 @@ export default function PendaratanDaruratPage() {
                               <td className="p-3 font-mono font-bold text-slate-900">{activeLog?.registration_number || fas.registration_number || '-'}</td>
                               <td className="p-3">
                                 <span className={`px-2 py-0.5 text-[10px] font-bold uppercase border ${
-                                  (activeLog?.parking_location || '').toLowerCase() === 'hanggar'
+                                  (activeLog?.parking_location || '').toLowerCase().includes('hanggar')
                                     ? 'bg-blue-50 text-[#3c8dbc] border-blue-200'
                                     : 'bg-slate-100 text-slate-700 border-slate-200'
                                 }`}>
@@ -1155,7 +1161,7 @@ export default function PendaratanDaruratPage() {
               Check-In Pendaratan Darurat Berhasil Dicatat!
             </h3>
             <p className="text-xs text-slate-500 leading-relaxed">
-              Pesawat dengan registrasi <strong>{(completedContract as any)?.registration_number || (typeof completedContract.fasilitas === 'string' ? JSON.parse(completedContract.fasilitas).registration_number : completedContract.fasilitas?.registration_number) || 'Armada'}</strong> telah tercatat aktif menempati area <strong>{parkingLocation}</strong>. Setelah selesai perbaikan dan siap lepas landas, petugas dapat mencatat waktu keluar (Check-Out) untuk penerbitan e-SKRD resmi oleh Dinas.
+              Pesawat dengan registrasi <strong>{(completedContract as any)?.registration_number || safeJsonParse<Record<string, any>>(completedContract.fasilitas, {})?.registration_number || 'Armada'}</strong> telah tercatat aktif menempati area <strong>{parkingLocation}</strong>. Setelah selesai perbaikan dan siap lepas landas, petugas dapat mencatat waktu keluar (Check-Out) untuk penerbitan e-SKRD resmi oleh Dinas.
             </p>
             <div className="pt-2 flex justify-center gap-2">
               <button

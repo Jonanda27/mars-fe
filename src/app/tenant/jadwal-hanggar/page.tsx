@@ -95,12 +95,22 @@ export default function TenantJadwalHanggarPage() {
 
   // Daftar Semua Permohonan Sewa Hanggar & Apron Aktif Milik Tenant
   const activeHanggarApps = useMemo(() => {
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+
     return rentalApplications
-      .filter(a => 
-        (a.application_type === 'Sewa Hanggar' || a.application_type === 'Sewa Apron' || ['Hanggar', 'Apron'].includes(a.assets?.jenis_aset || '')) &&
-        ['Aktif', 'Active', 'Disetujui', 'Approved', 'Signed', 'Draft Kontrak', 'Surat Disetujui'].includes(a.status || '') &&
-        a.start_date && a.end_date
-      )
+      .filter((a) => {
+        const appType = (a.application_type || '').toLowerCase();
+        const assetType = (a.assets?.jenis_aset || '').toLowerCase();
+        const isAviation =
+          appType.includes('hanggar') ||
+          appType.includes('apron') ||
+          assetType === 'hanggar' ||
+          assetType === 'apron';
+        const isActiveStatus = ['Aktif', 'Active', 'Disetujui', 'Approved', 'Signed'].includes(a.status || '');
+        const isNotExpired = a.end_date ? new Date(a.end_date) >= todayStart : false;
+        return isAviation && isActiveStatus && Boolean(a.start_date && a.end_date) && isNotExpired;
+      })
       .sort((a, b) => b.id - a.id);
   }, [rentalApplications]);
 
@@ -239,13 +249,30 @@ export default function TenantJadwalHanggarPage() {
     return map;
   }, [allowedAircrafts]);
 
-  // Lokasi Aset (Hanggar / Apron)
+  // Lokasi Aset (Hanggar / Apron / Hybrid)
   const locationName = useMemo(() => {
-    if (selectedAircraft?.bookingApp?.assets?.nama_aset) {
-      return selectedAircraft.bookingApp.assets.nama_aset;
+    const app = selectedAircraft?.bookingApp;
+    if (app) {
+      const spec = typeof app.specific_needs === 'string'
+        ? (() => { try { return JSON.parse(app.specific_needs); } catch { return {}; } })()
+        : (app.specific_needs || {});
+      const segments = Array.isArray(spec?.location_segments) ? spec.location_segments : [];
+      if (segments.length > 1) {
+        const matchedSeg = arrivalDate
+          ? segments.find((s: any) => s.start_date && s.end_date && arrivalDate >= s.start_date && arrivalDate <= s.end_date)
+          : null;
+        if (matchedSeg) {
+          const segLabel = matchedSeg.asset_name || matchedSeg.location_type || 'Hanggar/Apron';
+          return `${segLabel} (Hybrid: Hanggar & Apron)`;
+        }
+        return 'Hanggar & Apron (Hybrid)';
+      }
+      if (app.assets?.nama_aset) {
+        return app.assets.nama_aset;
+      }
     }
     return activeHanggarApps[0]?.assets?.nama_aset || activePayung?.assets?.nama_aset || 'Hanggar Mozes Kilangin';
-  }, [selectedAircraft, activeHanggarApps, activePayung]);
+  }, [selectedAircraft, arrivalDate, activeHanggarApps, activePayung]);
 
   const handleOpenModal = () => {
     const firstAvailable = allowedAircrafts.find(a => !a.isLocked) || allowedAircrafts[0];

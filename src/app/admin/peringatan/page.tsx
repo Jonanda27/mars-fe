@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useWarningStore } from '@/store/useWarningStore';
 import { AlertTriangle, Home, Search, Loader2, Info, Clock } from 'lucide-react';
@@ -10,10 +10,23 @@ import dayjs from 'dayjs';
 
 export default function AdminPeringatanPage() {
   const { warnings, isLoading, error, fetchAllWarnings } = useWarningStore();
+  const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
     fetchAllWarnings();
   }, [fetchAllWarnings]);
+
+  const filteredWarnings = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    if (!q) return warnings;
+    return warnings.filter((w) =>
+      (w.warning_number || '').toLowerCase().includes(q) ||
+      (w.tenants?.nama_perusahaan || '').toLowerCase().includes(q) ||
+      (w.invoices?.invoice_number || '').toLowerCase().includes(q) ||
+      (w.type || '').toLowerCase().includes(q) ||
+      (w.message || '').toLowerCase().includes(q)
+    );
+  }, [warnings, searchTerm]);
 
   return (
     <div className="p-4 bg-[#ecf0f5] min-h-full">
@@ -31,7 +44,13 @@ export default function AdminPeringatanPage() {
           <h3 className="text-[16px] text-[#444] font-normal">Daftar SP Terbit</h3>
           <div className="flex gap-2">
             <div className="relative">
-              <input type="text" placeholder="Cari peringatan..." className="border border-[#d2d6de] pl-8 pr-3 py-1 text-sm outline-none focus:border-[#3c8dbc] w-full sm:w-64" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Cari peringatan..."
+                className="border border-[#d2d6de] pl-8 pr-3 py-1 text-sm outline-none focus:border-[#3c8dbc] w-full sm:w-64"
+              />
               <Search className="w-4 h-4 text-[#777] absolute left-2.5 top-1.5" />
             </div>
           </div>
@@ -57,14 +76,14 @@ export default function AdminPeringatanPage() {
                 </tr>
               </thead>
               <tbody>
-                {warnings.length === 0 ? (
+                {filteredWarnings.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="py-8 text-center text-[#777]">
-                      Tidak ada data surat peringatan. Tenant dalam kondisi baik.
+                      {searchTerm ? 'Tidak ada surat peringatan yang cocok dengan pencarian.' : 'Tidak ada data surat peringatan. Tenant dalam kondisi baik.'}
                     </td>
                   </tr>
                 ) : (
-                  warnings.map((warn) => (
+                  filteredWarnings.map((warn) => (
                     <tr key={warn.id} className="border-b border-[#f4f4f4] hover:bg-[#f9f9f9]">
                       <td className="py-3 px-4 font-mono text-[13px] text-[#333]">
                         {warn.warning_number}
@@ -106,7 +125,7 @@ export default function AdminPeringatanPage() {
                         {warn.message}
                       </td>
                       <td className="py-3 px-4 text-[13px] text-[#777]">
-                        {new Date(warn.created_at).toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' })}
+                        {warn.created_at ? new Date(warn.created_at).toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' }) : '-'}
                       </td>
                     </tr>
                   ))

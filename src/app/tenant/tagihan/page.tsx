@@ -4,6 +4,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { invoiceService } from '@/services/invoiceService';
 import { useAuthStore } from '@/store/useAuthStore';
 import { Invoice } from '@/types/invoice';
+import { safeJsonParse } from '@/utils/safeFormat';
 import { 
   Banknote, AlertTriangle, Building2, Plane, Compass, Loader2, Sparkles, HelpCircle 
 } from 'lucide-react';
@@ -80,19 +81,20 @@ export default function TenantTagihanPage() {
   }, [fetchInvoices]);
 
   const isInvoiceDenda = (invoice: Invoice) => {
+    const det = safeJsonParse<any>(invoice.details, {});
     return Boolean(
       invoice.invoice_type === 'SKRD Denda' ||
       invoice.invoice_number?.includes('DND') ||
-      invoice.details?.type === 'PENALTY_INVOICE'
+      (!Array.isArray(det) && det?.type === 'PENALTY_INVOICE')
     );
   };
 
   const isInvoiceMiniAirport = (invoice: Invoice) => {
+    const det = safeJsonParse<any>(invoice.details, {});
     return Boolean(
       invoice.invoice_type === 'Mini Airport' ||
       invoice.invoice_number?.includes('MAP') ||
-      invoice.details?.type === 'MINI_AIRPORT_LANDING' ||
-      invoice.details?.airport_code
+      (!Array.isArray(det) && (det?.type === 'MINI_AIRPORT_LANDING' || det?.airport_code))
     );
   };
 
@@ -176,8 +178,9 @@ export default function TenantTagihanPage() {
       const matchInvNum = (inv.invoice_number || '').toLowerCase().includes(q);
       const matchContract = (inv.contracts?.contract_number || '').toLowerCase().includes(q);
       const matchAsset = (inv.contracts?.assets?.nama_aset || '').toLowerCase().includes(q);
-      const matchRefNote = (inv.details?.reference_note || '').toLowerCase().includes(q);
-      const matchDetails = Array.isArray(inv.details) ? inv.details.some((d: any) => 
+      const det = safeJsonParse<any>(inv.details, {});
+      const matchRefNote = (!Array.isArray(det) ? (det?.reference_note || '') : '').toLowerCase().includes(q);
+      const matchDetails = Array.isArray(det) ? det.some((d: any) => 
         (d.registration_number || '').toLowerCase().includes(q) ||
         (d.aircraft_type || '').toLowerCase().includes(q)
       ) : false;
@@ -226,8 +229,9 @@ export default function TenantTagihanPage() {
         groupTitle = 'Tagihan Denda Keterlambatan Retribusi Daerah (4.1.4.01.01)';
         groupType = 'denda';
       } else if (isMiniAirport) {
-        const aptName = invoice.details?.airport_name || 'Mini Airport Perintis';
-        groupKey = `MINI_AIRPORT_${invoice.details?.airport_code || 'GENERIC'}`;
+        const det = safeJsonParse<any>(invoice.details, {});
+        const aptName = (!Array.isArray(det) && det?.airport_name) || 'Mini Airport Perintis';
+        groupKey = `MINI_AIRPORT_${(!Array.isArray(det) && det?.airport_code) || 'GENERIC'}`;
         groupTitle = `Retribusi Pelayanan & Pendaratan ${aptName}`;
         groupType = 'mini_airport';
       } else if (invoice.contracts?.contract_number) {

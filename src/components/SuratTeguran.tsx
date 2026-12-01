@@ -120,11 +120,11 @@ export const SuratTeguran = forwardRef<HTMLDivElement, SuratTeguranProps>(
           pejabat_nip: kadis.nip || data.pejabat_nip,
         }
       : data;
-    const tglSuratFormatted = dayjs(d.tanggal_surat).format('DD MMMM YYYY');
-    const tglSkrdFormatted = dayjs(d.skrd_date).format('DD MMMM YYYY');
-    const tglJatuhTempoFormatted = dayjs(d.due_date).format('DD MMMM YYYY');
-    const tglBatasTeguranFormatted = dayjs(d.teguran_deadline_date).format('DD MMMM YYYY');
-    const tglPemberitahuanFormatted = dayjs(d.pemberitahuan_date).format('DD MMMM YYYY');
+    const tglSuratFormatted = d.tanggal_surat ? dayjs(d.tanggal_surat).format('DD MMMM YYYY') : '-';
+    const tglSkrdFormatted = d.skrd_date ? dayjs(d.skrd_date).format('DD MMMM YYYY') : '-';
+    const tglJatuhTempoFormatted = d.due_date ? dayjs(d.due_date).format('DD MMMM YYYY') : '-';
+    const tglBatasTeguranFormatted = d.teguran_deadline_date ? dayjs(d.teguran_deadline_date).format('DD MMMM YYYY') : '-';
+    const tglPemberitahuanFormatted = d.pemberitahuan_date ? dayjs(d.pemberitahuan_date).format('DD MMMM YYYY') : '-';
     
     // QR Code data untuk verifikasi dokumen resmi naskah dinas
     const qrData = encodeURIComponent(`MARS-TEGURAN:${d.nomor_surat}|${d.skrd_number}|${d.tenant_name}|${d.amount}`);

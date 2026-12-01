@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useWarningStore } from '@/store/useWarningStore';
 import { warningService } from '@/services/warningService';
 import { 
@@ -33,6 +34,8 @@ import toast from 'react-hot-toast';
 import dayjs from 'dayjs';
 
 export default function DinasPeringatanPage() {
+  const pathname = usePathname();
+  const isBendahara = pathname?.startsWith('/bendahara');
   const { warnings, isLoading, error, fetchAllWarnings } = useWarningStore();
   const [searchTerm, setSearchTerm] = useState('');
   const [activeTab, setActiveTab] = useState<'ALL' | 'PEMBERITAHUAN' | 'TEGURAN' | 'STRD'>('ALL');
@@ -316,7 +319,7 @@ export default function DinasPeringatanPage() {
       <header className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-2">
         <div>
           <h1 className="text-[24px] font-normal text-[#333] flex items-baseline">
-            Penagihan Piutang <span className="text-[15px] font-light text-[#777] ml-2">Dinas Perhubungan Kab. Mimika</span>
+            Penagihan Piutang <span className="text-[15px] font-light text-[#777] ml-2">{isBendahara ? 'Bendahara Penerima' : 'Dinas Perhubungan Kab. Mimika'}</span>
           </h1>
         </div>
         <div className="flex items-center gap-2">
@@ -330,7 +333,7 @@ export default function DinasPeringatanPage() {
             {isSyncing ? 'Memeriksa SKRD...' : 'Sinkronkan Penagihan'}
           </button>
           <div className="text-[12px] text-[#777] hidden sm:flex items-center bg-[#ecf0f5] p-2">
-            <span className="mr-1">Dinas</span> / <span className="ml-1 font-medium">Penagihan Piutang</span>
+            <span className="mr-1">{isBendahara ? 'Bendahara' : 'Dinas'}</span> / <span className="ml-1 font-medium">Penagihan Piutang</span>
           </div>
         </div>
       </header>
