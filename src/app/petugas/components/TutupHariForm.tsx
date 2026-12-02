@@ -369,6 +369,8 @@ export const TutupHariForm: React.FC<TutupHariFormProps> = ({ onSuccess }) => {
         setManualReg={setManualReg}
         manualTenantId={manualTenantId}
         setManualTenantId={setManualTenantId}
+        manualAssetId={manualAssetId}
+        setManualAssetId={setManualAssetId}
         manualType={manualType}
         setManualType={setManualType}
         manualLocation={manualLocation}
@@ -379,6 +381,7 @@ export const TutupHariForm: React.FC<TutupHariFormProps> = ({ onSuccess }) => {
         manualNotes={manualNotes}
         setManualNotes={setManualNotes}
         tenantsList={tenantsList}
+        assetsList={assetsList}
         onClose={() => setShowManualModal(false)}
         onSubmit={handleAddManualAircraft}
       />

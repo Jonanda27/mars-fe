@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useRef, useState } from 'react';
-import { X, Download, Printer, FileText, AlertTriangle } from 'lucide-react';
+import React, { useRef, useState, useEffect, useCallback } from 'react';
+import { X, Download, Printer, FileText, ZoomIn, ZoomOut, Maximize2, Loader2 } from 'lucide-react';
 import { Invoice, InvoiceWarning } from '@/types/invoice';
 import { SuratSTRD, StrdData, StrdPaymentRecord } from '@/components/SuratSTRD';
 import { SuratTeguran, SuratTeguranData } from '@/components/SuratTeguran';
@@ -23,9 +23,64 @@ export const WarningDocModal: React.FC<WarningDocModalProps> = ({
   onClose,
 }) => {
   const printRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [zoomScale, setZoomScale] = useState<number>(1);
+  const [isAutoFit, setIsAutoFit] = useState<boolean>(true);
+
+  // Hitung auto-fit scale sesuai lebar layar (Mobile & iPad)
+  const calculateFitScale = useCallback(() => {
+    if (!containerRef.current) return 1;
+    const containerWidth = containerRef.current.clientWidth;
+    const a4WidthPx = 800;
+    const padding = 24;
+    const availableWidth = Math.max(280, containerWidth - padding);
+    
+    if (availableWidth < a4WidthPx) {
+      return Number(Math.max(0.35, Math.min(1, availableWidth / a4WidthPx)).toFixed(2));
+    }
+    return 1;
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleResize = () => {
+      if (isAutoFit) {
+        setZoomScale(calculateFitScale());
+      }
+    };
+
+    const timer = setTimeout(handleResize, 60);
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [isOpen, isAutoFit, calculateFitScale]);
 
   if (!isOpen || !warning) return null;
+
+  const handleToggleFit = () => {
+    if (isAutoFit) {
+      setIsAutoFit(false);
+      setZoomScale(1);
+    } else {
+      setIsAutoFit(true);
+      setZoomScale(calculateFitScale());
+    }
+  };
+
+  const handleZoomIn = () => {
+    setIsAutoFit(false);
+    setZoomScale(prev => Math.min(1.5, Number((prev + 0.1).toFixed(2))));
+  };
+
+  const handleZoomOut = () => {
+    setIsAutoFit(false);
+    setZoomScale(prev => Math.max(0.35, Number((prev - 0.1).toFixed(2))));
+  };
 
   const isStrd = (warning.type || '').toUpperCase().includes('STRD');
   const isTeguran = (warning.type || '').toUpperCase().includes('TEGURAN');
@@ -33,9 +88,9 @@ export const WarningDocModal: React.FC<WarningDocModalProps> = ({
 
   const getDocTitle = () => {
     if (isStrd) return 'Surat Tagihan Retribusi Daerah (STRD)';
-    if (isTeguran) return 'Surat Teguran Keterlambatan Pembayaran (H+7)';
-    if (isPemberitahuan) return 'Surat Pemberitahuan Jatuh Tempo (H-7)';
-    return 'Naskah Dinas Resmi Penagihan';
+    if (isTeguran) return 'Surat Teguran (H+7)';
+    if (isPemberitahuan) return 'Surat Pemberitahuan (H-7)';
+    return 'Naskah Dinas Penagihan';
   };
 
   const handlePrint = () => {
@@ -91,7 +146,6 @@ export const WarningDocModal: React.FC<WarningDocModalProps> = ({
     const remainingBalance = Math.max(0, totalObligation - paidAmount);
     const currentYear = new Date().getFullYear().toString();
 
-    // Rincian mutasi setoran yang telah diverifikasi
     const verifiedPayments = invoice?.invoice_payments?.filter(p => p.status === 'Verified' || (Number(p.amount) > 0 && p.status !== 'Rejected')) || [];
     const payments: StrdPaymentRecord[] = verifiedPayments.length > 0 
       ? verifiedPayments.map((p, idx) => ({
@@ -213,60 +267,131 @@ export const WarningDocModal: React.FC<WarningDocModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto print:p-0 print:bg-white print:static">
-      <div className="bg-[#ecf0f5] border border-slate-300 shadow-2xl max-w-5xl w-full max-h-[95vh] flex flex-col rounded-none print:max-w-none print:max-h-none print:shadow-none print:border-none">
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-1.5 sm:p-4 overflow-y-auto print:p-0 print:bg-white print:static">
+      <div className="bg-[#ecf0f5] border border-slate-300 shadow-2xl max-w-5xl w-full max-h-[96vh] flex flex-col rounded-none print:max-w-none print:max-h-none print:shadow-none print:border-none overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         
-        {/* Modal Header */}
-        <div className="bg-slate-900 text-white p-3 sm:p-4 flex items-center justify-between print:hidden">
-          <div className="flex items-center gap-2">
-            <div>
-              <h3 className="font-bold text-sm">
-                {getDocTitle()}: <span className="font-mono text-amber-300">{warning.warning_number}</span>
-              </h3>
-              <p className="text-[11px] text-slate-300 mt-0.5">
-                Ref SKRD: <span className="font-mono font-semibold text-white">{invoice?.invoice_number || '-'}</span>
-              </p>
+        {/* Modal Header - Responsive Mobile & iPad */}
+        <div className="bg-slate-900 text-white p-3 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 print:hidden">
+          
+          {/* Top Row: Title & Close Mobile */}
+          <div className="flex justify-between items-center gap-2">
+            <div className="flex items-center gap-2">
+              <span className="p-1.5 bg-red-600 text-white shadow-xs">
+                <FileText className="w-4 h-4" />
+              </span>
+              <div>
+                <h3 className="font-bold text-xs sm:text-sm leading-tight">
+                  {getDocTitle()}: <span className="font-mono text-amber-300">{warning.warning_number}</span>
+                </h3>
+                <p className="text-[10.5px] text-slate-300 mt-0.5">
+                  Ref SKRD: <span className="font-mono font-semibold text-white">{invoice?.invoice_number || '-'}</span>
+                </p>
+              </div>
             </div>
-          </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handlePrint}
-              className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors"
-            >
-              <Printer className="w-3.5 h-3.5" />
-              Cetak (Print)
-            </button>
-            <button
-              type="button"
-              onClick={handleDownloadPdf}
-              disabled={isDownloading}
-              className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-60 transition-colors"
-            >
-              <Download className="w-3.5 h-3.5" />
-              {isDownloading ? 'Memproses...' : 'Unduh PDF'}
-            </button>
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 bg-slate-700 hover:bg-red-700 text-white rounded-none cursor-pointer transition-colors"
+              className="sm:hidden p-1.5 bg-slate-700 hover:bg-red-700 text-white rounded cursor-pointer transition-colors"
+              title="Tutup"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
+
+          {/* Action Row: Zoom Controls, Print, Download, Close */}
+          <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2">
+            
+            {/* Zoom / Auto-Fit Controls for Mobile & iPad */}
+            <div className="flex items-center bg-slate-800 border border-slate-700 rounded px-1 py-0.5 text-xs text-slate-200 gap-1 shadow-2xs">
+              <button
+                type="button"
+                onClick={handleZoomOut}
+                className="w-5 h-5 flex items-center justify-center hover:bg-slate-700 rounded font-bold"
+                title="Perkecil Tampilan"
+              >
+                <ZoomOut className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={handleToggleFit}
+                className="px-1.5 py-0.5 hover:bg-slate-700 rounded text-[10px] sm:text-[11px] font-mono font-semibold flex items-center gap-1 text-amber-300"
+                title="Beralih Pas Layar / 100%"
+              >
+                <Maximize2 className="w-3 h-3" />
+                <span>{Math.round(zoomScale * 100)}%</span>
+                <span className="text-[9px] text-slate-400">({isAutoFit ? 'Fit' : 'Asli'})</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleZoomIn}
+                className="w-5 h-5 flex items-center justify-center hover:bg-slate-700 rounded font-bold"
+                title="Perbesar Tampilan"
+              >
+                <ZoomIn className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handlePrint}
+                className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1 shadow-xs cursor-pointer transition-colors"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Cetak</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDownloadPdf}
+                disabled={isDownloading}
+                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1 shadow-xs cursor-pointer disabled:opacity-60 transition-colors"
+              >
+                {isDownloading ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Download className="w-3.5 h-3.5" />
+                )}
+                <span>Unduh PDF</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={onClose}
+                className="hidden sm:flex p-1.5 bg-slate-700 hover:bg-red-700 text-white rounded-none cursor-pointer transition-colors"
+                title="Tutup"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
         </div>
 
-        {/* Modal Document Viewer Body */}
-        <div className="p-3 sm:p-6 overflow-y-auto flex justify-center bg-slate-300/80 print:p-0 print:bg-white flex-1">
-          <div className="bg-white shadow-xl print:shadow-none">
-            {isStrd ? (
-              <SuratSTRD ref={printRef} data={getStrdData()} />
-            ) : isTeguran ? (
-              <SuratTeguran ref={printRef} data={getTeguranData()} />
-            ) : (
-              <SuratPemberitahuan ref={printRef} data={getPemberitahuanData()} />
-            )}
+        {/* Modal Document Viewer Body with Responsive Viewport */}
+        <div 
+          ref={containerRef}
+          className="p-2 sm:p-4 md:p-6 overflow-y-auto overflow-x-auto flex justify-center bg-slate-300/80 print:p-0 print:bg-white flex-1 min-h-[300px]"
+          style={{ WebkitOverflowScrolling: 'touch' }}
+        >
+          <div 
+            style={{ 
+              transform: `scale(${zoomScale})`,
+              transformOrigin: 'top center',
+              transition: 'transform 0.15s ease-out',
+              marginBottom: zoomScale < 1 ? `-${Math.round((1 - zoomScale) * 1150)}px` : '20px',
+            }}
+            className="flex-shrink-0"
+          >
+            <div className="bg-white shadow-xl print:shadow-none">
+              {isStrd ? (
+                <SuratSTRD ref={printRef} data={getStrdData()} />
+              ) : isTeguran ? (
+                <SuratTeguran ref={printRef} data={getTeguranData()} />
+              ) : (
+                <SuratPemberitahuan ref={printRef} data={getPemberitahuanData()} />
+              )}
+            </div>
           </div>
         </div>
 

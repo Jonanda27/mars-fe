@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/useAuthStore';
 import { LoginPayload } from '@/types/auth';
 import { Eye, EyeOff } from 'lucide-react';
-import { isTenantRole, isAdminRole, isEksekutifRole, isPetugasRole } from '@/utils/routeGuard';
+import { getDefaultDashboardRoute } from '@/utils/routeGuard';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -29,36 +29,25 @@ export default function LoginPage() {
     
     if (success) {
       const { user } = useAuthStore.getState();
-      const role = user?.role;
-      
-      if (isTenantRole(role)) {
-        if (user?.status_verifikasi === 'Pending') {
-          router.push('/tenant/profil');
-        } else {
-          router.push('/tenant');
-        }
-      } else if (isAdminRole(role)) {
-        router.push('/admin');
-      } else if (isEksekutifRole(role)) {
-        router.push('/eksekutif');
-      } else if (isPetugasRole(role)) {
-        router.push('/petugas');
-      } else {
-        router.push('/');
-      }
+      router.push(getDefaultDashboardRoute(user));
     }
   };
 
   return (
     <div className="min-h-screen bg-white flex flex-col lg:flex-row font-sans">
       
-      {/* 1. SISI KIRI (FOTO TERMINAL BANDARA - BERSIH & ESTETIK) */}
+      {/* 1. SISI KIRI (VIDEO OPERASIONAL BANDARA - BERSIH & ESTETIK) */}
       <div className="relative hidden lg:block lg:w-1/2 xl:w-7/12 bg-slate-900 select-none overflow-hidden">
-        <img
-          src="/images/bandara/mozes-kilangin-terminal.jpg"
-          alt="Bandara Mozes Kilangin Terminal"
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
           className="absolute inset-0 w-full h-full object-cover"
-        />
+        >
+          <source src="/videos/video_login.mp4" type="video/mp4" />
+        </video>
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 
         <div className="absolute bottom-10 left-10 right-10 text-white z-10">

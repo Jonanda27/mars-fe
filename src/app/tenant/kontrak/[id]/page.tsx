@@ -155,7 +155,7 @@ export default function TenantKontrakDetailPage() {
           )}
 
           {/* Tenant TTE button - Available only in Review mode */}
-          {contract.status === 'Review' && (
+          {['review', 'menunggu ttd tenant', 'menunggu tanda tangan'].includes((contract.status || '').toLowerCase()) && (
             <button
               onClick={() => setShowSignaturePad(true)}
               className="bg-[#3c8dbc] hover:bg-[#367fa9] text-white px-4 py-2 rounded shadow-sm text-sm font-medium flex items-center"
@@ -165,7 +165,7 @@ export default function TenantKontrakDetailPage() {
           )}
           
           {/* Extension button - Available if status is Expiring */}
-          {contract.status === 'Expiring' && (
+          {['expiring', 'akan habis', 'segera berakhir'].includes((contract.status || '').toLowerCase()) && (
             <button
               onClick={() => {
                 const defaultEnd = dayjs(contract.end_date).add(1, 'month').format('YYYY-MM-DD');

@@ -24,9 +24,10 @@ export const useTariffStore = create<TariffState>((set) => ({
     set({ isLoading: true, error: null });
     try {
       const response = await tariffService.getAll();
-      set({ tariffs: response.data, isLoading: false });
+      const tariffsData = Array.isArray(response) ? response : (response?.data || []);
+      set({ tariffs: tariffsData || [], isLoading: false });
     } catch (error: any) {
-      set({ error: error.message, isLoading: false });
+      set({ error: error.message, tariffs: [], isLoading: false });
     }
   },
 
@@ -34,7 +35,8 @@ export const useTariffStore = create<TariffState>((set) => ({
     set({ isLoading: true, error: null });
     try {
       const response = await tariffService.getById(id);
-      set({ currentTariff: response.data, isLoading: false });
+      const tariffData = response?.data || response || null;
+      set({ currentTariff: tariffData, isLoading: false });
     } catch (error: any) {
       set({ error: error.message, isLoading: false });
     }
@@ -45,7 +47,8 @@ export const useTariffStore = create<TariffState>((set) => ({
     try {
       await tariffService.create(data);
       const response = await tariffService.getAll();
-      set({ tariffs: response.data, isLoading: false });
+      const tariffsData = Array.isArray(response) ? response : (response?.data || []);
+      set({ tariffs: tariffsData || [], isLoading: false });
     } catch (error: any) {
       set({ error: error.message, isLoading: false });
       throw error;
@@ -57,7 +60,8 @@ export const useTariffStore = create<TariffState>((set) => ({
     try {
       await tariffService.update(id, data);
       const response = await tariffService.getAll();
-      set({ tariffs: response.data, isLoading: false });
+      const tariffsData = Array.isArray(response) ? response : (response?.data || []);
+      set({ tariffs: tariffsData || [], isLoading: false });
     } catch (error: any) {
       set({ error: error.message, isLoading: false });
       throw error;
@@ -69,7 +73,8 @@ export const useTariffStore = create<TariffState>((set) => ({
     try {
       await tariffService.delete(id);
       const response = await tariffService.getAll();
-      set({ tariffs: response.data, isLoading: false });
+      const tariffsData = Array.isArray(response) ? response : (response?.data || []);
+      set({ tariffs: tariffsData || [], isLoading: false });
     } catch (error: any) {
       set({ error: error.message, isLoading: false });
       throw error;

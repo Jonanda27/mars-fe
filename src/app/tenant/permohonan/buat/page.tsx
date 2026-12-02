@@ -26,13 +26,24 @@ function BuatPermohonanForm() {
   const [currentTourIndex, setCurrentTourIndex] = useState(0);
 
   const { user } = useAuthStore();
+  const isUmum = user?.jenis_tenant === 'Umum';
   const templateRef = useRef<HTMLDivElement>(null);
   
   const [formData, setFormData] = useState({
     purpose: '',
-    application_type: 'Sewa Hanggar',
+    application_type: user?.jenis_tenant === 'Umum' ? 'Sewa Ruangan' : 'Sewa Hanggar',
   });
   const [extendFromContractId, setExtendFromContractId] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (isUmum && !extendFromId) {
+      setFormData(prev => (
+        prev.application_type === 'Sewa Hanggar' || prev.application_type === 'Sewa Apron'
+          ? { ...prev, application_type: 'Sewa Ruangan' }
+          : prev
+      ));
+    }
+  }, [isUmum, extendFromId]);
 
   const [officialLetter, setOfficialLetter] = useState<File | null>(null);
   const [requiresPayung, setRequiresPayung] = useState(true);
@@ -88,9 +99,10 @@ function BuatPermohonanForm() {
       setLoading(true);
       const html2pdf = (await import('html2pdf.js')).default;
       const element = templateRef.current;
+      const safeType = formData.application_type.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
       const opt = {
         margin: 0,
-        filename: `Template_Permohonan_${formData.application_type.replace(/\s+/g, '_')}.pdf`,
+        filename: `Template_Permohonan_${safeType}.pdf`,
         image: { type: 'jpeg' as const, quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true },
         jsPDF: { unit: 'mm' as const, format: 'a4' as const, orientation: 'portrait' as const }
@@ -224,28 +236,40 @@ function BuatPermohonanForm() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                   <div data-tour="tour-jenis-layanan">
                     <label htmlFor="application_type" className="block text-xs sm:text-[14px] font-semibold text-slate-700 mb-1.5 sm:mb-2">Jenis Layanan Sewa <span className="text-red-500">*</span></label>
-                    <select 
-                      id="application_type"
-                      name="application_type" 
-                      value={formData.application_type} 
-                      onChange={handleChange} 
-                      required
-                      disabled={!!extendFromId}
-                      className="w-full border border-slate-300 px-3 sm:px-4 py-2 sm:py-2.5 rounded-md text-xs sm:text-[14px] outline-none focus:border-[#3c8dbc] focus:ring-1 focus:ring-[#3c8dbc] transition-all bg-white shadow-2xs disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed"
-                    >
-                      {extendFromId ? (
-                        <>
-                          <option value="Perpanjangan Sewa Hanggar">Perpanjangan Sewa Hanggar</option>
-                          <option value="Perpanjangan Sewa Ruangan">Perpanjangan Sewa Ruangan</option>
-                        </>
-                      ) : (
-                        <>
-                          <option value="Sewa Hanggar">Sewa Hanggar</option>
-                          <option value="Sewa Apron">Sewa Apron</option>
-                          <option value="Sewa Ruangan">Sewa Ruangan</option>
-                        </>
-                      )}
-                    </select>
+                    {isUmum ? (
+                      <input
+                        id="application_type"
+                        name="application_type"
+                        type="text"
+                        readOnly
+                        value={extendFromId ? 'Perpanjangan Sewa Ruangan' : 'Sewa Ruangan'}
+                        className="w-full border border-slate-300 px-3 sm:px-4 py-2 sm:py-2.5 rounded-md text-xs sm:text-[14px] bg-slate-100 text-slate-700 font-medium cursor-not-allowed outline-none shadow-2xs"
+                      />
+                    ) : (
+                      <select 
+                        id="application_type"
+                        name="application_type" 
+                        value={formData.application_type} 
+                        onChange={handleChange} 
+                        required
+                        disabled={!!extendFromId}
+                        className="w-full border border-slate-300 px-3 sm:px-4 py-2 sm:py-2.5 rounded-md text-xs sm:text-[14px] outline-none focus:border-[#3c8dbc] focus:ring-1 focus:ring-[#3c8dbc] transition-all bg-white shadow-2xs disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed"
+                      >
+                        {extendFromId ? (
+                          <>
+                            <option value="Perpanjangan Sewa Hanggar">Perpanjangan Sewa Hanggar</option>
+                            <option value="Perpanjangan Sewa Ruangan">Perpanjangan Sewa Ruangan</option>
+                          </>
+                        ) : (
+                          <>
+                            <option value="Sewa Hanggar">Sewa Hanggar</option>
+                            <option value="Sewa Apron">Sewa Apron</option>
+                            <option value="Sewa Hanggar & Apron (Hybrid)">Sewa Hanggar &amp; Apron (Hybrid)</option>
+                            <option value="Sewa Ruangan">Sewa Ruangan</option>
+                          </>
+                        )}
+                      </select>
+                    )}
                   </div>
 
                   <div data-tour="tour-perihal">

@@ -45,7 +45,7 @@ const DocumentRow: React.FC<DocumentRowProps> = ({
       {isWarning && !isUploaded && (
         <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#f39c12]"></div>
       )}
-      <div className="flex items-start">
+      <div className="flex items-center">
         {isWarning && !isUploaded ? (
           <AlertCircle className="w-8 h-8 mr-3 text-[#f39c12] flex-shrink-0" />
         ) : (
@@ -55,12 +55,7 @@ const DocumentRow: React.FC<DocumentRowProps> = ({
             }`}
           />
         )}
-        <div>
-          <h4 className="font-bold text-[#333] text-[15px]">{title}</h4>
-          <p className="text-[12px] text-[#777]">
-            {isUploaded ? 'Telah diunggah' : 'Belum diunggah'}
-          </p>
-        </div>
+        <h4 className="font-bold text-[#333] text-[15px]">{title}</h4>
       </div>
       <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
         <StatusBadge status={isUploaded ? 'Terunggah' : 'Belum Diunggah'} />

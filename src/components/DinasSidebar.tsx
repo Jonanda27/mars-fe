@@ -11,7 +11,8 @@ import {
   Users, 
   ShieldCheck, 
   Circle, 
-  User
+  User,
+  Calendar
 } from 'lucide-react';
 import RupiahIcon from './icons/RupiahIcon';
 
@@ -30,12 +31,14 @@ export default function DinasSidebar({
 
   const navItems: NavItem[] = [
     { href: "/dinas", label: "Dashboard Kinerja", icon: <BarChart3 /> },
+    { href: "/dinas/jadwal", label: "Kalender Jadwal Aset", icon: <Calendar /> },
     { href: "/dinas/permohonan", label: "Permohonan Masuk", icon: <FileText /> },
     { href: "/dinas/verifikasi", label: "Verifikasi Mitra", icon: <Users /> },
     { href: "/dinas/kontrak", label: "Kontrak & PKS", icon: <ShieldCheck /> },
     { href: "/dinas/tagihan", label: "SKRD & Penetapan", icon: <RupiahIcon /> },
     { href: "/dinas/peringatan", label: "Penagihan Piutang", icon: <AlertTriangle /> },
     { href: "/dinas/laporan", label: "Laporan Realisasi PAD", icon: <FileSpreadsheet /> },
+    { href: "/dinas/profil", label: "Pengaturan Akun", icon: <User /> },
   ];
 
   return (

@@ -2,7 +2,7 @@ import React from 'react';
 import { RentalApplication } from '@/types/rental';
 import { resolveUrl } from '@/utils/url';
 import { formatRupiah } from '@/utils/formatCurrency';
-import { getAircraftTariff, calculateHangarRentalTotal } from '@/utils/aircraftTariff';
+import { getAircraftTariff, calculateHangarRentalTotal, calculateHybridRentalTotal } from '@/utils/aircraftTariff';
 import { FileText, Calendar, ChevronRight, Plane, Building2 } from 'lucide-react';
 import RupiahIcon from '@/components/icons/RupiahIcon';
 import dayjs from 'dayjs';
@@ -105,30 +105,66 @@ export const RentalPlanCard: React.FC<RentalPlanCardProps> = ({ app, currentStep
               <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-4 flex items-center">
                 <Calendar className="w-4 h-4 mr-1.5" /> Periode Pemanfaatan
               </p>
-              <div className="flex items-center gap-4">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
                 <div className="flex-1 bg-white p-3 rounded-none shadow-sm border border-slate-200">
                   <p className="text-[11px] text-slate-500 mb-1">Tanggal Mulai</p>
                   <p className="font-bold text-slate-800">
                     {app.start_date ? dayjs(app.start_date).format('DD MMMM YYYY') : '-'}
                   </p>
                 </div>
-                <ChevronRight className="w-5 h-5 text-slate-400 flex-shrink-0" />
+                <ChevronRight className="w-5 h-5 text-slate-400 flex-shrink-0 hidden sm:block" />
                 <div className="flex-1 bg-white p-3 rounded-none shadow-sm border border-slate-200">
                   <p className="text-[11px] text-slate-500 mb-1">Tanggal Selesai</p>
                   <p className="font-bold text-slate-800">
                     {app.end_date ? dayjs(app.end_date).format('DD MMMM YYYY') : '-'}
                   </p>
                 </div>
-                <div className="w-36 bg-[#3c8dbc] text-white p-3 rounded-none shadow-sm flex flex-col items-center justify-center flex-shrink-0">
+                <div className="w-full sm:w-36 bg-[#3c8dbc] text-white p-3 rounded-none shadow-sm flex flex-col items-center justify-center flex-shrink-0">
                   <p className="text-[10px] text-white/80 uppercase tracking-wider mb-0.5">Durasi</p>
                   <p className="font-bold text-lg leading-tight">
-                    {durasiMalam} Malam
+                    {isHangar || isMini ? `${durasiMalam} Malam` : `${durasiBulan} Bulan`}
                   </p>
                   {!isHangar && !isMini && (
-                    <span className="text-[11px] text-white/90 font-semibold mt-0.5">({durasiBulan} Bulan)</span>
+                    <span className="text-[11px] text-white/90 font-semibold mt-0.5">({durasiMalam} Hari)</span>
                   )}
                 </div>
               </div>
+
+              {Array.isArray((app.specific_needs as any)?.location_segments) && (app.specific_needs as any).location_segments.length > 0 && (
+                <div className="mt-4 pt-4 border-t border-slate-200">
+                  <p className="text-xs font-bold text-[#3c8dbc] uppercase tracking-wider mb-2">
+                    Rincian Segmen Lokasi Hybrid (Hanggar &amp; Apron)
+                  </p>
+                  <div className="overflow-x-auto bg-white border border-slate-200">
+                    <table className="w-full text-left text-xs border-collapse">
+                      <thead>
+                        <tr className="bg-slate-100 border-b border-slate-200 text-slate-700">
+                          <th className="p-2">#</th>
+                          <th className="p-2">Lokasi</th>
+                          <th className="p-2">Aset</th>
+                          <th className="p-2">Periode</th>
+                          <th className="p-2 text-right">Durasi</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(app.specific_needs as any).location_segments.map((seg: any, sIdx: number) => (
+                          <tr key={seg.id || sIdx} className="border-b border-slate-100">
+                            <td className="p-2 font-mono text-slate-500">{sIdx + 1}</td>
+                            <td className="p-2 font-bold text-[#3c8dbc]">{seg.location_type}</td>
+                            <td className="p-2 font-semibold text-slate-800">{seg.asset_name || '-'}</td>
+                            <td className="p-2 text-slate-600">
+                              {seg.start_date ? dayjs(seg.start_date).format('DD MMM YYYY') : '-'} &ndash; {seg.end_date ? dayjs(seg.end_date).format('DD MMM YYYY') : '-'}
+                            </td>
+                            <td className="p-2 text-right font-mono font-bold text-slate-800">
+                              {seg.nights || 0} Malam
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
             </div>
 
             {isMini ? (
@@ -190,54 +226,100 @@ export const RentalPlanCard: React.FC<RentalPlanCardProps> = ({ app, currentStep
                   </p>
                   <ul className="space-y-3 bg-slate-50 p-4 rounded-none border border-slate-100 min-h-[80px]">
                     <li className="flex flex-col">
-                      <span className="text-[11px] text-slate-500 mb-2">
-                        Daftar Pesawat yang akan dimasukkan ke Hanggar (Registrasi - Tipe - Tarif Master)
-                      </span>
-                      {aircraftDetails && Array.isArray(aircraftDetails) && aircraftDetails.length > 0 ? (
-                        <div className="space-y-3">
-                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                            {aircraftDetails.map((ac: any) => {
-                              const dailyTariff = getAircraftTariff(ac);
-                              return (
-                                <div key={ac.id} className="text-sm font-medium text-slate-800 bg-white border border-slate-200 p-3 rounded-none shadow-sm flex flex-col justify-between">
-                                  <div>
-                                    <div className="flex justify-between items-start mb-1">
-                                      <span className="font-bold text-[#3c8dbc]">{ac.registration_number}</span>
-                                      {ac.aircraft_types?.luas_efektif_m2 && (
-                                        <span className="text-[10px] text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200 font-semibold">
-                                          {ac.aircraft_types.luas_efektif_m2} m²
-                                        </span>
-                                      )}
-                                    </div>
-                                    <p className="text-xs text-slate-600">{ac.aircraft_type || ac.aircraft_types?.jenis_pesawat || '-'}</p>
-                                  </div>
-                                  <div className="mt-2.5 pt-2 border-t border-slate-100 flex justify-between items-center text-xs">
-                                    <span className="text-[10px] uppercase font-bold text-slate-400">Tarif Master:</span>
-                                    <span className="font-bold text-[#3c8dbc] bg-blue-50 px-1.5 py-0.5 border border-blue-100">
-                                      {formatRupiah(dailyTariff)} / malam
-                                    </span>
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
+                      {(() => {
+                        const hybridSegments = Array.isArray((app.specific_needs as any)?.location_segments)
+                          ? (app.specific_needs as any).location_segments
+                          : [];
+                        const isHybridPlan = hybridSegments.length > 0;
+                        const hybridCalc = isHybridPlan
+                          ? calculateHybridRentalTotal(hybridSegments, aircraftDetails)
+                          : null;
 
-                          {/* Ringkasan Estimasi Biaya Sewa Hanggar */}
-                          <div className="bg-[#f8fafc] border border-blue-100 p-3.5 rounded-none flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                            <div className="text-xs text-slate-600">
-                              <span className="font-bold text-slate-700">Total Tarif Harian ({aircraftDetails.length} Armada): </span>
-                              <span className="font-semibold text-slate-800">{formatRupiah(hangarCalc.totalPerMalam)} / malam</span>
-                            </div>
-                            <div className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                              <RupiahIcon className="w-4 h-4 text-[#3c8dbc]" />
-                              <span>Total Estimasi ({durasiMalam} Malam): </span>
-                              <span className="text-[14px] text-[#3c8dbc]">{formatRupiah(hangarCalc.totalEstimasi)}</span>
-                            </div>
-                          </div>
-                        </div>
-                      ) : (
-                        <span className="font-medium text-slate-800 italic text-sm">Belum ada armada pesawat yang dipilih</span>
-                      )}
+                        return (
+                          <>
+                            <span className="text-[11px] text-slate-500 mb-2">
+                              {isHybridPlan
+                                ? 'Daftar Armada Pesawat yang Diajukan (Registrasi, Tipe & Tarif Hanggar / Apron)'
+                                : 'Daftar Pesawat yang akan dimasukkan ke Hanggar (Registrasi - Tipe - Tarif Master)'}
+                            </span>
+                            {aircraftDetails && Array.isArray(aircraftDetails) && aircraftDetails.length > 0 ? (
+                              <div className="space-y-3">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                                  {aircraftDetails.map((ac: any) => {
+                                    const dailyTariff = getAircraftTariff(ac);
+                                    return (
+                                      <div key={ac.id} className="text-sm font-medium text-slate-800 bg-white border border-slate-200 p-3 rounded-none shadow-sm flex flex-col justify-between">
+                                        <div>
+                                          <div className="flex justify-between items-start mb-1">
+                                            <span className="font-bold text-[#3c8dbc]">{ac.registration_number}</span>
+                                            {ac.aircraft_types?.luas_efektif_m2 && (
+                                              <span className="text-[10px] text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200 font-semibold">
+                                                {ac.aircraft_types.luas_efektif_m2} m²
+                                              </span>
+                                            )}
+                                          </div>
+                                          <p className="text-xs text-slate-600">{ac.aircraft_type || ac.aircraft_types?.jenis_pesawat || '-'}</p>
+                                        </div>
+                                        {isHybridPlan && hybridCalc ? (
+                                          <div className="mt-2.5 pt-2 border-t border-slate-100 space-y-1.5 text-xs">
+                                            <div className="flex justify-between items-center">
+                                              <span className="text-[10px] uppercase font-bold text-slate-400">Hanggar:</span>
+                                              <span className="font-bold text-[#3c8dbc] bg-blue-50 px-1.5 py-0.5 border border-blue-100">
+                                                {formatRupiah(dailyTariff)} / malam
+                                              </span>
+                                            </div>
+                                            <div className="flex justify-between items-center">
+                                              <span className="text-[10px] uppercase font-bold text-slate-400">Apron:</span>
+                                              <span className="font-bold text-amber-800 bg-amber-50 px-1.5 py-0.5 border border-amber-200">
+                                                {formatRupiah(hybridCalc.apronUnitTariff)} / malam
+                                              </span>
+                                            </div>
+                                          </div>
+                                        ) : (
+                                          <div className="mt-2.5 pt-2 border-t border-slate-100 flex justify-between items-center text-xs">
+                                            <span className="text-[10px] uppercase font-bold text-slate-400">Tarif Master:</span>
+                                            <span className="font-bold text-[#3c8dbc] bg-blue-50 px-1.5 py-0.5 border border-blue-100">
+                                              {formatRupiah(dailyTariff)} / malam
+                                            </span>
+                                          </div>
+                                        )}
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+
+                                {isHybridPlan && hybridCalc ? (
+                                  <div className="bg-[#f8fafc] border border-blue-100 p-3.5 rounded-none flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                                    <div className="text-xs text-slate-600">
+                                      <span className="font-bold text-slate-700">Total Armada Diajukan: </span>
+                                      <span className="font-semibold text-slate-800">{aircraftDetails.length} Unit</span>
+                                    </div>
+                                    <div className="text-xs font-bold text-slate-700 flex items-center gap-1.5 shrink-0">
+                                      <RupiahIcon className="w-4 h-4 text-[#3c8dbc]" />
+                                      <span>Total Estimasi Hybrid ({hybridCalc.totalNights} Malam): </span>
+                                      <span className="text-[14px] text-[#3c8dbc]">{formatRupiah(hybridCalc.totalEstimasi)}</span>
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <div className="bg-[#f8fafc] border border-blue-100 p-3.5 rounded-none flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                                    <div className="text-xs text-slate-600">
+                                      <span className="font-bold text-slate-700">Total Tarif Harian ({aircraftDetails.length} Armada): </span>
+                                      <span className="font-semibold text-slate-800">{formatRupiah(hangarCalc.totalPerMalam)} / malam</span>
+                                    </div>
+                                    <div className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                      <RupiahIcon className="w-4 h-4 text-[#3c8dbc]" />
+                                      <span>Total Estimasi ({durasiMalam} Malam): </span>
+                                      <span className="text-[14px] text-[#3c8dbc]">{formatRupiah(hangarCalc.totalEstimasi)}</span>
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            ) : (
+                              <span className="font-medium text-slate-800 italic text-sm">Belum ada armada pesawat yang dipilih</span>
+                            )}
+                          </>
+                        );
+                      })()}
                     </li>
                     {app.specific_needs?.facilities && (
                       <li className="flex flex-col mt-4 pt-4 border-t border-slate-200">

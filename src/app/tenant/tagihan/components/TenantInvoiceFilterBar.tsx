@@ -12,6 +12,7 @@ interface TenantInvoiceFilterBarProps {
   readonly searchTerm: string;
   readonly setSearchTerm: (val: string) => void;
   readonly onRefresh: () => void;
+  readonly isUmum?: boolean;
 }
 
 export const TenantInvoiceFilterBar: React.FC<TenantInvoiceFilterBarProps> = ({
@@ -25,33 +26,38 @@ export const TenantInvoiceFilterBar: React.FC<TenantInvoiceFilterBarProps> = ({
   searchTerm,
   setSearchTerm,
   onRefresh,
+  isUmum = false,
 }) => {
   return (
     <>
       {/* Tabs Filter Bar */}
       <div data-tour="tour-tagihan-filter" className="flex border-b border-slate-200 bg-white px-4 pt-2 shadow-2xs overflow-x-auto">
-        <button
-          onClick={() => setServiceFilter('ALL')}
-          className={`px-4 py-2.5 text-xs font-bold border-b-2 flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap ${
-            serviceFilter === 'ALL'
-              ? 'border-[#3c8dbc] text-[#3c8dbc]'
-              : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
-          }`}
-        >
-          Semua Tagihan ({totalCount})
-        </button>
+        {(!isUmum || dendaCount > 0) && (
+          <button
+            onClick={() => setServiceFilter('ALL')}
+            className={`px-4 py-2.5 text-xs font-bold border-b-2 flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap ${
+              serviceFilter === 'ALL'
+                ? 'border-[#3c8dbc] text-[#3c8dbc]'
+                : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+            }`}
+          >
+            Semua Tagihan ({totalCount})
+          </button>
+        )}
 
-        <button
-          onClick={() => setServiceFilter('HANGGAR')}
-          className={`px-4 py-2.5 text-xs font-bold border-b-2 flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap ${
-            serviceFilter === 'HANGGAR'
-              ? 'border-[#3c8dbc] text-[#3c8dbc]'
-              : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
-          }`}
-        >
-          <Plane className="w-4 h-4 text-[#3c8dbc]" />
-          Retribusi Sewa Hanggar ({hanggarCount})
-        </button>
+        {!isUmum && (
+          <button
+            onClick={() => setServiceFilter('HANGGAR')}
+            className={`px-4 py-2.5 text-xs font-bold border-b-2 flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap ${
+              serviceFilter === 'HANGGAR'
+                ? 'border-[#3c8dbc] text-[#3c8dbc]'
+                : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+            }`}
+          >
+            <Plane className="w-4 h-4 text-[#3c8dbc]" />
+            Retribusi Sewa Hanggar ({hanggarCount})
+          </button>
+        )}
 
         <button
           onClick={() => setServiceFilter('RUANGAN')}
@@ -65,17 +71,19 @@ export const TenantInvoiceFilterBar: React.FC<TenantInvoiceFilterBarProps> = ({
           Retribusi Sewa Ruangan ({ruanganCount})
         </button>
 
-        <button
-          onClick={() => setServiceFilter('MINI_AIRPORT')}
-          className={`px-4 py-2.5 text-xs font-bold border-b-2 flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap ${
-            serviceFilter === 'MINI_AIRPORT'
-              ? 'border-amber-600 text-amber-700'
-              : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
-          }`}
-        >
-          <Compass className="w-4 h-4 text-amber-600" />
-          Mini Airport ({miniAirportCount})
-        </button>
+        {!isUmum && (
+          <button
+            onClick={() => setServiceFilter('MINI_AIRPORT')}
+            className={`px-4 py-2.5 text-xs font-bold border-b-2 flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap ${
+              serviceFilter === 'MINI_AIRPORT'
+                ? 'border-amber-600 text-amber-700'
+                : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+            }`}
+          >
+            <Compass className="w-4 h-4 text-amber-600" />
+            Mini Airport ({miniAirportCount})
+          </button>
+        )}
 
         {dendaCount > 0 && (
           <button
@@ -99,7 +107,9 @@ export const TenantInvoiceFilterBar: React.FC<TenantInvoiceFilterBarProps> = ({
             Daftar Ketetapan Retribusi (Surat Ketetapan Retribusi Daerah)
           </h2>
           <p className="text-[11px] text-slate-500">
-            Pantau seluruh tagihan SKRD sewa hanggar pesawat, ruangan terminal, pelayanan mini airport, dan sanksi denda Anda.
+            {isUmum
+              ? 'Pantau seluruh tagihan SKRD sewa ruangan terminal dan sanksi denda Anda.'
+              : 'Pantau seluruh tagihan SKRD sewa hanggar pesawat, ruangan terminal, pelayanan mini airport, dan sanksi denda Anda.'}
           </p>
         </div>
 

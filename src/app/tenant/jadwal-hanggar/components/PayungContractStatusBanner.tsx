@@ -6,6 +6,7 @@ import {
 import { Contract } from '@/types/contract';
 import { RentalApplication } from '@/types/rental';
 import StatusBadge from '@/components/StatusBadge';
+import { safeJsonParse } from '@/utils/safeFormat';
 import dayjs from 'dayjs';
 import Link from 'next/link';
 
@@ -38,7 +39,7 @@ export const PayungContractStatusBanner: React.FC<PayungContractStatusBannerProp
   const totalFleetCount = useMemo(() => {
     const ids = new Set<string>();
     for (const app of activeHanggarApps) {
-      const spec = typeof app.specific_needs === 'string' ? JSON.parse(app.specific_needs) : (app.specific_needs || {});
+      const spec = safeJsonParse<Record<string, any>>(app.specific_needs, {});
       for (const id of (spec.aircraft_ids || [])) {
         ids.add(String(id));
       }
@@ -273,7 +274,7 @@ export const PayungContractStatusBanner: React.FC<PayungContractStatusBannerProp
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {filteredApps.map((app) => {
-                      const spec = typeof app.specific_needs === 'string' ? JSON.parse(app.specific_needs) : (app.specific_needs || {});
+                      const spec = safeJsonParse<Record<string, any>>(app.specific_needs, {});
                       const count = spec.aircraft_ids?.length || 1;
                       const remainingDays = getDaysRemaining(app.end_date);
                       const hasPendingExt = spec.extension_request?.status === 'Pending';

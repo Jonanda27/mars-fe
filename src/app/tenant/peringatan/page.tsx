@@ -239,7 +239,7 @@ export default function TenantPeringatanPage() {
                   {warn.message}
                 </td>
                 <td className="py-3 px-4 text-[12px] text-[#777] whitespace-nowrap">
-                  {dayjs(warn.created_at).format('DD/MM/YYYY')}
+                  {warn.created_at ? dayjs(warn.created_at).format('DD/MM/YYYY') : '-'}
                 </td>
                 <td className="py-3 px-4 text-center whitespace-nowrap">
                   <button

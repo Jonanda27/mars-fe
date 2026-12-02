@@ -126,9 +126,11 @@ export default function PembayaranDaruratPublicPage({ params }: PageProps) {
   }
 
   const details = invoice.parsed_details || {};
-  const isPaid = invoice.status === 'Paid';
-  const isPending = invoice.status === 'Pending Verification';
-  const isUnpaid = invoice.status === 'Unpaid';
+  const statusLower = (invoice.status || '').trim().toLowerCase();
+  const isPaid = ['paid', 'lunas'].includes(statusLower);
+  const isPending = ['pending verification', 'menunggu verifikasi'].includes(statusLower);
+  const isCancelled = ['cancelled', 'dibatalkan'].includes(statusLower);
+  const isUnpaid = !isPaid && !isPending && !isCancelled;
 
   return (
     <div className="min-h-screen bg-[#ecf0f5] py-8 px-4 sm:px-6 font-sans">
@@ -274,7 +276,7 @@ export default function PembayaranDaruratPublicPage({ params }: PageProps) {
               <div>
                 <span className="text-[10px] uppercase font-bold text-emerald-700 block">Nomor Rekening Kas Daerah</span>
                 <strong className="text-base font-mono font-bold text-emerald-900 tracking-wider">
-                  100-01-000000-0
+                  100-01-02-00045-8
                 </strong>
               </div>
               <div>
@@ -381,11 +383,18 @@ export default function PembayaranDaruratPublicPage({ params }: PageProps) {
               ) : (
                 <div className="border border-slate-300 p-3 bg-slate-50 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <img 
-                      src={receiptPreview} 
-                      alt="Preview Bukti" 
-                      className="w-16 h-16 object-cover border border-slate-200"
-                    />
+                    {receiptFile?.type === 'application/pdf' || receiptPreview?.startsWith('data:application/pdf') ? (
+                      <div className="w-16 h-16 bg-red-50 border border-red-200 flex flex-col items-center justify-center text-red-600 shrink-0">
+                        <FileText className="w-6 h-6" />
+                        <span className="text-[9px] font-bold mt-0.5">PDF</span>
+                      </div>
+                    ) : (
+                      <img 
+                        src={receiptPreview} 
+                        alt="Preview Bukti" 
+                        className="w-16 h-16 object-cover border border-slate-200"
+                      />
+                    )}
                     <div>
                       <span className="text-xs font-bold text-slate-800 block">
                         {receiptFile?.name}

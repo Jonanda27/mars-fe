@@ -30,10 +30,6 @@ export const UploadSTSModal: React.FC<UploadSTSModalProps> = ({
   setPaymentMethod,
   receiptFile,
   setReceiptFile,
-  paymentAmount,
-  setPaymentAmount,
-  paymentNotes,
-  setPaymentNotes,
   isPaying,
   onClose,
   onSubmit,
@@ -97,33 +93,37 @@ export const UploadSTSModal: React.FC<UploadSTSModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-2 sm:p-4 overflow-hidden">
-      <div className="bg-white rounded-none shadow-2xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95">
-        <div className="bg-[#3c8dbc] text-white px-5 py-3.5 flex justify-between items-center flex-shrink-0">
-          <h2 className="text-sm font-bold flex items-center gap-2">
-            <Banknote className="w-4 h-4" />
-            Upload Bukti Pembayaran Setoran Daerah (STS)
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-2xs z-50 flex items-center justify-center p-2 sm:p-4 overflow-hidden">
+      <div className="bg-white rounded-none shadow-2xl w-full max-w-lg max-h-[94vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 border border-slate-300">
+        
+        {/* HEADER MODAL */}
+        <div className="bg-[#3c8dbc] text-white px-4 sm:px-5 py-3 sm:py-3.5 flex justify-between items-center flex-shrink-0">
+          <h2 className="text-xs sm:text-sm font-bold flex items-center gap-2">
+            <Banknote className="w-4 h-4 shrink-0" />
+            <span>Upload Bukti Setoran Daerah (STS)</span>
           </h2>
           <button 
             type="button"
             onClick={onClose} 
-            className="text-white hover:text-slate-200 cursor-pointer"
+            className="text-white hover:text-slate-200 cursor-pointer p-1"
+            title="Tutup"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <form onSubmit={handleFormSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
-          <div className="p-5 space-y-4 text-xs overflow-y-auto flex-1 min-h-0">
-            {/* Box Rincian Wajib Setor (Opsi A: SKRD + STRD) */}
-            <div className={`p-3.5 border ${strdWarning || denda > 0 ? 'bg-red-50/50 border-red-200' : 'bg-slate-50 border-slate-200'}`}>
-              <div className="flex justify-between items-start">
+          <div className="p-3.5 sm:p-5 space-y-3.5 text-xs overflow-y-auto flex-1 min-h-0">
+            
+            {/* Box Rincian Wajib Setor (SKRD + STRD) */}
+            <div className={`p-3 sm:p-3.5 border ${strdWarning || denda > 0 ? 'bg-red-50/50 border-red-200' : 'bg-slate-50 border-slate-200'}`}>
+              <div className="flex justify-between items-start gap-2">
                 <div>
                   <div className="text-[10px] uppercase font-bold text-slate-400">Nomor SKRD</div>
-                  <div className="font-mono font-bold text-slate-800 text-sm">{invoice.invoice_number}</div>
+                  <div className="font-mono font-bold text-slate-800 text-xs sm:text-sm break-all">{invoice.invoice_number}</div>
                 </div>
                 {strdWarning && (
-                  <div className="text-right">
+                  <div className="text-right shrink-0">
                     <div className="text-[10px] uppercase font-bold text-red-500">Nomor STRD</div>
                     <div className="font-mono font-bold text-red-700 text-xs bg-red-100 px-1.5 py-0.5 border border-red-300 inline-block">
                       {strdWarning.warning_number}
@@ -147,7 +147,7 @@ export const UploadSTSModal: React.FC<UploadSTSModalProps> = ({
                         <span className="font-mono font-bold text-red-800">
                           {Math.max(0, dayjs().diff(dayjs(invoice.due_date), 'day'))} Hari{' '}
                           <span className="font-normal text-slate-500">
-                            ({Math.max(1, Math.min(24, Math.ceil(Math.max(0, dayjs().diff(dayjs(invoice.due_date), 'day')) / 30)))} Bulan Kalender)
+                            ({Math.max(1, Math.min(24, Math.ceil(Math.max(0, dayjs().diff(dayjs(invoice.due_date), 'day')) / 30)))} Bln Kalender)
                           </span>
                         </span>
                       </div>
@@ -173,18 +173,18 @@ export const UploadSTSModal: React.FC<UploadSTSModalProps> = ({
                   </div>
                 )}
 
-                <div className="pt-2 border-t border-slate-300 flex justify-between items-baseline">
+                <div className="pt-2 border-t border-slate-300 flex justify-between items-baseline gap-2">
                   <div>
                     <span className="text-[10px] uppercase font-bold text-slate-700 block">
-                      {isPartiallyPaid ? 'Sisa Wajib Disetor (Kurang Dibayar)' : 'Total Wajib Disetor'}
+                      {isPartiallyPaid ? 'Sisa Wajib Disetor' : 'Total Wajib Disetor'}
                     </span>
                     {strdWarning && (
                       <span className="text-[9px] text-red-600 italic block">
-                        {isPartiallyPaid ? 'Sisa Pokok + Bunga Berjalan STRD' : 'Pokok SKRD + Sanksi Bunga STRD'}
+                        {isPartiallyPaid ? 'Sisa Pokok + Bunga Berjalan' : 'Pokok SKRD + Sanksi Bunga STRD'}
                       </span>
                     )}
                   </div>
-                  <div className="text-lg font-black text-slate-900 font-mono">
+                  <div className="text-base sm:text-lg font-black text-slate-900 font-mono">
                     {formatRupiah(remainingDue)}
                   </div>
                 </div>
@@ -192,18 +192,22 @@ export const UploadSTSModal: React.FC<UploadSTSModalProps> = ({
             </div>
 
             {/* Info Rekening Kas Daerah */}
-            <div className="bg-blue-50/60 border border-blue-200 p-2.5 text-[11px] text-blue-900 space-y-1">
+            <div className="bg-blue-50/60 border border-blue-200 p-2.5 sm:p-3 text-[11px] text-blue-900 space-y-1">
               <div className="font-bold flex items-center gap-1.5 text-blue-950">
-                <Building className="w-3.5 h-3.5 text-[#3c8dbc]" />
-                Rekening Kas Umum Daerah (Kasda) Kab. Mimika
+                <Building className="w-3.5 h-3.5 text-[#3c8dbc] shrink-0" />
+                <span>Rekening Kas Umum Daerah (Kasda) Kab. Mimika</span>
               </div>
-              <div className="grid grid-cols-3 gap-1 pt-1 text-[10.5px]">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 pt-1 text-[10.5px]">
                 <span className="text-blue-700 font-medium">Bank Tujuan:</span>
-                <span className="col-span-2 font-bold font-mono">Bank Papua Cabang Timika</span>
+                <span className="sm:col-span-2 font-bold font-mono">Bank Papua Cabang Timika</span>
+                
                 <span className="text-blue-700 font-medium">No. Rekening:</span>
-                <span className="col-span-2 font-bold font-mono text-slate-900 bg-white px-1 border border-blue-200 inline-block w-fit">100-01-02-00045-8</span>
+                <span className="sm:col-span-2 font-bold font-mono text-slate-900 bg-white px-1.5 py-0.5 border border-blue-200 inline-block w-fit">
+                  100-01-02-00045-8
+                </span>
+                
                 <span className="text-blue-700 font-medium">Atas Nama:</span>
-                <span className="col-span-2 font-semibold">Kas Umum Daerah Kab. Mimika</span>
+                <span className="sm:col-span-2 font-semibold">Kas Umum Daerah Kab. Mimika</span>
               </div>
             </div>
 
@@ -216,7 +220,7 @@ export const UploadSTSModal: React.FC<UploadSTSModalProps> = ({
                 id="paymentMethodSelect"
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value)}
-                className="w-full border border-slate-300 p-2 text-xs focus:border-[#3c8dbc] focus:ring-1 focus:ring-[#3c8dbc] outline-none bg-white"
+                className="w-full border border-slate-300 p-2 text-xs focus:border-[#3c8dbc] focus:ring-1 focus:ring-[#3c8dbc] outline-none bg-white rounded-none"
                 required
               >
                 <option value="Transfer Bank Papua">Transfer Kas Daerah - Bank Papua (Rekomendasi)</option>
@@ -224,7 +228,6 @@ export const UploadSTSModal: React.FC<UploadSTSModalProps> = ({
                 <option value="Setoran Tunai di Loket">Setoran Tunai di Loket Kasda / Bendahara Penerima</option>
               </select>
             </div>
-
 
             {/* Drag & Drop Upload Bukti Bayar */}
             <div>
@@ -266,7 +269,7 @@ export const UploadSTSModal: React.FC<UploadSTSModalProps> = ({
                   </div>
                 ) : (
                   <div className="space-y-1">
-                    <UploadCloud className="w-8 h-8 text-slate-400 mx-auto" />
+                    <UploadCloud className="w-7 h-7 sm:w-8 sm:h-8 text-slate-400 mx-auto" />
                     <div className="font-semibold text-slate-700 text-xs">
                       Tarik &amp; lepas file bukti transfer di sini, atau <span className="text-[#3c8dbc] underline">pilih berkas</span>
                     </div>
@@ -280,37 +283,39 @@ export const UploadSTSModal: React.FC<UploadSTSModalProps> = ({
             </div>
           </div>
 
-          <div className="px-5 py-3 bg-slate-100 border-t border-slate-200 flex justify-between items-center gap-2 flex-shrink-0">
-            <div className="text-[11px] text-slate-500">
+          {/* FOOTER ACTIONS - RESPONSIVE MOBILE & IPAD */}
+          <div className="px-4 sm:px-5 py-3 bg-slate-100 border-t border-slate-200 flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-2.5 flex-shrink-0">
+            <div className="text-[11px] text-slate-500 text-center sm:text-left">
               {receiptFile ? (
-                <span className="text-emerald-700 font-semibold flex items-center gap-1">
-                  <FileCheck className="w-3.5 h-3.5" /> File terlampir: <span className="underline truncate max-w-[150px]">{receiptFile.name}</span>
+                <span className="text-emerald-700 font-semibold flex items-center justify-center sm:justify-start gap-1">
+                  <FileCheck className="w-3.5 h-3.5 shrink-0" /> File terlampir: <span className="underline truncate max-w-[150px]">{receiptFile.name}</span>
                 </span>
               ) : (
-                <span className="text-amber-700 flex items-center gap-1 font-medium">
-                  <AlertTriangle className="w-3.5 h-3.5" /> File bukti transfer wajib dipilih
+                <span className="text-amber-700 flex items-center justify-center sm:justify-start gap-1 font-medium">
+                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" /> File bukti transfer wajib dipilih
                 </span>
               )}
             </div>
-            <div className="flex gap-2">
+            
+            <div className="flex gap-2 w-full sm:w-auto">
               <button 
                 type="button" 
                 onClick={onClose}
-                className="px-4 py-2 bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                className="flex-1 sm:flex-none px-4 py-2 bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer text-center"
               >
                 Batal
               </button>
               <button 
                 type="submit" 
                 disabled={isPaying}
-                className={`px-5 py-2 text-xs font-bold text-white flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors ${
+                className={`flex-1 sm:flex-none px-5 py-2 text-xs font-bold text-white flex items-center justify-center gap-1.5 cursor-pointer shadow-xs transition-colors ${
                   !receiptFile
                     ? 'bg-emerald-600/75 hover:bg-emerald-600'
                     : 'bg-[#00a65a] hover:bg-[#008d4c]'
                 }`}
               >
                 {isPaying ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Banknote className="w-3.5 h-3.5" />}
-                Kirim Bukti Pembayaran
+                <span>Kirim Bukti</span>
               </button>
             </div>
           </div>

@@ -6,8 +6,10 @@ import { contractService } from '@/services/contractService';
 import { Asset } from '@/types/asset';
 import { Aircraft } from '@/types/aircraft';
 import { RentalApplication } from '@/types/rental';
+import { LocationSegment } from '../step2/types';
 import toast from 'react-hot-toast';
 import dayjs from 'dayjs';
+import { safeJsonParse } from '@/utils/safeFormat';
 
 const filterAssetsByType = (assets: any[], appType: string, currentAssetId?: number | null) => {
   const typeStr = (appType || '').toLowerCase();
@@ -15,10 +17,13 @@ const filterAssetsByType = (assets: any[], appType: string, currentAssetId?: num
     const isAvailable = a.status === 'Available' || a.status === 'Tersedia' || (currentAssetId && a.id === currentAssetId);
     if (!isAvailable) return false;
 
-    if (typeStr.includes('hanggar')) return a.jenis_aset.toLowerCase().includes('hanggar');
-    if (typeStr.includes('apron')) return a.jenis_aset.toLowerCase().includes('apron');
+    const ja = (a.jenis_aset || '').toLowerCase();
+    if (typeStr.includes('hybrid') || (typeStr.includes('hanggar') && typeStr.includes('apron'))) {
+      return ja.includes('hanggar') || ja.includes('apron');
+    }
+    if (typeStr.includes('hanggar')) return ja.includes('hanggar');
+    if (typeStr.includes('apron')) return ja.includes('apron');
     if (typeStr.includes('ruangan')) {
-      const ja = a.jenis_aset.toLowerCase();
       return ja.includes('kantor') || ja.includes('office') || ja.includes('ruangan') || ja.includes('gudang');
     }
     return true;
@@ -38,7 +43,11 @@ const getUsedAircraftInfo = (apps: any[], currentAppId: number, oldAppId: number
       status === 'expired' || 
       status === 'ditolak' || 
       status === 'dibatalkan' ||
-      status === 'cancelled';
+      status === 'batal' ||
+      status === 'cancelled' ||
+      status === 'selesai' ||
+      status === 'completed' ||
+      status === 'checked-out';
 
     if (!isCurrent && !isTerminated) {
       let spec = a.specific_needs;
@@ -121,9 +130,14 @@ export function useApplicationDetailState(id: string) {
     end_date: '',
   });
 
-  const [specificNeeds, setSpecificNeeds] = useState({
-    aircraft_ids: [] as string[],
-    kebutuhan_ruang_pendukung: ''
+  const [specificNeeds, setSpecificNeeds] = useState<{
+    aircraft_ids: string[];
+    kebutuhan_ruang_pendukung: string;
+    location_segments?: LocationSegment[];
+  }>({
+    aircraft_ids: [],
+    kebutuhan_ruang_pendukung: '',
+    location_segments: []
   });
 
   // Room preference states (for Sewa Ruangan)
@@ -214,9 +228,7 @@ export function useApplicationDetailState(id: string) {
       if (oldContract && appData.status === 'Surat Disetujui' && !appData.asset_id) {
         initAssetId = oldContract.asset_id?.toString() || '';
         initStartDate = oldContract.end_date ? dayjs(oldContract.end_date).add(1, 'day').format('YYYY-MM-DD') : '';
-        const oldSpec = typeof oldContract.rental_applications?.[0]?.specific_needs === 'string'
-          ? JSON.parse(oldContract.rental_applications[0].specific_needs)
-          : oldContract.rental_applications?.[0]?.specific_needs;
+        const oldSpec = safeJsonParse<Record<string, any>>(oldContract.rental_applications?.[0]?.specific_needs, {});
         if (initAircrafts.length === 0 && oldSpec?.aircraft_ids) {
           initAircrafts = oldSpec.aircraft_ids;
         }
@@ -232,7 +244,8 @@ export function useApplicationDetailState(id: string) {
         
       setSpecificNeeds({
         aircraft_ids: initAircrafts,
-        kebutuhan_ruang_pendukung: parsedSpec.facilities || parsedSpec.kebutuhan_ruang_pendukung || ''
+        kebutuhan_ruang_pendukung: parsedSpec.facilities || parsedSpec.kebutuhan_ruang_pendukung || '',
+        location_segments: Array.isArray(parsedSpec.location_segments) ? parsedSpec.location_segments : []
       });
 
       if (initAssetId) {
@@ -358,22 +371,62 @@ export function useApplicationDetailState(id: string) {
     setSaving(true);
     
     try {
-      const isHangarApp = formData.application_type.toLowerCase().includes('hanggar');
+      const appTypeLower = formData.application_type.toLowerCase();
+      const isHangarApp = appTypeLower.includes('hanggar') || appTypeLower.includes('apron');
       
       if (isHangarApp && specificNeeds.aircraft_ids.length === 0) {
-        throw new Error('Pilih minimal satu armada pesawat untuk disewa di Hanggar');
+        throw new Error('Pilih minimal satu armada pesawat untuk disewa di Hanggar / Apron');
+      }
+
+      const rawSegments = Array.isArray(specificNeeds.location_segments) ? specificNeeds.location_segments : [];
+      let finalAssetId = formData.asset_id;
+      let finalStartDate = formData.start_date;
+      let finalEndDate = formData.end_date;
+      let normalizedSegments: LocationSegment[] | undefined = undefined;
+
+      if (isHangarApp && rawSegments.length > 0) {
+        for (let i = 0; i < rawSegments.length; i++) {
+          const seg = rawSegments[i];
+          if (!seg.asset_id || !seg.start_date || !seg.end_date) {
+            throw new Error(`Lengkapi aset dan tanggal pada Segmen ${i + 1}`);
+          }
+          if (dayjs(seg.end_date).isBefore(dayjs(seg.start_date))) {
+            throw new Error(`Tanggal Selesai Segmen ${i + 1} tidak boleh lebih awal dari Tanggal Mulai`);
+          }
+        }
+
+        normalizedSegments = rawSegments.map((seg) => {
+          const matchedAsset = availableAssets.find((a) => a.id.toString() === String(seg.asset_id));
+          const nights = Math.max(1, dayjs(seg.end_date).diff(dayjs(seg.start_date), 'day'));
+          return {
+            ...seg,
+            asset_name: matchedAsset?.nama_aset || seg.asset_name || seg.location_type,
+            nights
+          };
+        });
+
+        finalAssetId = String(normalizedSegments[0].asset_id);
+        finalStartDate = normalizedSegments.reduce(
+          (min, s) => (dayjs(s.start_date).isBefore(dayjs(min)) ? s.start_date : min),
+          normalizedSegments[0].start_date
+        );
+        finalEndDate = normalizedSegments.reduce(
+          (max, s) => (dayjs(s.end_date).isAfter(dayjs(max)) ? s.end_date : max),
+          normalizedSegments[0].end_date
+        );
       }
 
       await rentalService.completeDetails(Number.parseInt(id, 10), {
         application_type: formData.application_type,
-        asset_id: formData.asset_id,
-        start_date: formData.start_date,
-        end_date: formData.end_date,
+        asset_id: finalAssetId,
+        start_date: finalStartDate,
+        end_date: finalEndDate,
         purpose: app?.purpose,
         specific_needs: {
           ...app?.specific_needs,
           aircraft_ids: isHangarApp ? specificNeeds.aircraft_ids : [],
-          facilities: specificNeeds.kebutuhan_ruang_pendukung
+          facilities: specificNeeds.kebutuhan_ruang_pendukung,
+          ...(normalizedSegments ? { location_segments: normalizedSegments } : { location_segments: [] })
         }
       });
 

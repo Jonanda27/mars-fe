@@ -12,11 +12,38 @@ export interface UserData {
   airport_name?: string | null;
   airport_code?: string | null;
   airport_type?: 'main' | 'mini' | null;
+  nama_lengkap?: string | null;
+  nip?: string | null;
+  jabatan?: string | null;
+  pangkat?: string | null;
+  signature_url?: string | null;
   tenant_id?: number | null;
   tenant_id_str?: string | null;
   nama_perusahaan?: string | null;
   jenis_tenant?: string | null;
   status_verifikasi?: string | null;
+}
+
+export interface OfficialProfile {
+  nama_lengkap: string | null;
+  nip: string | null;
+  jabatan: string | null;
+  pangkat: string | null;
+  signature_url: string | null;
+}
+
+export interface OfficialsMap {
+  kepala_dinas: OfficialProfile | null;
+  kepala_upbu: OfficialProfile | null;
+  bendahara_dinas: OfficialProfile | null;
+}
+
+export interface UpdateProfilePayload {
+  nama_lengkap?: string | null;
+  nip?: string | null;
+  jabatan?: string | null;
+  pangkat?: string | null;
+  signature_url?: string | null;
 }
 
 export interface LoginResponse {

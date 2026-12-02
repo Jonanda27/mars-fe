@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { Invoice } from '@/types/invoice';
 import { formatRupiah } from '@/utils/formatCurrency';
+import { safeJsonParse } from '@/utils/safeFormat';
 import StatusBadge from '@/components/StatusBadge';
 import toast from 'react-hot-toast';
 import dayjs from 'dayjs';
@@ -58,10 +59,15 @@ export const TagihanTable: React.FC<TagihanTableProps> = ({
             </thead>
             <tbody>
               {invoices.map((item) => {
+                const parsedDetails = safeJsonParse<any>(item.details, null);
+                const detailsObj = !Array.isArray(parsedDetails) && parsedDetails && typeof parsedDetails === 'object' ? parsedDetails : null;
+                const detailsList = Array.isArray(parsedDetails) ? parsedDetails : [];
+                const isPaidStatus = ['paid', 'lunas'].includes((item.status || '').trim().toLowerCase());
+
                 const isDenda = Boolean(
                   item.invoice_type === 'SKRD Denda' ||
                   item.invoice_number?.includes('DND') ||
-                  item.details?.type === 'PENALTY_INVOICE'
+                  detailsObj?.type === 'PENALTY_INVOICE'
                 );
 
                 const isRuangan = !isDenda && Boolean(
@@ -78,18 +84,24 @@ export const TagihanTable: React.FC<TagihanTableProps> = ({
                 );
 
                 const isOverdueState = item.status === 'Overdue' || (
-                  (item.status === 'Unpaid' || item.status === 'Belum Lunas') &&
+                  (item.status === 'Unpaid' || item.status === 'Belum Lunas' || item.status === 'Partially Paid') &&
                   item.due_date &&
                   new Date() > new Date(item.due_date)
                 );
 
-                const isCancellable = isDinas && item.status !== 'Paid' && item.status !== 'Cancelled' && item.status !== 'Dibatalkan';
-                const canIssuePenalty = isDinas && !isDenda && isOverdueState && item.status !== 'Paid' && item.status !== 'Cancelled';
+                const isCancelled =
+                  item.status === 'Cancelled' ||
+                  item.status === 'Dibatalkan' ||
+                  item.status === 'CANCELLED_AND_REISSUED' ||
+                  detailsObj?.cancellation?.status === 'CANCELLED_AND_REISSUED';
+
+                const isCancellable = isDinas && !isPaidStatus && !isCancelled;
+                const canIssuePenalty = isDinas && !isDenda && isOverdueState && !isPaidStatus && !isCancelled;
 
                 const isMiniAirport = !isDenda && Boolean(
                   item.invoice_type === 'Mini Airport' ||
                   item.invoice_number?.startsWith('SKRD-MAP') ||
-                  (item.details && typeof item.details === 'object' && (item.details as any).service_type === 'Mini Airport')
+                  detailsObj?.service_type === 'Mini Airport'
                 );
 
                 const isApron = !isDenda && !isMiniAirport && !isRuangan && Boolean(
@@ -136,13 +148,13 @@ export const TagihanTable: React.FC<TagihanTableProps> = ({
                       {item.contracts?.contract_number && (
                         <div className="text-[11px] text-[#777]">Ref PKS: {item.contracts.contract_number}</div>
                       )}
-                      {isDenda && item.details?.principal_invoice_number && (
-                        <div className="text-[11px] text-red-600 font-medium">Ref SKRD Pokok: {item.details.principal_invoice_number}</div>
+                      {isDenda && detailsObj?.principal_invoice_number && (
+                        <div className="text-[11px] text-red-600 font-medium">Ref SKRD Pokok: {detailsObj.principal_invoice_number}</div>
                       )}
-                      {Array.isArray(item.details) && item.details.length > 0 && (
+                      {detailsList.length > 0 && (
                         <div className="mt-1 flex items-center gap-1">
                           <span className="inline-block px-1.5 py-0.5 bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-semibold">
-                            {item.details.length} Armada ({item.details.reduce((s: number, d: any) => s + (d.total_nights || 1), 0)} Malam)
+                            {detailsList.length} Armada ({detailsList.reduce((s: number, d: any) => s + (d.total_nights || 1), 0)} Malam)
                           </span>
                         </div>
                       )}
@@ -172,7 +184,7 @@ export const TagihanTable: React.FC<TagihanTableProps> = ({
                     </td>
                     <td className="py-4 px-5 text-center">
                       <span className="font-bold text-[#333]">{item.due_date ? dayjs(item.due_date).format('DD MMM YYYY') : '-'}</span>
-                      {isOverdueState && item.status !== 'Paid' && item.status !== 'Cancelled' && (
+                      {isOverdueState && !isPaidStatus && !isCancelled && (
                         <div className="text-[10px] text-red-600 font-bold mt-0.5">Lewat Jatuh Tempo</div>
                       )}
                     </td>
@@ -208,7 +220,7 @@ export const TagihanTable: React.FC<TagihanTableProps> = ({
                         </button>
 
                         {/* Tombol Lihat/Cetak e-SSRD (Surat Setoran Retribusi Daerah) jika Lunas atau Ada Pembayaran Terverifikasi */}
-                        {(item.status === 'Paid' || Number(item.paid_amount || 0) > 0) && (
+                        {(isPaidStatus || Number(item.paid_amount || 0) > 0) && (
                           <button 
                             type="button"
                             onClick={() => onOpenSsrd?.(item)}
@@ -221,7 +233,7 @@ export const TagihanTable: React.FC<TagihanTableProps> = ({
 
                         {/* Tombol Salin Link Bayar Khusus Pendaratan Darurat */}
                         {isEmergency && (() => {
-                          const details = typeof item.details === 'string' ? JSON.parse(item.details) : (item.details || []);
+                          const details = safeJsonParse<any>(item.details, []);
                           const detailItem = Array.isArray(details) ? details[0] : details;
                           const token = detailItem?.emergency_payment_token;
                           if (!token) return null;

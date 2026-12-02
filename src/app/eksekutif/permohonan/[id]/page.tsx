@@ -7,6 +7,7 @@ import { rentalService } from '@/services/rentalService';
 import { resolveUrl } from '@/utils/url';
 import { getErrorMessage } from '@/services/api';
 import { RentalApplication } from '@/types/rental';
+import { safeJsonParse } from '@/utils/safeFormat';
 import { 
   FileText, ArrowLeft, Loader2, CheckCircle2, XCircle, 
   Building2, Calendar, MapPin, ExternalLink, Download, 
@@ -77,25 +78,36 @@ export default function EksekutifPermohonanDetailPage() {
     return Math.max(1, diff);
   }, [app?.start_date, app?.end_date]);
 
+  const parsedSpec = useMemo(() => safeJsonParse<Record<string, any>>(app?.specific_needs, {}), [app?.specific_needs]);
+
   const aircraftDetails = useMemo(() => {
-    if (!app?.specific_needs) return [];
-    const spec = app.specific_needs as any;
-    if (Array.isArray(spec.aircraft_details) && spec.aircraft_details.length > 0) {
-      return spec.aircraft_details;
+    if (Array.isArray(parsedSpec.aircraft_details) && parsedSpec.aircraft_details.length > 0) {
+      return parsedSpec.aircraft_details;
     }
     return [];
-  }, [app?.specific_needs]);
+  }, [parsedSpec]);
 
   const isExtension = Boolean(
     app?.application_type?.toLowerCase().includes('perpanjangan') ||
-    (app?.specific_needs as any)?.extend_from_contract_id
+    parsedSpec?.extend_from_contract_id
   );
 
-  if (loading || !app) {
+  if (loading) {
     return (
       <div className="p-10 text-center flex flex-col justify-center min-h-[400px] items-center gap-3">
         <Loader2 className="w-10 h-10 animate-spin text-[#3c8dbc]" />
         <span className="text-sm font-bold text-[#777]">Memuat berkas permohonan Kepala Dinas...</span>
+      </div>
+    );
+  }
+
+  if (!app) {
+    return (
+      <div className="p-10 text-center flex flex-col justify-center min-h-[400px] items-center gap-3">
+        <p className="text-sm font-bold text-slate-700">Berkas permohonan tidak ditemukan atau gagal dimuat.</p>
+        <Link href="/eksekutif/permohonan" className="px-4 py-2 bg-[#3c8dbc] text-white text-xs font-bold">
+          Kembali ke Daftar Permohonan
+        </Link>
       </div>
     );
   }

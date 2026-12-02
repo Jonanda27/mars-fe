@@ -3,7 +3,7 @@
 import React from 'react';
 import { useAuthStore } from '@/store/useAuthStore';
 import BaseSidebar, { NavItem } from './BaseSidebar';
-import { Plane, User, Circle, ShieldCheck, Clock, History, AlertTriangle, TowerControl, MapPin, LayoutDashboard } from 'lucide-react';
+import { Plane, User, Circle, ShieldCheck, Clock, History, AlertTriangle, TowerControl, MapPin, LayoutDashboard, CalendarClock } from 'lucide-react';
 
 export default function PetugasSidebar({ 
   isOpen, 
@@ -24,6 +24,7 @@ export default function PetugasSidebar({
     { href: "/petugas", label: "Dashboard", icon: <LayoutDashboard className="w-4 h-4" /> },
     { href: "/petugas/log-operasional", label: "Log Operasional", icon: <Plane className="w-4 h-4" /> },
     { href: "/petugas/verifikasi-jadwal", label: "Verifikasi Jadwal Masuk", icon: <ShieldCheck className="w-4 h-4" /> },
+    { href: "/petugas/verifikasi-perpanjangan", label: "Verifikasi Perpanjangan", icon: <CalendarClock className="w-4 h-4" /> },
     { href: "/petugas/tutup-hari", label: "Laporan Tutup Hari", icon: <Clock className="w-4 h-4" /> },
     { href: "/petugas/riwayat", label: "Riwayat Tutup Hari", icon: <History className="w-4 h-4" /> },
     { href: "/petugas/pendaratan-darurat", label: "Pendaratan Darurat", icon: <AlertTriangle className="w-4 h-4 text-red-400" /> },

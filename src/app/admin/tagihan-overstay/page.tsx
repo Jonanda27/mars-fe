@@ -13,8 +13,10 @@ import { formatRupiah } from '@/utils/formatCurrency';
 import dayjs from 'dayjs';
 import toast from 'react-hot-toast';
 import StatusBadge from '@/components/StatusBadge';
+import { useConfirmDialog } from '@/components/ConfirmModal';
 
 export default function AdminTagihanOverstayPage() {
+  const { askConfirm, confirmDialog } = useConfirmDialog();
   const [logs, setLogs] = useState<OverstayLogItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isProcessing, setIsProcessing] = useState<number | null>(null);
@@ -35,7 +37,13 @@ export default function AdminTagihanOverstayPage() {
   };
 
   const handleTerbitkanSKRD = async (logId: number) => {
-    if (!confirm('Anda yakin ingin menerbitkan SKRD Tambahan (Penalti) untuk keterlambatan ini?')) return;
+    const confirmed = await askConfirm({
+      title: 'Terbitkan SKRD Tambahan (Overstay)',
+      message: 'Anda yakin ingin menerbitkan SKRD Tambahan (Penalti) untuk keterlambatan ini?',
+      confirmText: 'Ya, Terbitkan SKRD',
+      variant: 'warning',
+    });
+    if (!confirmed) return;
     
     try {
       setIsProcessing(logId);
@@ -130,6 +138,7 @@ export default function AdminTagihanOverstayPage() {
           )}
         </div>
       </div>
+      {confirmDialog}
     </div>
   );
 }

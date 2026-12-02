@@ -3,7 +3,7 @@
 import React from 'react';
 import { useAuthStore } from '@/store/useAuthStore';
 import BaseSidebar, { NavItem } from './BaseSidebar';
-import { FileText, Briefcase, User, Circle, ShieldCheck, FileSpreadsheet } from 'lucide-react';
+import { FileText, Briefcase, User, Circle, ShieldCheck, FileSpreadsheet, Calendar } from 'lucide-react';
 
 export default function EksekutifSidebar({ 
   isOpen, 
@@ -20,9 +20,11 @@ export default function EksekutifSidebar({
 
   const navItems: NavItem[] = [
     { href: "/eksekutif", label: "Dashboard Eksekutif", icon: <Briefcase /> },
+    { href: "/eksekutif/jadwal", label: "Kalender Jadwal Aset", icon: <Calendar /> },
     { href: "/eksekutif/permohonan", label: "Persetujuan Surat", icon: <FileText /> },
     { href: "/eksekutif/kontrak", label: "Persetujuan Kontrak", icon: <ShieldCheck /> },
-    { href: "/admin/laporan", label: "Laporan Realisasi PAD", icon: <FileSpreadsheet /> },
+    { href: "/eksekutif/laporan", label: "Laporan Realisasi PAD", icon: <FileSpreadsheet /> },
+    { href: "/eksekutif/profil", label: "Pengaturan Akun", icon: <User /> },
   ];
 
   return (

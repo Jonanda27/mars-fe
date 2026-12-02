@@ -8,17 +8,18 @@ import Link from 'next/link';
 import dayjs from 'dayjs';
 import StatusBadge from '@/components/StatusBadge';
 import { SuratPKSDaruratModal } from '@/components/SuratPKSDaruratModal';
+import { safeJsonParse } from '@/utils/safeFormat';
 
 function getAssetLabel(contract: Contract): string {
   if (contract.contract_type === 'PKS Payung Mini Airport' || (contract.fasilitas as any)?.category === 'Mini Airport' || Boolean(contract.contract_number?.startsWith('PKS-PAYUNG/'))) {
-    const f = (contract.fasilitas as any) || {};
+    const f = safeJsonParse<Record<string, any>>(contract.fasilitas, {});
     return `Bandara ${f.airport_name || 'Perintis'} (${f.airport_code || 'MINI'})`;
   }
   if (contract.contract_type === 'Payung' || contract.contract_type === 'PKS Payung Mozes Kilangin') {
     return 'Semua Aset (Payung Mozes)';
   }
   if (contract.contract_type === 'PKS Pendaratan Darurat') {
-    const fas = typeof contract.fasilitas === 'string' ? JSON.parse(contract.fasilitas) : (contract.fasilitas || {});
+    const fas = safeJsonParse<Record<string, any>>(contract.fasilitas, {});
     return `${fas.parking_location || 'Apron/Hanggar'} (Darurat)`;
   }
   if (contract.assets?.kode_aset) {

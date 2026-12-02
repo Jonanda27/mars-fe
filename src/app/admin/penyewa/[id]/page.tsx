@@ -14,8 +14,10 @@ import { formatRupiah } from '@/utils/formatCurrency';
 import StatusBadge from '@/components/StatusBadge';
 import toast from 'react-hot-toast';
 import { getFileUrl } from '@/utils/url';
+import { useConfirmDialog } from '@/components/ConfirmModal';
 
 export default function AdminPenyewaDetailPage() {
+  const { askConfirm, confirmDialog } = useConfirmDialog();
   const { id } = useParams();
   const [tenant, setTenant] = useState<Tenant | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -41,7 +43,13 @@ export default function AdminPenyewaDetailPage() {
 
   const handleVerify = async (status: 'Verified' | 'Suspended') => {
     if (!tenant) return;
-    if (!confirm(`Apakah Anda yakin ingin mengatur status penyewa menjadi ${status}?`)) return;
+    const confirmed = await askConfirm({
+      title: status === 'Verified' ? 'Verifikasi Penyewa' : 'Bekukan Penyewa',
+      message: `Apakah Anda yakin ingin mengatur status penyewa menjadi ${status}?`,
+      confirmText: status === 'Verified' ? 'Ya, Verifikasi' : 'Ya, Bekukan',
+      variant: status === 'Verified' ? 'success' : 'danger',
+    });
+    if (!confirmed) return;
 
     try {
       setIsUpdating(true);
@@ -165,7 +173,7 @@ export default function AdminPenyewaDetailPage() {
             </div>
             <div>
               <div className="text-[11px] font-bold text-slate-400 uppercase">Tgl Daftar</div>
-              <div className="font-medium text-slate-800">{new Date(tenant.created_at).toLocaleDateString('id-ID')}</div>
+              <div className="font-medium text-slate-800">{tenant.created_at ? new Date(tenant.created_at).toLocaleDateString('id-ID') : '-'}</div>
             </div>
             <div className="col-span-2">
               <div className="text-[11px] font-bold text-slate-400 uppercase">Alamat Lengkap</div>
@@ -295,6 +303,7 @@ export default function AdminPenyewaDetailPage() {
         </div>
 
       </div>
+      {confirmDialog}
     </div>
   );
 }

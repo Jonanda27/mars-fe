@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import dayjs from 'dayjs';
 import { formatRupiah } from '@/utils/formatCurrency';
+import { safeJsonParse } from '@/utils/safeFormat';
 
 interface CatatRealisasiModalProps {
   readonly isOpen: boolean;
@@ -141,9 +142,7 @@ export const CatatRealisasiModal: React.FC<CatatRealisasiModalProps> = ({
             >
               <option value="">-- Pilih Nomor Permohonan / Armada Pesawat Masuk --</option>
               {eligibleApps.map((a) => {
-                const s = typeof a.specific_needs === 'string'
-                  ? JSON.parse(a.specific_needs || '{}')
-                  : (a.specific_needs || {});
+                const s = safeJsonParse<Record<string, any>>(a.specific_needs, {});
                 return (
                   <option key={a.id} value={a.id}>
                     {a.application_number} — {s.registration_number || 'PK-???'} ({s.aircraft_type || 'Perintis'}) • {s.airport_name || 'Mini Airport'} • {a.tenants?.nama_perusahaan}

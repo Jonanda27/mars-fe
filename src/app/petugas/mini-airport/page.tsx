@@ -8,6 +8,7 @@ import 'dayjs/locale/id';
 import { miniAirportLogService } from '@/services/miniAirportLogService';
 import { taxService } from '@/services/taxService';
 import { useAuthStore } from '@/store/useAuthStore';
+import { PetugasDashboardHeader } from '../components/dashboard/PetugasDashboardHeader';
 import { MiniAirportKPICards } from './components/MiniAirportKPICards';
 import { StandCapacityCards } from './components/StandCapacityCards';
 import { MiniAirportLogTable } from './components/MiniAirportLogTable';
@@ -156,8 +157,8 @@ function PetugasMiniAirportContent() {
 
     // 2. Pax Tax (Per Orang)
     const pax = masterTaxes.find((t) => t.kategori === 'Penumpang' && t.kode_tax === 'TAX-PAX-DOM') || masterTaxes.find((t) => t.kategori === 'Penumpang');
-    const paxQty = Math.max(1, passengersCount);
-    if (pax) {
+    const paxQty = Math.max(0, Number(passengersCount) || 0);
+    if (pax && paxQty > 0) {
       taxes.push({ 
         nama_tax: 'Tax Pelayanan Penumpang (PJP2U)', 
         kategori: 'Penumpang', 
@@ -219,6 +220,18 @@ function PetugasMiniAirportContent() {
     e.preventDefault();
     if (!selectedAppId) {
       toast.error('Pilih permohonan pendaratan yang valid');
+      return;
+    }
+    if (exitTime && dayjs(exitTime).isBefore(dayjs(entryTime))) {
+      toast.error('Waktu keluar tidak boleh lebih awal dari waktu masuk');
+      return;
+    }
+    if (passengersCount < 0) {
+      toast.error('Jumlah penumpang tidak boleh negatif');
+      return;
+    }
+    if (isOvernight && overnightNights < 1) {
+      toast.error('Jumlah malam menginap minimal 1 malam');
       return;
     }
 
@@ -300,20 +313,20 @@ function PetugasMiniAirportContent() {
   }, [user?.airport_name]);
 
   return (
-    <div className="p-4 bg-[#ecf0f5] min-h-full space-y-4 font-sans">
-      {/* 1. Page Header */}
-      <header className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-2">
-        <div>
-          <h1 className="text-[24px] font-normal text-[#333] flex items-baseline">
-            Dashboard Petugas <span className="text-[15px] font-light text-[#777] ml-2">{displayAirport}</span>
-          </h1>
-        </div>
-        <div className="text-[12px] text-[#777] flex items-center bg-[#ecf0f5] p-2">
-          <span className="mr-1">Petugas Mini Airport</span> / <span className="ml-1 font-medium">Dashboard</span>
-        </div>
-      </header>
+    <div className="bg-[#ecf0f5] min-h-full flex flex-col font-sans">
+      {/* 1. Full-Bleed Ground Operations Hero Header */}
+      <PetugasDashboardHeader
+        user={user}
+        airportName={displayAirport}
+        breadcrumbParent="Petugas Mini Airport"
+        variant="mini-airport"
+        isLoading={isLoading}
+        onRefresh={loadData}
+      />
 
-      {/* 2. Stat Boxes (Small Box Style) - Konsisten Warna Biru Mozes Kilangin */}
+      {/* Konten Dashboard Mini Airport */}
+      <div className="p-3 sm:p-4 lg:px-6 space-y-4">
+        {/* 2. Stat Boxes (Small Box Style) - Konsisten Warna Biru Mozes Kilangin */}
       <MiniAirportKPICards
         eligibleAppsCount={eligibleApps.length}
         unbilledCount={unbilledCount}
@@ -391,6 +404,7 @@ function PetugasMiniAirportContent() {
         previewPhotoUrl={previewPhotoUrl}
         onClose={() => setPreviewPhotoUrl(null)}
       />
+      </div>
     </div>
   );
 }

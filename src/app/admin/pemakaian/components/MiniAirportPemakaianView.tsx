@@ -11,6 +11,7 @@ import { formatRupiah } from '@/utils/formatCurrency';
 import toast from 'react-hot-toast';
 import StatusBadge from '@/components/StatusBadge';
 import { StandCapacityCards } from '@/app/petugas/mini-airport/components/StandCapacityCards';
+import { ManualJpModal } from '@/components/mini-airport/ManualJpModal';
 
 interface MiniAirportPemakaianViewProps {
   readonly user: any;
@@ -21,6 +22,7 @@ export const MiniAirportPemakaianView: React.FC<MiniAirportPemakaianViewProps> =
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [previewPhotoUrl, setPreviewPhotoUrl] = useState<string | null>(null);
+  const [showManualJpModal, setShowManualJpModal] = useState(false);
 
   const fetchLogs = useCallback(async () => {
     try {
@@ -81,7 +83,14 @@ export const MiniAirportPemakaianView: React.FC<MiniAirportPemakaianViewProps> =
             Audit Realisasi Fisik Pendaratan, Kapasitas Stand Apron, Manifes Penumpang &amp; Dokumen SKRD
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowManualJpModal(true)}
+            className="px-3 py-1.5 bg-[#00a65a] hover:bg-[#008d4c] text-white shadow-2xs text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
+          >
+            <FileText className="w-3.5 h-3.5" /> + Input / Import Manual JP3 &amp; JP4
+          </button>
           <button
             onClick={fetchLogs}
             title="Refresh Data"
@@ -345,6 +354,12 @@ export const MiniAirportPemakaianView: React.FC<MiniAirportPemakaianViewProps> =
           </div>
         </div>
       )}
+
+      <ManualJpModal
+        isOpen={showManualJpModal}
+        onClose={() => setShowManualJpModal(false)}
+        onSuccess={fetchLogs}
+      />
     </div>
   );
 };

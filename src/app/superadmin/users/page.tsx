@@ -92,6 +92,20 @@ const ROLE_OPTIONS: RoleDefinition[] = [
     desc: 'Verifikasi legalitas mitra penyewa, penerbitan tagihan SKRD, dan monitoring PAD'
   },
   {
+    id: 'bendahara_penerima',
+    name: 'Bendahara Penerima',
+    badge: 'Bendahara',
+    icon: Landmark,
+    desc: 'Kontrol pemasukan kas daerah (Bank Papua), verifikasi bukti setor STS, penerbitan e-SSRD, dan laporan PAD'
+  },
+  {
+    id: 'bapenda',
+    name: 'BAPENDA Kab. Mimika',
+    badge: 'BAPENDA',
+    icon: Landmark,
+    desc: 'Monitoring real-time pemasukan retribusi bandara, daftar e-SKRD, tunggakan/piutang, dan laporan PAD (Read-Only)'
+  },
+  {
     id: 'kepala dinas',
     name: 'Kepala Dinas',
     badge: 'Eksekutif',

@@ -1,24 +1,12 @@
 import React, { forwardRef, useMemo } from 'react';
 import { Invoice } from '@/types/invoice';
 import { formatRupiah } from '@/utils/formatCurrency';
+import { terbilang } from '@/utils/safeFormat';
+import { useOfficials } from '@/hooks/useOfficials';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
 dayjs.locale('id');
-
-const terbilang = (angka: number): string => {
-  const bilne = ["", "Satu", "Dua", "Tiga", "Empat", "Lima", "Enam", "Tujuh", "Delapan", "Sembilan", "Sepuluh", "Sebelas"];
-  if (angka < 12) return bilne[angka];
-  if (angka < 20) return terbilang(angka - 10) + " Belas";
-  if (angka < 100) return terbilang(Math.floor(angka / 10)) + " Puluh " + terbilang(angka % 10);
-  if (angka < 200) return "Seratus " + terbilang(angka - 100);
-  if (angka < 1000) return terbilang(Math.floor(angka / 100)) + " Ratus " + terbilang(angka % 100);
-  if (angka < 2000) return "Seribu " + terbilang(angka - 1000);
-  if (angka < 1000000) return terbilang(Math.floor(angka / 1000)) + " Ribu " + terbilang(angka % 1000);
-  if (angka < 1000000000) return terbilang(Math.floor(angka / 1000000)) + " Juta " + terbilang(angka % 1000000);
-  if (angka < 1000000000000) return terbilang(Math.floor(angka / 1000000000)) + " Miliar " + terbilang(angka % 1000000000);
-  return "";
-}
 
 const toTerbilang = (angka: number) => {
     if (angka === 0) return 'Nol Rupiah';
@@ -30,6 +18,7 @@ interface SuratSKRDProps {
 }
 
 const SuratSKRD = forwardRef<HTMLDivElement, SuratSKRDProps>(({ invoice }, ref) => {
+  const { officials } = useOfficials();
   const contract = invoice.contracts;
   const tenant = contract?.tenants || invoice.tenants;
   const asset = contract?.assets;
@@ -164,20 +153,20 @@ const SuratSKRD = forwardRef<HTMLDivElement, SuratSKRDProps>(({ invoice }, ref) 
         {isCancelled && (
           <div className="mb-4 p-3 border-2 border-red-600 bg-red-50 text-red-700 text-center font-bold text-sm">
             [ SKRD TELAH DIBATALKAN / DIKOREKSI ]
-            {invoice.details?.cancellation?.reason && (
+            {detailsObj?.cancellation?.reason && (
               <div className="font-normal text-xs mt-1">
-                Alasan: {invoice.details.cancellation.reason} ({dayjs(invoice.details.cancellation.cancelled_at).format('DD-MM-YYYY HH:mm')})
+                Alasan: {detailsObj.cancellation.reason} ({detailsObj.cancellation.cancelled_at ? dayjs(detailsObj.cancellation.cancelled_at).format('DD-MM-YYYY HH:mm') : '-'})
               </div>
             )}
           </div>
         )}
 
-        {invoice.details?.correction?.is_corrected_invoice && (
+        {detailsObj?.correction?.is_corrected_invoice && (
           <div className="mb-4 p-3 border-2 border-blue-600 bg-blue-50 text-blue-800 text-center font-bold text-sm">
             [ SKRD PENGGANTI / KOREKSI ]
             <div className="font-normal text-xs mt-1">
-              Diterbitkan sebagai pengganti SKRD Nomor: <strong>{invoice.details.correction.corrected_from_invoice_number}</strong>
-              {invoice.details.correction.correction_reason && ` — Alasan: ${invoice.details.correction.correction_reason}`}
+              Diterbitkan sebagai pengganti SKRD Nomor: <strong>{detailsObj.correction.corrected_from_invoice_number}</strong>
+              {detailsObj.correction.correction_reason && ` — Alasan: ${detailsObj.correction.correction_reason}`}
             </div>
           </div>
         )}
@@ -262,7 +251,7 @@ const SuratSKRD = forwardRef<HTMLDivElement, SuratSKRDProps>(({ invoice }, ref) 
             {/* Jatuh Tempo */}
             <tr>
               <td colSpan={3} className="border border-black p-2">
-                 Tanggal Jatuh Tempo : <span className="font-bold">{dayjs(invoice.due_date).format('DD-MM-YYYY')}</span> <span className="text-xs text-slate-500 font-normal">(30 hari kalender sejak penetapan)</span>
+                 Tanggal Jatuh Tempo : <span className="font-bold">{invoice.due_date ? dayjs(invoice.due_date).format('DD-MM-YYYY') : '-'}</span>
               </td>
             </tr>
             
@@ -285,29 +274,29 @@ const SuratSKRD = forwardRef<HTMLDivElement, SuratSKRDProps>(({ invoice }, ref) 
                       Pendapatan Denda Retribusi Daerah
                     </div>
                     <div className="text-xs text-slate-700 mb-2">
-                      Sanksi administratif berupa bunga keterlambatan sebesar {invoice.details?.rate_percent_per_month || 1}% per bulan atas keterlambatan pelunasan SKRD Pokok.
+                      Sanksi administratif berupa bunga keterlambatan sebesar {detailsObj?.rate_percent_per_month || 1}% per bulan atas keterlambatan pelunasan SKRD Pokok.
                     </div>
                     
                     <div className="mt-2 p-2 bg-slate-50 border border-slate-200 rounded text-xs space-y-1">
                       <div className="flex">
                         <span className="w-36 text-slate-500">Nomor SKRD Pokok:</span>
-                        <span className="font-bold text-slate-900">{invoice.details?.principal_invoice_number || '-'}</span>
+                        <span className="font-bold text-slate-900">{detailsObj?.principal_invoice_number || '-'}</span>
                       </div>
                       <div className="flex">
                         <span className="w-36 text-slate-500">Pokok Tertunggak:</span>
-                        <span className="font-bold text-slate-900">Rp {Number(invoice.details?.principal_amount || 0).toLocaleString('id-ID')}</span>
+                        <span className="font-bold text-slate-900">Rp {Number(detailsObj?.principal_amount || 0).toLocaleString('id-ID')}</span>
                       </div>
                       <div className="flex">
                         <span className="w-36 text-slate-500">Durasi Keterlambatan:</span>
-                        <span className="font-bold text-slate-900">{invoice.details?.overdue_days || 0} Hari ({invoice.details?.months_overdue || 1} Bulan Dihitung)</span>
+                        <span className="font-bold text-slate-900">{detailsObj?.overdue_days || 0} Hari ({detailsObj?.months_overdue || 1} Bulan Dihitung)</span>
                       </div>
                       <div className="flex">
                         <span className="w-36 text-slate-500">Tarif Denda:</span>
-                        <span className="font-bold text-slate-900">{invoice.details?.rate_percent_per_month || 1}% per bulan</span>
+                        <span className="font-bold text-slate-900">{detailsObj?.rate_percent_per_month || 1}% per bulan</span>
                       </div>
                       <div className="flex">
                         <span className="w-36 text-slate-500">Keterangan:</span>
-                        <span className="text-slate-800 italic">{invoice.details?.reference_note || '-'}</span>
+                        <span className="text-slate-800 italic">{detailsObj?.reference_note || '-'}</span>
                       </div>
                     </div>
                   </div>
@@ -476,7 +465,7 @@ const SuratSKRD = forwardRef<HTMLDivElement, SuratSKRDProps>(({ invoice }, ref) 
                    <div className="font-bold uppercase">PERHATIAN</div>
                    <ol className="list-decimal ml-6 mt-1 text-xs space-y-1">
                      <li>Penyetoran dilakukan melalui Bendahara Penerima atau Kas Daerah dengan menggunakan SKRD ini.</li>
-                     <li>Apabila SKRD ini tidak atau kurang dibayar setelah lewat waktu paling lama 30 hari sejak SKRD ini ditetapkan dikenakan sanksi administratif berupa bunga sebesar 2 % per bulan.</li>
+                     <li>Apabila SKRD ini tidak atau kurang dibayar setelah lewat waktu paling lama 30 hari sejak SKRD ini ditetapkan dikenakan sanksi administratif berupa bunga sebesar 1% per bulan.</li>
                    </ol>
                  </div>
                  
@@ -487,27 +476,52 @@ const SuratSKRD = forwardRef<HTMLDivElement, SuratSKRDProps>(({ invoice }, ref) 
                        </div>
                     </div>
                     <div className="w-1/2 p-4 text-center flex flex-col justify-between">
-                       <div className="mb-16 text-sm">
+                       <div className="mb-2 text-sm">
                           {isMiniAirport 
                             ? (miniAirportLocation.toLowerCase().includes('nabire') ? 'Nabire' : 'Papua Tengah') 
                             : 'Timika'}, {dayjs(invoice.created_at).format('DD MMMM YYYY')}<br/>
                           Pejabat Yang Menetapkan
                        </div>
-                       <div className="text-sm">
-                          {isMiniAirport ? (
-                            <>
-                              <div className="underline font-bold">Kepala Dinas Perhubungan</div>
-                              <div className="text-xs text-slate-700">Pemerintah Provinsi Papua Tengah</div>
-                              <div className="text-[11px] text-slate-500 italic">(Pengelola {miniAirportName})</div>
-                              <div>NIP. 19720512 199803 1 004</div>
-                            </>
-                          ) : (
-                            <>
-                              <div className="underline font-bold">Kepala UPBU Mozes Kilangin</div>
-                              <div>NIP. 19700101 199001 1 001</div>
-                            </>
-                          )}
-                       </div>
+                       {(() => {
+                         const official = isMiniAirport ? officials?.kepala_dinas : officials?.kepala_upbu;
+                         return (
+                           <>
+                             <div className={official?.signature_url ? 'h-14 flex items-center justify-center my-1' : 'h-14'}>
+                               {official?.signature_url && (
+                                 <img
+                                   src={official.signature_url}
+                                   alt="TTD Pejabat"
+                                   className="max-h-14 object-contain mix-blend-multiply"
+                                 />
+                               )}
+                             </div>
+                             <div className="text-sm">
+                                {isMiniAirport ? (
+                                  <>
+                                    <div className="underline font-bold">
+                                      {official?.nama_lengkap || 'Kepala Dinas Perhubungan'}
+                                    </div>
+                                    <div className="text-xs text-slate-700">
+                                      {official?.jabatan || 'Pemerintah Provinsi Papua Tengah'}
+                                    </div>
+                                    <div className="text-[11px] text-slate-500 italic">(Pengelola {miniAirportName})</div>
+                                    <div>NIP. {official?.nip || '19720512 199803 1 004'}</div>
+                                  </>
+                                ) : (
+                                  <>
+                                    <div className="underline font-bold">
+                                      {official?.nama_lengkap || 'Kepala UPBU Mozes Kilangin'}
+                                    </div>
+                                    {official?.jabatan && (
+                                      <div className="text-xs text-slate-700">{official.jabatan}</div>
+                                    )}
+                                    <div>NIP. {official?.nip || '19700101 199001 1 001'}</div>
+                                  </>
+                                )}
+                             </div>
+                           </>
+                         );
+                       })()}
                     </div>
                  </div>
               </td>
@@ -566,7 +580,7 @@ const SuratSKRD = forwardRef<HTMLDivElement, SuratSKRDProps>(({ invoice }, ref) 
                             <td className="w-28 py-1">Status Pembayaran</td>
                             <td className="w-2 py-1">:</td>
                             <td className="font-bold py-1">
-                              {invoice.status === 'Paid' ? 'LUNAS' : invoice.status === 'Partially Paid' ? 'KURANG DIBAYAR (STRD)' : invoice.status === 'Overdue' ? 'OVERDUE (MENUNGGAK)' : invoice.status === 'Cancelled' ? 'DIBATALKAN' : 'BELUM LUNAS'}
+                              {['paid', 'lunas'].includes((invoice.status || '').trim().toLowerCase()) ? 'LUNAS' : invoice.status === 'Partially Paid' ? 'KURANG DIBAYAR (STRD)' : invoice.status === 'Overdue' ? 'OVERDUE (MENUNGGAK)' : ['cancelled', 'dibatalkan'].includes((invoice.status || '').trim().toLowerCase()) ? 'DIBATALKAN' : 'BELUM LUNAS'}
                             </td>
                           </tr>
                           <tr>
@@ -615,9 +629,15 @@ const SuratSKRD = forwardRef<HTMLDivElement, SuratSKRDProps>(({ invoice }, ref) 
                            : 'Timika'}, .............................. {dayjs().format('YYYY')}
                       </div>
                       <div className="mb-16 mt-4 font-bold">
-                        {isMiniAirport ? 'Bendahara Penerimaan Dishub Prov. Papua Tengah' : 'Yang Menerima'}
+                        {isMiniAirport
+                          ? (officials?.bendahara_dinas?.jabatan || 'Bendahara Penerimaan Dishub Prov. Papua Tengah')
+                          : 'Yang Menerima'}
                       </div>
-                      <div className="w-3/4 border-b border-dashed border-black"></div>
+                      {isMiniAirport && officials?.bendahara_dinas?.nama_lengkap ? (
+                        <div className="font-bold underline">{officials.bendahara_dinas.nama_lengkap}</div>
+                      ) : (
+                        <div className="w-3/4 border-b border-dashed border-black"></div>
+                      )}
                    </div>
                  </div>
               </td>

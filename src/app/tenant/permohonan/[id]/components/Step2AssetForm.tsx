@@ -34,7 +34,8 @@ export const Step2AssetForm: React.FC<Step2AssetFormProps> = ({
   setShowAircraftModal,
 }) => {
   const [tutorialOpen, setTutorialOpen] = useState(false);
-  const isHangar = formData.application_type.toLowerCase().includes('hanggar');
+  const appTypeLower = formData.application_type.toLowerCase();
+  const isHangar = appTypeLower.includes('hanggar') || appTypeLower.includes('apron');
 
   const calculateRequiredArea = () => {
     return specificNeeds.aircraft_ids.reduce((acc, idStr) => {
@@ -44,6 +45,12 @@ export const Step2AssetForm: React.FC<Step2AssetFormProps> = ({
   };
 
   const calculateTotalMalam = () => {
+    if (specificNeeds.location_segments && specificNeeds.location_segments.length > 0) {
+      return specificNeeds.location_segments.reduce((sum, seg) => {
+        if (!seg.start_date || !seg.end_date) return sum;
+        return sum + Math.max(0, dayjs(seg.end_date).diff(dayjs(seg.start_date), 'day'));
+      }, 0);
+    }
     if (formData.start_date && formData.end_date) {
       const start = dayjs(formData.start_date);
       const end = dayjs(formData.end_date);
@@ -57,6 +64,20 @@ export const Step2AssetForm: React.FC<Step2AssetFormProps> = ({
   const isOverCapacity = assetCapacity?.isHangar && requiredArea > assetCapacity.remainingArea;
   const totalMalam = calculateTotalMalam();
   const selectedAsset = availableAssets.find(a => a.id.toString() === formData.asset_id);
+
+  const segments = specificNeeds.location_segments || [];
+  const isHybridActive = isHangar && (appTypeLower.includes('hybrid') || segments.length > 0);
+  const hasRequiredAsset = isHybridActive
+    ? segments.length > 0 && segments.every(s => Boolean(s.asset_id && s.start_date && s.end_date))
+    : Boolean(formData.asset_id);
+  const hasInvalidHybridDates =
+    isHybridActive &&
+    segments.some((seg, idx) => {
+      const invalidRange = Boolean(seg.start_date && seg.end_date && !dayjs(seg.end_date).isAfter(dayjs(seg.start_date)));
+      const prevEnd = idx > 0 ? segments[idx - 1].end_date : '';
+      const overlap = Boolean(prevEnd && seg.start_date && dayjs(seg.start_date).isBefore(dayjs(prevEnd)));
+      return invalidRange || overlap;
+    });
 
   return (
     <>
@@ -153,7 +174,7 @@ export const Step2AssetForm: React.FC<Step2AssetFormProps> = ({
           <div className="flex justify-end" data-tour="tour-step4-btn-simpan">
             <button 
               type="submit" 
-              disabled={saving || !formData.asset_id || (isHangar && isOverCapacity) || (isHangar && specificNeeds.aircraft_ids.length === 0)}
+              disabled={saving || !hasRequiredAsset || hasInvalidHybridDates || (isHangar && isOverCapacity) || (isHangar && specificNeeds.aircraft_ids.length === 0)}
               className="bg-[#3c8dbc] hover:bg-[#367fa9] text-white py-2.5 px-8 rounded-none text-[14px] font-bold transition-all shadow-sm disabled:opacity-70 disabled:cursor-not-allowed flex items-center cursor-pointer"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}

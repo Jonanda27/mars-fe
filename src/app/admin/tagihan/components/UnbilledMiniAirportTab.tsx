@@ -13,6 +13,7 @@ import { miniAirportLogService, UnbilledMiniAirportLog } from '@/services/miniAi
 import { invoiceService } from '@/services/invoiceService';
 import { formatRupiah } from '@/utils/formatCurrency';
 import StatusBadge from '@/components/StatusBadge';
+import { ManualJpModal } from '@/components/mini-airport/ManualJpModal';
 
 dayjs.locale('id');
 
@@ -32,6 +33,7 @@ export default function UnbilledMiniAirportTab({
   // Review & Generate Modal State
   const [selectedLog, setSelectedLog] = useState<UnbilledMiniAirportLog | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [showManualJpModal, setShowManualJpModal] = useState(false);
 
   const fetchUnbilledLogs = useCallback(async () => {
     try {
@@ -107,13 +109,22 @@ export default function UnbilledMiniAirportTab({
             </p>
           </div>
         </div>
-        <button
-          onClick={fetchUnbilledLogs}
-          disabled={isLoading}
-          className="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-3 py-1.5 font-bold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer flex-shrink-0"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} /> Muat Ulang
-        </button>
+        <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
+          <button
+            type="button"
+            onClick={() => setShowManualJpModal(true)}
+            className="bg-[#00a65a] hover:bg-[#008d4c] text-white px-3 py-1.5 font-bold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer"
+          >
+            <FileText className="w-3.5 h-3.5" /> + Input / Import Manual JP3 &amp; JP4
+          </button>
+          <button
+            onClick={fetchUnbilledLogs}
+            disabled={isLoading}
+            className="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-3 py-1.5 font-bold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} /> Muat Ulang
+          </button>
+        </div>
       </div>
 
       {/* Filter and Search Bar */}
@@ -393,6 +404,12 @@ export default function UnbilledMiniAirportTab({
           </div>
         </div>
       )}
+
+      <ManualJpModal
+        isOpen={showManualJpModal}
+        onClose={() => setShowManualJpModal(false)}
+        onSuccess={fetchUnbilledLogs}
+      />
     </div>
   );
 }

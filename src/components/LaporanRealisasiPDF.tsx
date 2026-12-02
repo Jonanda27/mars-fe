@@ -1,6 +1,7 @@
 import React, { forwardRef } from 'react';
 import { RetributionReportData } from '@/services/reportService';
 import { formatRupiah } from '@/utils/formatCurrency';
+import { useOfficials } from '@/hooks/useOfficials';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
@@ -11,6 +12,9 @@ interface LaporanRealisasiPDFProps {
 }
 
 const LaporanRealisasiPDF = forwardRef<HTMLDivElement, LaporanRealisasiPDFProps>(({ reportData }, ref) => {
+  const { officials } = useOfficials();
+  const kadis = officials?.kepala_dinas;
+  const bendahara = officials?.bendahara_dinas;
   const { meta, summary, account_breakdown, invoices } = reportData;
 
   const totalRealisasiPokok = account_breakdown.reduce((s, a) => s + a.realisasi_pokok, 0);
@@ -160,9 +164,9 @@ const LaporanRealisasiPDF = forwardRef<HTMLDivElement, LaporanRealisasiPDFProps>
                   {inv.total_amount.toLocaleString('id-ID')}
                 </td>
                 <td className="border border-black p-1 text-center font-bold uppercase">
-                  {inv.status === 'Paid' ? (
+                  {['paid', 'lunas'].includes((inv.status || '').trim().toLowerCase()) ? (
                     <span className="text-emerald-800">Lunas</span>
-                  ) : inv.status === 'Cancelled' ? (
+                  ) : ['cancelled', 'dibatalkan'].includes((inv.status || '').trim().toLowerCase()) ? (
                     <span className="text-gray-500 line-through">Batal</span>
                   ) : (
                     <span className="text-red-700">Piutang</span>
@@ -187,30 +191,52 @@ const LaporanRealisasiPDF = forwardRef<HTMLDivElement, LaporanRealisasiPDFProps>
         <div className="flex justify-between items-start text-xs">
           
           {/* Kolom Kiri: Mengetahui Kadis */}
-          <div className="text-center w-5/12 flex flex-col justify-between h-36">
+          <div className="text-center w-5/12 flex flex-col justify-between min-h-[9rem]">
             <div>
               <p>Mengetahui,</p>
-              <p className="font-bold uppercase">KEPALA DINAS PERHUBUNGAN</p>
-              <p className="font-bold uppercase">KABUPATEN MIMIKA</p>
+              <p className="font-bold uppercase">
+                {kadis?.jabatan || 'KEPALA DINAS PERHUBUNGAN'}
+              </p>
+              {!kadis?.jabatan && <p className="font-bold uppercase">KABUPATEN MIMIKA</p>}
             </div>
+            {kadis?.signature_url && (
+              <div className="h-14 flex items-center justify-center my-1">
+                <img src={kadis.signature_url} alt="TTD Kepala Dinas" className="max-h-14 object-contain mix-blend-multiply" />
+              </div>
+            )}
             <div>
-              <p className="font-bold underline uppercase">JANIA BASIK-BASIK, S.STP., M.Si</p>
-              <p className="text-[11px]">Pembina Tingkat I (IV/b)</p>
-              <p className="text-[11px]">NIP. 19780101 199801 1 002</p>
+              <p className="font-bold underline uppercase">
+                {kadis?.nama_lengkap || 'JANIA BASIK-BASIK, S.STP., M.Si'}
+              </p>
+              {(kadis?.pangkat || !kadis?.nama_lengkap) && (
+                <p className="text-[11px]">{kadis?.pangkat || 'Pembina Tingkat I (IV/b)'}</p>
+              )}
+              <p className="text-[11px]">NIP. {kadis?.nip || '19780101 199801 1 002'}</p>
             </div>
           </div>
 
           {/* Kolom Kanan: Bendahara Penerimaan */}
-          <div className="text-center w-5/12 flex flex-col justify-between h-36">
+          <div className="text-center w-5/12 flex flex-col justify-between min-h-[9rem]">
             <div>
               <p>Timika, {dayjs().format('DD MMMM YYYY')}</p>
-              <p className="font-bold uppercase">BENDAHARA PENERIMAAN</p>
-              <p className="font-bold uppercase">UPBU MOZES KILANGIN TIMIKA</p>
+              <p className="font-bold uppercase">
+                {bendahara?.jabatan || 'BENDAHARA PENERIMAAN'}
+              </p>
+              {!bendahara?.jabatan && <p className="font-bold uppercase">UPBU MOZES KILANGIN TIMIKA</p>}
             </div>
+            {bendahara?.signature_url && (
+              <div className="h-14 flex items-center justify-center my-1">
+                <img src={bendahara.signature_url} alt="TTD Bendahara" className="max-h-14 object-contain mix-blend-multiply" />
+              </div>
+            )}
             <div>
-              <p className="font-bold underline uppercase">YOHANES MATURBONGS, A.Md</p>
-              <p className="text-[11px]">Penata Muda (III/a)</p>
-              <p className="text-[11px]">NIP. 19850612 201001 1 005</p>
+              <p className="font-bold underline uppercase">
+                {bendahara?.nama_lengkap || 'YOHANES MATURBONGS, A.Md'}
+              </p>
+              {(bendahara?.pangkat || !bendahara?.nama_lengkap) && (
+                <p className="text-[11px]">{bendahara?.pangkat || 'Penata Muda (III/a)'}</p>
+              )}
+              <p className="text-[11px]">NIP. {bendahara?.nip || '19850612 201001 1 005'}</p>
             </div>
           </div>
 

@@ -22,8 +22,22 @@ export default function EksekutifPermohonanPage() {
       const data = await rentalService.getAllApplications();
       // Filter hanya yang relevan untuk dilihat Kadis atau yang butuh persetujuan
       // Kadis terutama perlu melihat "Menunggu Verifikasi Kadis" dan "Draft Kontrak"
-      const filtered = data.filter(app => 
-        ['Menunggu Verifikasi Kadis', 'Surat Disetujui', 'Draft Kontrak', 'Aktif', 'Ditolak'].includes(app.status)
+      const filtered = data.filter(app =>
+        [
+          'Menunggu Verifikasi Kadis',
+          'Menunggu Pengesahan Kadis',
+          'Menunggu TTD Kontrak Payung',
+          'Surat Disetujui',
+          'Draft Kontrak',
+          'Aktif',
+          'Selesai',
+          'Expired',
+          'Ditolak',
+          'Rejected',
+          'Dibatalkan',
+          'Batal',
+          'Cancelled',
+        ].includes(app.status)
       );
       setApplications(filtered);
     } catch (error) {

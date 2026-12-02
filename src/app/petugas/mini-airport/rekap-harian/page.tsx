@@ -12,16 +12,21 @@ import 'dayjs/locale/id';
 import { miniAirportLogService } from '@/services/miniAirportLogService';
 import { formatRupiah } from '@/utils/formatCurrency';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useOfficials } from '@/hooks/useOfficials';
 import { StandCapacityCards } from '@/app/petugas/mini-airport/components/StandCapacityCards';
+import { ManualJpModal } from '@/components/mini-airport/ManualJpModal';
 import StatusBadge from '@/components/StatusBadge';
 
 dayjs.locale('id');
 
 export default function RekapHarianMiniAirportPage() {
   const { user } = useAuthStore();
+  const { officials } = useOfficials();
+  const kadis = officials?.kepala_dinas;
   const [logs, setLogs] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedDate, setSelectedDate] = useState<string>(dayjs().format('YYYY-MM-DD'));
+  const [showManualJpModal, setShowManualJpModal] = useState(false);
 
   const loadData = useCallback(async () => {
     setIsLoading(true);
@@ -53,7 +58,7 @@ export default function RekapHarianMiniAirportPage() {
   const totalPax = dayLogs.reduce((acc, curr) => {
     const spec = curr.parsedNotes || {};
     const p = curr.passengers_count ?? spec.passengers_count ?? 0;
-    return acc + Number(p);
+    return acc + (Number(p) || 0);
   }, 0);
 
   // Pesawat Menginap (RON): terflag is_overnight atau aktif di apron (!exit_time) melewati cut-off 17:00 WIT / beda hari
@@ -71,7 +76,7 @@ export default function RekapHarianMiniAirportPage() {
   const totalEstimatedRevenue = dayLogs.reduce((acc, curr) => {
     const spec = curr.parsedNotes || {};
     const rawVal = curr.amount ?? curr.total_amount ?? spec.estimated_total ?? curr.calculated_taxes?.total ?? 0;
-    return acc + Number(rawVal);
+    return acc + (Number(rawVal) || 0);
   }, 0);
 
   // Stand status active check (sesuai tanggal & kondisi fisik real-time apron)
@@ -136,7 +141,14 @@ export default function RekapHarianMiniAirportPage() {
             Status: <strong className="text-[#3c8dbc] font-bold">{dayjs(selectedDate).format('dddd, DD MMMM YYYY')}</strong>
           </span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowManualJpModal(true)}
+            className="px-3.5 py-1.5 bg-[#00a65a] hover:bg-[#008d4c] text-white shadow-xs flex items-center gap-1.5 text-xs font-bold cursor-pointer transition-colors"
+          >
+            <FileText className="w-3.5 h-3.5" /> + Input / Import Manual JP3 &amp; JP4
+          </button>
           <button
             type="button"
             onClick={handlePrint}
@@ -409,20 +421,38 @@ export default function RekapHarianMiniAirportPage() {
         <div className="hidden print:grid grid-cols-2 gap-8 pt-8 mt-6 border-t border-gray-300 text-xs">
           <div className="text-center">
             <p>Mengetahui,</p>
-            <p className="font-bold uppercase">Kepala Dinas Perhubungan</p>
-            <div className="h-16"></div>
-            <p className="font-bold underline">( .................................................... )</p>
-            <p className="text-[10px] text-gray-500">NIP. ..............................................</p>
+            <p className="font-bold uppercase">{kadis?.jabatan || 'Kepala Dinas Perhubungan'}</p>
+            <div className="h-16 flex items-center justify-center">
+              {kadis?.signature_url && (
+                <img src={kadis.signature_url} alt="TTD Kepala Dinas" className="max-h-16 object-contain mix-blend-multiply" />
+              )}
+            </div>
+            <p className="font-bold underline">
+              {kadis?.nama_lengkap || '( .................................................... )'}
+            </p>
+            <p className="text-[10px] text-gray-500">
+              NIP. {kadis?.nip || '..............................................'}
+            </p>
           </div>
           <div className="text-center">
             <p>{user?.airport_name || 'Mini Airport'}, {dayjs(selectedDate).format('DD MMMM YYYY')}</p>
             <p className="font-bold uppercase">Petugas Lapangan Mini Airport</p>
             <div className="h-16"></div>
-            <p className="font-bold underline">( {user?.username || 'Petugas Lapangan'} )</p>
-            <p className="text-[10px] text-gray-500">NIP/ID: {user?.id ? `PET-${String(user.id).padStart(4, '0')}` : '....................'}</p>
+            <p className="font-bold underline">
+              {user?.nama_lengkap || `( ${user?.username || 'Petugas Lapangan'} )`}
+            </p>
+            <p className="text-[10px] text-gray-500">
+              NIP/ID: {user?.nip || (user?.id ? `PET-${String(user.id).padStart(4, '0')}` : '....................')}
+            </p>
           </div>
         </div>
       </div>
+
+      <ManualJpModal
+        isOpen={showManualJpModal}
+        onClose={() => setShowManualJpModal(false)}
+        onSuccess={loadData}
+      />
     </div>
   );
 }

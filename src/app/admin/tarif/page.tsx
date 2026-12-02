@@ -12,8 +12,10 @@ import { useAuthStore } from '@/store/useAuthStore';
 import toast from 'react-hot-toast';
 import StatusBadge from '@/components/StatusBadge';
 import { normalizeRole } from '@/utils/routeGuard';
+import { useConfirmDialog } from '@/components/ConfirmModal';
 
 export default function MasterTarifPage() {
+  const { askConfirm, confirmDialog } = useConfirmDialog();
   const { user } = useAuthStore();
   const normalizedRole = normalizeRole(user?.role);
   const isMiniAdmin = normalizedRole === 'admin_mini_airport' || Boolean(user?.mini_airport_id);
@@ -48,7 +50,13 @@ export default function MasterTarifPage() {
   };
 
   const handleDeleteTariff = async (id: number) => {
-    if (!confirm('Apakah Anda yakin ingin menghapus tarif sewa ini?')) return;
+    const confirmed = await askConfirm({
+      title: 'Konfirmasi Hapus Tarif',
+      message: 'Apakah Anda yakin ingin menghapus tarif sewa ini?',
+      confirmText: 'Ya, Hapus',
+      variant: 'danger',
+    });
+    if (!confirmed) return;
     try {
       setDeleting(true);
       await tariffService.delete(id);
@@ -62,17 +70,18 @@ export default function MasterTarifPage() {
     }
   };
 
+  const q = searchTerm.toLowerCase();
   const filteredTariffs = tariffs.filter(t => 
-    t.kode_tarif.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    t.jenis_layanan.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    t.objek.toLowerCase().includes(searchTerm.toLowerCase())
+    (t.kode_tarif || '').toLowerCase().includes(q) ||
+    (t.jenis_layanan || '').toLowerCase().includes(q) ||
+    (t.objek || '').toLowerCase().includes(q)
   );
 
   const filteredTaxes = taxes.filter(tx =>
-    tx.kode_tax.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    tx.nama_tax.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    tx.kategori.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (tx.aircraft_types?.jenis_pesawat || '').toLowerCase().includes(searchTerm.toLowerCase())
+    (tx.kode_tax || '').toLowerCase().includes(q) ||
+    (tx.nama_tax || '').toLowerCase().includes(q) ||
+    (tx.kategori || '').toLowerCase().includes(q) ||
+    (tx.aircraft_types?.jenis_pesawat || '').toLowerCase().includes(q)
   );
 
   return (
@@ -340,6 +349,7 @@ export default function MasterTarifPage() {
           </div>
         </div>
       )}
+      {confirmDialog}
     </div>
   );
 }

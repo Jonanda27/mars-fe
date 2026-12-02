@@ -56,7 +56,7 @@ export default function RiwayatPetugasPage() {
     try {
       setIsLoadingCheckout(true);
       const allLogs = await logService.getAllLogs();
-      const finishedLogs = (allLogs || []).filter((log: any) => log.exit_time !== null);
+      const finishedLogs = (allLogs || []).filter((log: any) => Boolean(log.exit_time));
       finishedLogs.sort((a: any, b: any) => new Date(b.exit_time).getTime() - new Date(a.exit_time).getTime());
       setCheckoutLogs(finishedLogs);
     } catch (error) {
@@ -70,7 +70,7 @@ export default function RiwayatPetugasPage() {
   const filteredOvernight = overnightReports.filter(report => {
     if (!searchTerm) return true;
     const s = searchTerm.toLowerCase();
-    const matchDate = dayjs(report.report_date).format('DD MMMM YYYY').toLowerCase().includes(s);
+    const matchDate = report.report_date ? dayjs(report.report_date).format('DD MMMM YYYY').toLowerCase().includes(s) : false;
     const matchOfficer = (report.officer?.username || '').toLowerCase().includes(s);
     const matchNotes = (report.general_notes || '').toLowerCase().includes(s);
     const matchAircraft = (report.items || []).some(item => 
@@ -208,7 +208,7 @@ export default function RiwayatPetugasPage() {
                       <td className="px-4 py-3.5">
                         <div className="font-bold text-slate-800 flex items-center gap-1.5">
                           <Calendar className="w-3.5 h-3.5 text-[#3c8dbc]" />
-                          {dayjs(report.report_date).format('DD MMMM YYYY')}
+                          {report.report_date ? dayjs(report.report_date).format('DD MMMM YYYY') : '-'}
                         </div>
                         <span className="text-[10px] text-slate-400 font-mono">Ref ID #{report.id}</span>
                       </td>
@@ -233,7 +233,7 @@ export default function RiwayatPetugasPage() {
                         )}
                       </td>
                       <td className="px-4 py-3.5 text-slate-500">
-                        {dayjs(report.created_at).format('DD/MM/YYYY HH:mm')} WIT
+                        {report.created_at ? `${dayjs(report.created_at).format('DD/MM/YYYY HH:mm')} WIT` : '-'}
                       </td>
                       <td className="px-4 py-3.5">
                         <StatusBadge status={report.status || 'VERIFIED'} />

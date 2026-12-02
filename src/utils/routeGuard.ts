@@ -21,7 +21,19 @@ export const normalizeRole = (role?: string | null): string => {
   if (r === 'adminapron') return 'admin_apron';
   if (r === 'adminruangan') return 'admin_ruangan';
   if (r === 'adminminiairport') return 'admin_mini_airport';
+  if (r === 'bendahara' || r === 'bendahara penerima' || r === 'bendahara_penerima') return 'bendahara_penerima';
+  if (r === 'bapenda' || r.includes('bapenda')) return 'bapenda';
   return r;
+};
+
+export const isBendaharaRole = (role?: string | null): boolean => {
+  const r = normalizeRole(role);
+  return r === 'bendahara_penerima' || r.includes('bendahara');
+};
+
+export const isBapendaRole = (role?: string | null): boolean => {
+  const r = normalizeRole(role);
+  return r === 'bapenda' || r.includes('bapenda');
 };
 
 export const isPetugasRole = (role?: string | null): boolean => {
@@ -68,8 +80,16 @@ export const getDefaultDashboardRoute = (user: UserData | null): string => {
   if (isSuperAdminRole(role)) {
     return '/superadmin/users';
   }
+  if (isBendaharaRole(role)) {
+    return '/bendahara';
+  }
+  if (isBapendaRole(role)) {
+    return '/bapenda';
+  }
   if (isTenantRole(role)) {
-    return user.status_verifikasi === 'Pending' ? '/tenant/profil' : '/tenant';
+    return (user.status_verifikasi === 'Pending' || user.status_verifikasi === 'Rejected')
+      ? '/tenant/profil'
+      : '/tenant';
   }
   if (isPetugasRole(role)) {
     const r = normalizeRole(role);
@@ -98,13 +118,29 @@ export interface RouteAccessCheck {
 
 const checkAdminArea = (pathname: string, isAdmin: boolean, user: UserData): RouteAccessCheck => {
   const role = normalizeRole(user.role);
-  const isEksekutif = isEksekutifRole(user.role);
-  if (!isAdmin && !isEksekutif) {
+  if (!isAdmin) {
     return {
       allowed: false,
       redirectTo: getDefaultDashboardRoute(user),
       reason: 'Akses ditolak: Anda tidak memiliki hak akses Administrator atau Dinas.',
     };
+  }
+
+  // Batasi rute khusus Bandara Mozes agar tidak diakses oleh admin_mini_airport
+  const isMiniAdmin = role === 'admin_mini_airport' || Boolean(user.mini_airport_id);
+  if (isMiniAdmin) {
+    const mozesOnlyPrefixes = [
+      '/admin/aset',
+      '/admin/dashboard',
+      '/admin/keuangan',
+      '/admin/hitung-tarif',
+    ];
+    if (mozesOnlyPrefixes.some(prefix => pathname.startsWith(prefix))) {
+      return {
+        allowed: false,
+        redirectTo: '/admin',
+      };
+    }
   }
 
   // Jika user adalah Dinas dan mengakses rute /admin/*, alihkan ke rute /dinas/* yang selaras
@@ -126,6 +162,9 @@ const checkAdminArea = (pathname: string, isAdmin: boolean, user: UserData): Rou
     }
     if (pathname.startsWith('/admin/laporan')) {
       return { allowed: false, redirectTo: pathname.replace('/admin/laporan', '/dinas/laporan') };
+    }
+    if (pathname.startsWith('/admin/jadwal')) {
+      return { allowed: false, redirectTo: pathname.replace('/admin/jadwal', '/dinas/jadwal') };
     }
     return { allowed: false, redirectTo: '/dinas' };
   }
@@ -172,14 +211,29 @@ const checkDinasArea = (pathname: string, isAdmin: boolean, user: UserData): Rou
 
 const checkTenantArea = (pathname: string, user: UserData): RouteAccessCheck => {
   const isTenant = isTenantRole(user.role);
-  const isAdmin = isAdminRole(user.role);
-  if (isTenant || isAdmin) {
-    if (isTenant && user.status_verifikasi === 'Pending' && pathname !== '/tenant/profil') {
+  const isSuperAdmin = isSuperAdminRole(user.role);
+  if (isTenant || isSuperAdmin) {
+    if (isTenant && (user.status_verifikasi === 'Pending' || user.status_verifikasi === 'Rejected') && pathname !== '/tenant/profil') {
       return {
         allowed: false,
         redirectTo: '/tenant/profil',
-        reason: 'Akun Anda sedang menunggu verifikasi. Silakan lengkapi profil & legalitas.',
+        reason: 'Akun Anda belum terverifikasi. Silakan lengkapi profil & legalitas.',
       };
+    }
+    if (isTenant && user.jenis_tenant === 'Umum') {
+      const aviationOnlyPrefixes = [
+        '/tenant/pesawat',
+        '/tenant/kontrak-payung',
+        '/tenant/jadwal-hanggar',
+        '/tenant/mini-airport',
+      ];
+      if (aviationOnlyPrefixes.some(prefix => pathname.startsWith(prefix))) {
+        return {
+          allowed: false,
+          redirectTo: '/tenant',
+          reason: 'Akses ditolak: Fitur aviasi hanya tersedia untuk akun kategori Maskapai.',
+        };
+      }
     }
     return { allowed: true };
   }
@@ -204,8 +258,8 @@ const checkPetugasArea = (pathname: string, user: UserData): RouteAccessCheck =>
   const role = normalizeRole(user.role);
   const isMiniPetugas = role === 'petugas_mini_airport' || role === 'petugas lapangan mini airport' || Boolean(user.mini_airport_id);
 
-  // Jika petugas mini airport mengakses rute root /petugas atau rute Mozes-only (termasuk pendaratan-darurat), arahkan ke /petugas/mini-airport
-  if (isMiniPetugas && (pathname === '/petugas' || pathname === '/petugas/verifikasi-jadwal' || pathname === '/petugas/tutup-hari' || pathname === '/petugas/riwayat' || pathname === '/petugas/pendaratan-darurat')) {
+  // Jika petugas mini airport mengakses rute root /petugas atau rute Mozes-only (termasuk pendaratan-darurat & log-operasional), arahkan ke /petugas/mini-airport
+  if (isMiniPetugas && (pathname === '/petugas' || pathname === '/petugas/log-operasional' || pathname === '/petugas/verifikasi-jadwal' || pathname === '/petugas/verifikasi-perpanjangan' || pathname === '/petugas/tutup-hari' || pathname === '/petugas/riwayat' || pathname === '/petugas/pendaratan-darurat')) {
     return {
       allowed: false,
       redirectTo: '/petugas/mini-airport',
@@ -217,8 +271,8 @@ const checkPetugasArea = (pathname: string, user: UserData): RouteAccessCheck =>
 
 const checkEksekutifArea = (user: UserData): RouteAccessCheck => {
   const isEksekutif = isEksekutifRole(user.role);
-  const isAdmin = isAdminRole(user.role);
-  if (isEksekutif || isAdmin) return { allowed: true };
+  const isSuperAdmin = isSuperAdminRole(user.role);
+  if (isEksekutif || isSuperAdmin) return { allowed: true };
   return {
     allowed: false,
     redirectTo: getDefaultDashboardRoute(user),
@@ -233,6 +287,24 @@ const checkSuperAdminArea = (user: UserData): RouteAccessCheck => {
     allowed: false,
     redirectTo: getDefaultDashboardRoute(user),
     reason: 'Akses ditolak: Halaman ini khusus untuk Super Administrator.',
+  };
+};
+
+const checkBendaharaArea = (user: UserData): RouteAccessCheck => {
+  if (isBendaharaRole(user.role) || isSuperAdminRole(user.role)) return { allowed: true };
+  return {
+    allowed: false,
+    redirectTo: getDefaultDashboardRoute(user),
+    reason: 'Akses ditolak: Halaman ini khusus untuk Bendahara Penerima.',
+  };
+};
+
+const checkBapendaArea = (user: UserData): RouteAccessCheck => {
+  if (isBapendaRole(user.role) || isSuperAdminRole(user.role)) return { allowed: true };
+  return {
+    allowed: false,
+    redirectTo: getDefaultDashboardRoute(user),
+    reason: 'Akses ditolak: Halaman ini khusus untuk BAPENDA.',
   };
 };
 
@@ -268,6 +340,12 @@ export const checkRouteAccess = (
   // 3. Pengecekan per area rute
   if (pathname.startsWith('/superadmin')) {
     return checkSuperAdminArea(user);
+  }
+  if (pathname.startsWith('/bendahara')) {
+    return checkBendaharaArea(user);
+  }
+  if (pathname.startsWith('/bapenda')) {
+    return checkBapendaArea(user);
   }
   if (pathname.startsWith('/admin')) {
     return checkAdminArea(pathname, isAdmin, user);

@@ -1,4 +1,5 @@
 import React, { forwardRef } from 'react';
+import { useOfficials } from '@/hooks/useOfficials';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
@@ -73,19 +74,7 @@ export const defaultStrdDummy: StrdData = {
   bank_name: 'Bank Papua Cabang Timika'
 };
 
-const terbilang = (angka: number): string => {
-  const bilne = ["", "Satu", "Dua", "Tiga", "Empat", "Lima", "Enam", "Tujuh", "Delapan", "Sembilan", "Sepuluh", "Sebelas"];
-  if (angka < 12) return bilne[angka];
-  if (angka < 20) return terbilang(angka - 10) + " Belas";
-  if (angka < 100) return terbilang(Math.floor(angka / 10)) + " Puluh " + terbilang(angka % 10);
-  if (angka < 200) return "Seratus " + terbilang(angka - 100);
-  if (angka < 1000) return terbilang(Math.floor(angka / 100)) + " Ratus " + terbilang(angka % 100);
-  if (angka < 2000) return "Seribu " + terbilang(angka - 1000);
-  if (angka < 1000000) return terbilang(Math.floor(angka / 1000)) + " Ribu " + terbilang(angka % 1000);
-  if (angka < 1000000000) return terbilang(Math.floor(angka / 1000000)) + " Juta " + terbilang(angka % 1000000);
-  if (angka < 1000000000000) return terbilang(Math.floor(angka / 1000000000)) + " Miliar " + terbilang(angka % 1000000000);
-  return "";
-};
+import { terbilang } from '@/utils/safeFormat';
 
 const toTerbilang = (angka: number): string => {
   if (angka <= 0) return 'Nol Rupiah';
@@ -97,7 +86,16 @@ interface SuratSTRDProps {
 }
 
 export const SuratSTRD = forwardRef<HTMLDivElement, SuratSTRDProps>(({ data = defaultStrdDummy }, ref) => {
-  const d = data;
+  const { officials } = useOfficials();
+  const kadis = officials?.kepala_dinas;
+  const d: StrdData = kadis?.nama_lengkap
+    ? {
+        ...data,
+        official_title: kadis.jabatan || data.official_title,
+        official_name: kadis.nama_lengkap,
+        official_nip: kadis.nip || data.official_nip,
+      }
+    : data;
 
   // Hitung total ketetapan awal dari seluruh baris
   const totalRetribusiTerhutang = d.items.reduce((acc, curr) => acc + (Number(curr.retribusi_terhutang) || 0), 0);
@@ -114,7 +112,7 @@ export const SuratSTRD = forwardRef<HTMLDivElement, SuratSTRDProps>(({ data = de
     : Math.max(0, grandTotal - totalPaid);
   const hasPayments = totalPaid > 0 || paymentsList.length > 0;
 
-  const tglTerbitFormatted = dayjs(d.issue_date).format('DD MMMM YYYY');
+  const tglTerbitFormatted = d.issue_date ? dayjs(d.issue_date).format('DD MMMM YYYY') : '-';
 
   return (
     <div
@@ -411,7 +409,7 @@ export const SuratSTRD = forwardRef<HTMLDivElement, SuratSTRDProps>(({ data = de
                           {idx + 1}.
                         </td>
                         <td className="text-center py-0.5 px-2 font-mono" style={{ borderRight: '1px solid #000000' }}>
-                          {dayjs(pay.payment_date).format('DD/MM/YYYY')}
+                          {pay.payment_date ? dayjs(pay.payment_date).format('DD/MM/YYYY') : '-'}
                         </td>
                         <td className="py-0.5 px-2 font-mono text-[8pt]" style={{ borderRight: '1px solid #000000' }}>
                           {pay.reference_no || '-'}
@@ -526,7 +524,12 @@ export const SuratSTRD = forwardRef<HTMLDivElement, SuratSTRDProps>(({ data = de
                 Kabupaten Mimika,
               </div>
 
-              <div className="pt-10">
+              <div className={kadis?.signature_url ? 'pt-2' : 'pt-10'}>
+                {kadis?.signature_url && (
+                  <div className="h-12 flex items-center justify-center mb-1">
+                    <img src={kadis.signature_url} alt="TTD Kepala Dinas" className="max-h-12 object-contain mix-blend-multiply" />
+                  </div>
+                )}
                 <div className="font-bold underline text-[9pt] inline-block tracking-wide">
                   {d.official_name}
                 </div>

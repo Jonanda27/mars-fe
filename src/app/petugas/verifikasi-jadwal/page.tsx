@@ -9,9 +9,12 @@ import {
   AlertCircle, FileText, MessageSquare
 } from 'lucide-react';
 import { flightScheduleService } from '@/services/flightScheduleService';
+import { rentalService } from '@/services/rentalService';
 import { FlightSchedule } from '@/types/flightSchedule';
+import { RentalApplication } from '@/types/rental';
 import { JadwalVerifikasiModal } from '../components/JadwalVerifikasiModal';
 import { KirimWhatsAppModal } from '../components/KirimWhatsAppModal';
+import { ReviewExtensionModal } from '@/app/admin/permohonan/components/ReviewExtensionModal';
 import StatusBadge from '@/components/StatusBadge';
 import dayjs from 'dayjs';
 import toast from 'react-hot-toast';
@@ -27,6 +30,8 @@ export default function PetugasVerifikasiJadwalPage() {
   // Modal state
   const [selectedSchedule, setSelectedSchedule] = useState<FlightSchedule | null>(null);
   const [selectedScheduleForWhatsApp, setSelectedScheduleForWhatsApp] = useState<FlightSchedule | null>(null);
+  const [pendingExtensions, setPendingExtensions] = useState<RentalApplication[]>([]);
+  const [selectedExtensionApp, setSelectedExtensionApp] = useState<RentalApplication | null>(null);
 
   useEffect(() => {
     fetchSchedules();
@@ -35,8 +40,12 @@ export default function PetugasVerifikasiJadwalPage() {
   const fetchSchedules = async () => {
     try {
       setIsLoading(true);
-      const data = await flightScheduleService.getAllSchedules();
+      const [data, extData] = await Promise.all([
+        flightScheduleService.getAllSchedules(),
+        rentalService.getPendingExtensions().catch(() => [])
+      ]);
       setSchedules(data || []);
+      setPendingExtensions(extData || []);
     } catch (error) {
       console.error(error);
       toast.error('Gagal memuat daftar jadwal penerbangan');
@@ -45,29 +54,33 @@ export default function PetugasVerifikasiJadwalPage() {
     }
   };
 
-  const pendingCount = schedules.filter(s => s.status === 'Menunggu Verifikasi Petugas').length;
-  const approvedCount = schedules.filter(s => s.status === 'Disetujui').length;
-  const rejectedCount = schedules.filter(s => s.status === 'Ditolak').length;
-  const checkedInCount = schedules.filter(s => s.status === 'Checked-In').length;
-
-  const filteredSchedules = schedules.filter(s => {
-    // Pastikan hanya jadwal Bandara Mozes Kilangin (Hanggar / Apron) dan bukan Mini Airport
+  // Pastikan hanya jadwal Bandara Mozes Kilangin (Hanggar / Apron) dan bukan Mini Airport
+  const mozesSchedules = schedules.filter(s => {
     const loc = (s.parking_location || '').toLowerCase();
     const purpose = (s.purpose || '').toLowerCase();
-    if (
-      loc.includes('stand') || 
-      loc.includes('mini') || 
-      loc.includes('airstrip') || 
+    return !(
+      loc.includes('stand') ||
+      loc.includes('mini') ||
+      loc.includes('airstrip') ||
       purpose.includes('mini airport') ||
       purpose.includes('perintis')
-    ) {
-      return false;
-    }
+    );
+  });
 
+  const pendingCount = mozesSchedules.filter(s => s.status === 'Menunggu Verifikasi Petugas').length;
+  const approvedCount = mozesSchedules.filter(s => s.status === 'Disetujui').length;
+  const rejectedCount = mozesSchedules.filter(s => s.status === 'Ditolak').length;
+  const checkedInCount = mozesSchedules.filter(s => s.status === 'Checked-In').length;
+
+  const filteredSchedules = mozesSchedules.filter(s => {
     // Status Filter
     if (statusFilter !== 'ALL') {
       if (statusFilter === 'Checked-Out') {
         if (s.status !== 'Checked-Out' && s.status !== 'Selesai' && s.status !== 'Completed') {
+          return false;
+        }
+      } else if (statusFilter === 'Cancelled') {
+        if (s.status !== 'Cancelled') {
           return false;
         }
       } else if (s.status !== statusFilter) {
@@ -119,7 +132,7 @@ export default function PetugasVerifikasiJadwalPage() {
           <div className="p-3 flex flex-col justify-center flex-1">
             <span className="uppercase text-[11px] text-[#777] font-bold tracking-wider">Total Pengajuan</span>
             <span className="text-[18px] font-bold text-[#333] font-mono leading-tight mt-0.5">
-              {schedules.length} <span className="text-xs font-sans text-slate-500 font-normal">Jadwal</span>
+              {mozesSchedules.length} <span className="text-xs font-sans text-slate-500 font-normal">Jadwal</span>
             </span>
             <span className="text-[11px] text-[#3c8dbc] font-bold mt-1">
               Semua Pengajuan
@@ -231,6 +244,7 @@ export default function PetugasVerifikasiJadwalPage() {
               <option value="Checked-In">Checked-In</option>
               <option value="Checked-Out">Checked-Out</option>
               <option value="Ditolak">Ditolak</option>
+              <option value="Cancelled">Dibatalkan</option>
             </select>
 
             {/* Refresh Button */}
@@ -246,7 +260,70 @@ export default function PetugasVerifikasiJadwalPage() {
 
         {/* Schedule Table */}
         <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left">
+          {/* Mobile Card View */}
+          {!isLoading && filteredSchedules.length > 0 && (
+            <div className="md:hidden divide-y divide-slate-200">
+              {filteredSchedules.map((schedule) => (
+                <div key={schedule.id} className="p-3.5 space-y-2.5 bg-white">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <span className="font-mono font-bold text-[11px] text-[#3c8dbc] block">
+                        {schedule.schedule_number}
+                      </span>
+                      <div className="font-black text-slate-800 font-mono text-sm flex items-center gap-1">
+                        <Plane className="w-3.5 h-3.5 text-[#3c8dbc]" />
+                        {schedule.registration_number}
+                      </div>
+                      <p className="text-xs font-semibold text-slate-700 mt-0.5">
+                        {schedule.tenant?.nama_perusahaan || '-'}
+                      </p>
+                    </div>
+                    <StatusBadge status={schedule.status} />
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] text-slate-600 bg-slate-50 p-2 border border-slate-100">
+                    <span>
+                      {dayjs(schedule.estimated_arrival).format('DD MMM YYYY, HH:mm')} WIT
+                    </span>
+                    <span className="font-bold text-slate-700">
+                      {schedule.parking_location || 'Hanggar'}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSchedule(schedule)}
+                      className={`flex-1 py-2.5 px-3 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer ${
+                        schedule.status === 'Menunggu Verifikasi Petugas'
+                          ? 'bg-[#3c8dbc] hover:bg-[#367fa9] text-white'
+                          : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300'
+                      }`}
+                    >
+                      {schedule.status === 'Menunggu Verifikasi Petugas' ? (
+                        <>
+                          <ShieldCheck className="w-3.5 h-3.5" /> Verifikasi Jadwal
+                        </>
+                      ) : (
+                        <>
+                          <Eye className="w-3.5 h-3.5" /> Detail
+                        </>
+                      )}
+                    </button>
+                    {['Disetujui', 'Checked-In', 'Checked-Out', 'Selesai', 'Completed'].includes(schedule.status) && (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedScheduleForWhatsApp(schedule)}
+                        className="py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <MessageSquare className="w-3.5 h-3.5" /> WA
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <table className="hidden md:table w-full text-xs text-left">
             <thead className="bg-[#f8fafc] text-slate-700 font-semibold border-b border-slate-200">
               <tr>
                 <th className="px-4 py-3 w-12 text-center">No</th>
@@ -365,6 +442,55 @@ export default function PetugasVerifikasiJadwalPage() {
         </div>
       </div>
 
+      {/* Panel Verifikasi Perpanjangan Hari Pelaksanaan (Petugas Lapangan) */}
+      {pendingExtensions.length > 0 && (
+        <div className="bg-white border-t-[3px] border-amber-500 shadow-sm mt-5 overflow-hidden">
+          <div className="p-3.5 border-b border-slate-200 bg-amber-50/70 flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2">
+                <Clock className="w-4 h-4 text-amber-600" />
+                Pengajuan Perpanjangan Masa Sewa Menunggu Verifikasi Lapangan ({pendingExtensions.length})
+              </h3>
+              <p className="text-[11px] text-slate-600 mt-0.5">
+                Prioritas operasional diberikan kepada pesawat yang sudah masuk/dibongkar di Hanggar. Jika slot penuh, dapat dialihkan ke Apron.
+              </p>
+            </div>
+          </div>
+          <div className="divide-y divide-slate-100">
+            {pendingExtensions.map((ext: any) => {
+              const extReq = ext.specific_needs?.extension_request;
+              return (
+                <div key={ext.id} className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/60">
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono font-bold text-xs text-slate-800">{ext.application_number}</span>
+                      <span className="text-xs font-bold text-[#3c8dbc]">{ext.tenants?.nama_perusahaan || '-'}</span>
+                      {ext.is_physically_in_hangar && (
+                        <span className="text-[10px] font-bold uppercase px-2 py-0.5 bg-amber-100 text-amber-900 border border-amber-300">
+                          Prioritas: Sudah Masuk Hanggar
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-slate-600">
+                      Lokasi Saat Ini: <strong>{ext.assets?.nama_aset || 'Hanggar'}</strong> &bull; Perpanjangan s.d.{' '}
+                      <strong>{extReq?.requested_end_date ? dayjs(extReq.requested_end_date).format('DD MMM YYYY') : '-'}</strong>{' '}
+                      (+{extReq?.additional_days || 0} hari)
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedExtensionApp(ext)}
+                    className="px-3.5 py-2 bg-[#3c8dbc] hover:bg-[#367fa9] text-white font-bold text-xs cursor-pointer shrink-0"
+                  >
+                    Verifikasi / Alihkan ke Apron
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Modal Verifikasi */}
       {selectedSchedule && (
         <JadwalVerifikasiModal
@@ -382,6 +508,19 @@ export default function PetugasVerifikasiJadwalPage() {
         <KirimWhatsAppModal
           schedule={selectedScheduleForWhatsApp}
           onClose={() => setSelectedScheduleForWhatsApp(null)}
+        />
+      )}
+
+      {/* Modal Verifikasi Perpanjangan Hari Pelaksanaan */}
+      {selectedExtensionApp && (
+        <ReviewExtensionModal
+          isOpen={Boolean(selectedExtensionApp)}
+          application={selectedExtensionApp}
+          onClose={() => setSelectedExtensionApp(null)}
+          onSuccess={() => {
+            fetchSchedules();
+            setSelectedExtensionApp(null);
+          }}
         />
       )}
     </div>

@@ -1,4 +1,5 @@
 import React, { forwardRef } from 'react';
+import { useOfficials } from '@/hooks/useOfficials';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
@@ -100,10 +101,20 @@ interface SuratPemberitahuanProps {
 
 export const SuratPemberitahuan = forwardRef<HTMLDivElement, SuratPemberitahuanProps>(
   ({ data = defaultPemberitahuanDummy }, ref) => {
-    const d = data;
-    const tglSuratFormatted = dayjs(d.tanggal_surat).format('DD MMMM YYYY');
-    const tglSkrdFormatted = dayjs(d.skrd_date).format('DD MMMM YYYY');
-    const tglJatuhTempoFormatted = dayjs(d.due_date).format('DD MMMM YYYY');
+    const { officials } = useOfficials();
+    const kadis = officials?.kepala_dinas;
+    const d: SuratPemberitahuanData = kadis?.nama_lengkap
+      ? {
+          ...data,
+          pejabat_jabatan: kadis.jabatan || data.pejabat_jabatan,
+          pejabat_nama: kadis.nama_lengkap,
+          pejabat_pangkat: kadis.pangkat || data.pejabat_pangkat,
+          pejabat_nip: kadis.nip || data.pejabat_nip,
+        }
+      : data;
+    const tglSuratFormatted = d.tanggal_surat ? dayjs(d.tanggal_surat).format('DD MMMM YYYY') : '-';
+    const tglSkrdFormatted = d.skrd_date ? dayjs(d.skrd_date).format('DD MMMM YYYY') : '-';
+    const tglJatuhTempoFormatted = d.due_date ? dayjs(d.due_date).format('DD MMMM YYYY') : '-';
     
     // QR Code data untuk verifikasi dokumen resmi naskah dinas
     const qrData = encodeURIComponent(`MARS-PEMBERITAHUAN:${d.nomor_surat}|${d.skrd_number}|${d.tenant_name}|${d.amount}`);
@@ -358,8 +369,12 @@ export const SuratPemberitahuan = forwardRef<HTMLDivElement, SuratPemberitahuanP
               KEPALA DINAS PERHUBUNGAN<br />KABUPATEN MIMIKA
             </p>
             {/* Ruang TTD */}
-            <div className="h-8 flex items-center justify-center">
-              <span className="text-[7.5pt] italic text-neutral-400 font-sans">[ Tanda Tangan &amp; Cap Dinas ]</span>
+            <div className={kadis?.signature_url ? 'h-12 flex items-center justify-center my-0.5' : 'h-8 flex items-center justify-center'}>
+              {kadis?.signature_url ? (
+                <img src={kadis.signature_url} alt="TTD Kepala Dinas" className="max-h-12 object-contain mix-blend-multiply" />
+              ) : (
+                <span className="text-[7.5pt] italic text-neutral-400 font-sans">[ Tanda Tangan &amp; Cap Dinas ]</span>
+              )}
             </div>
             <p className="m-0 font-bold underline text-[9.5pt] uppercase">
               {d.pejabat_nama}

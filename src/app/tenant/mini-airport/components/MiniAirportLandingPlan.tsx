@@ -292,7 +292,7 @@ export const MiniAirportLandingPlan: React.FC<MiniAirportLandingPlanProps> = ({
                       </p>
                       <div className="pt-1">
                         <a
-                          href="/tenant/aircraft"
+                          href="/tenant/pesawat"
                           className="inline-flex items-center gap-1 text-[11px] text-[#3c8dbc] hover:underline font-semibold"
                         >
                           <Plane className="w-3.5 h-3.5" />

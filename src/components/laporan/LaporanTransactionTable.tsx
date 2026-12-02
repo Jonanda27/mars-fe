@@ -108,10 +108,10 @@ export const LaporanTransactionTable: React.FC<LaporanTransactionTableProps> = (
                     {inv.asset_name}
                   </td>
                   <td className="p-3 text-slate-600 text-[11px]">
-                    {dayjs(inv.created_at).format('DD/MM/YYYY')}
+                    {inv.created_at ? dayjs(inv.created_at).format('DD/MM/YYYY') : '-'}
                   </td>
                   <td className="p-3 text-slate-600 text-[11px]">
-                    {dayjs(inv.due_date).format('DD/MM/YYYY')}
+                    {inv.due_date ? dayjs(inv.due_date).format('DD/MM/YYYY') : '-'}
                   </td>
                   <td className="p-3 text-right font-mono text-slate-700">
                     {formatRupiah(inv.amount)}

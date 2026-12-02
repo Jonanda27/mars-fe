@@ -6,9 +6,13 @@ import { DinasDashboardData } from '@/services/dashboardService';
 
 interface DinasRevenueBreakdownCardProps {
   readonly revenueBreakdown: DinasDashboardData['revenue_breakdown'];
+  readonly laporanHref?: string;
 }
 
-export const DinasRevenueBreakdownCard: React.FC<DinasRevenueBreakdownCardProps> = ({ revenueBreakdown }) => {
+export const DinasRevenueBreakdownCard: React.FC<DinasRevenueBreakdownCardProps> = ({
+  revenueBreakdown,
+  laporanHref = '/dinas/laporan',
+}) => {
   return (
     <div className="flex flex-col gap-4">
       {/* Card C: Komposisi Realisasi PAD per Objek Retribusi */}
@@ -101,7 +105,7 @@ export const DinasRevenueBreakdownCard: React.FC<DinasRevenueBreakdownCardProps>
 
           <div className="pt-3 border-t border-slate-100 flex justify-between items-center text-xs">
             <span className="text-slate-500">Laporan Resmi Kasda:</span>
-            <Link href="/dinas/laporan" className="text-[#3c8dbc] font-bold hover:underline">
+            <Link href={laporanHref} className="text-[#3c8dbc] font-bold hover:underline">
               Buku Kas &amp; Cetak PDF &rarr;
             </Link>
           </div>

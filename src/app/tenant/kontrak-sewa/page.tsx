@@ -337,22 +337,13 @@ export default function TenantKontrakSewaPage() {
                 )}
 
                 {(contract.status === 'Aktif' || contract.status === 'Active') && (
-                  <>
-                    <button 
-                      type="button"
-                      onClick={() => setSelectedContract(contract)}
-                      className="w-full text-center px-4 py-2 bg-slate-800 text-white rounded-none text-xs font-bold hover:bg-slate-900 transition cursor-pointer shadow-xs"
-                    >
-                      Lihat Dokumen PKS
-                    </button>
-                    <button 
-                      type="button"
-                      onClick={() => router.push(`/tenant/permohonan/buat?extend_from=${contract.id}`)}
-                      className="w-full text-center px-4 py-2 bg-[#3c8dbc] text-white rounded-none text-xs font-bold hover:bg-[#367fa9] transition cursor-pointer shadow-xs"
-                    >
-                      Perpanjang Sewa
-                    </button>
-                  </>
+                  <button 
+                    type="button"
+                    onClick={() => setSelectedContract(contract)}
+                    className="w-full text-center px-4 py-2 bg-slate-800 text-white rounded-none text-xs font-bold hover:bg-slate-900 transition cursor-pointer shadow-xs"
+                  >
+                    Lihat Dokumen PKS
+                  </button>
                 )}
               </div>
             </div>

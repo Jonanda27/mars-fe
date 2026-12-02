@@ -65,7 +65,7 @@ export const LaporanKPICards: React.FC<LaporanKPICardsProps> = ({ reportData, us
                 {formatRupiah(summary.total_realisasi_kas_masuk)}
               </div>
               <p className="text-[11px] text-slate-500 mt-1">
-                {reportData?.invoices.filter(i => (i.status || '').toUpperCase() === 'PAID').length || 0} SKRD Telah Disetor &amp; Lunas
+                {reportData?.invoices.filter(i => ['PAID', 'LUNAS'].includes((i.status || '').toUpperCase())).length || 0} SKRD Telah Disetor &amp; Lunas
               </p>
             </div>
             <div className="p-2.5 bg-blue-50 text-[#3c8dbc] rounded-none">

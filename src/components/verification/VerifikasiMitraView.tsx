@@ -10,6 +10,7 @@ import { TenantTable } from '@/app/admin/verifikasi/components/TenantTable';
 import { TenantDetailModal } from '@/app/admin/verifikasi/components/TenantDetailModal';
 import { RejectReasonModal } from '@/app/admin/verifikasi/components/RejectReasonModal';
 import { isAdminRole } from '@/utils/routeGuard';
+import { useConfirmDialog } from '@/components/ConfirmModal';
 
 export interface VerifikasiMitraViewProps {
   portalType: 'admin' | 'dinas';
@@ -22,6 +23,7 @@ export default function VerifikasiMitraView({
   portalSubtitle,
   breadcrumbTitle = 'Verifikasi Mitra',
 }: Readonly<VerifikasiMitraViewProps>) {
+  const { askConfirm, confirmDialog } = useConfirmDialog();
   const [tenants, setTenants] = useState<Tenant[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -66,7 +68,13 @@ export default function VerifikasiMitraView({
   };
 
   const handleVerify = async (id: number) => {
-    if (!confirm('Apakah Anda yakin ingin memverifikasi legalitas mitra ini?')) return;
+    const confirmed = await askConfirm({
+      title: 'Verifikasi Legalitas Mitra',
+      message: 'Apakah Anda yakin ingin memverifikasi legalitas mitra ini?',
+      confirmText: 'Ya, Verifikasi',
+      variant: 'success',
+    });
+    if (!confirmed) return;
     try {
       await tenantService.verifyTenant(id, 'Verified');
       toast.success('Legalitas mitra berhasil diverifikasi!');
@@ -165,6 +173,7 @@ export default function VerifikasiMitraView({
         onReasonChange={setRejectReason}
         onSubmit={submitReject}
       />
+      {confirmDialog}
     </div>
   );
 }

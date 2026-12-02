@@ -39,7 +39,7 @@ export default function EditTarifPage({ params }: { params: Promise<{ id: string
         jenis_layanan: data.jenis_layanan,
         objek: data.objek,
         satuan: data.satuan,
-        tarif: data.tarif.toString(),
+        tarif: data.tarif != null ? data.tarif.toString() : '',
         dasar_hukum: data.dasar_hukum || '',
         valid_from: data.valid_from ? new Date(data.valid_from).toISOString().split('T')[0] : '',
         valid_to: data.valid_to ? new Date(data.valid_to).toISOString().split('T')[0] : '',
@@ -63,12 +63,23 @@ export default function EditTarifPage({ params }: { params: Promise<{ id: string
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    const parsedTarif = Number.parseFloat(formData.tarif);
+    if (Number.isNaN(parsedTarif) || parsedTarif <= 0) {
+      setError('Nominal tarif harus berupa angka lebih dari 0.');
+      return;
+    }
+    if (formData.valid_from && formData.valid_to && new Date(formData.valid_to) < new Date(formData.valid_from)) {
+      setError('Tanggal berakhir (valid_to) tidak boleh lebih awal dari tanggal mulai (valid_from).');
+      return;
+    }
+
     setLoading(true);
 
     try {
       const payload = {
         ...formData,
-        tarif: parseFloat(formData.tarif),
+        tarif: parsedTarif,
         valid_from: formData.valid_from ? new Date(formData.valid_from).toISOString() : undefined,
         valid_to: formData.valid_to ? new Date(formData.valid_to).toISOString() : undefined,
       };

@@ -60,7 +60,15 @@ export const contractService = {
     return response.data;
   },
 
-  approveContractByKadis: async (id: number): Promise<any> => {
+  approveContractByKadis: async (id: number, signedFile?: File | null): Promise<any> => {
+    if (signedFile) {
+      const formData = new FormData();
+      formData.append('signed_file', signedFile);
+      const response = await api.patch(`/contracts/${id}/approve-kadis`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      return response.data;
+    }
     const response = await api.patch(`/contracts/${id}/approve-kadis`);
     return response.data;
   },

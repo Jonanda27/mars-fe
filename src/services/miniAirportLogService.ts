@@ -62,6 +62,18 @@ export const miniAirportLogService = {
       headers: { 'Content-Type': 'multipart/form-data' }
     });
     return response.data.data;
+  },
+
+  createManualJpLog: async (formData: FormData) => {
+    const response = await api.post('/mini-airport-logs/manual-jp', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+    return response.data.data;
+  },
+
+  bulkImportManualJpLogs: async (records: any[]) => {
+    const response = await api.post('/mini-airport-logs/manual-jp/bulk', { records });
+    return response.data;
   }
 };
 

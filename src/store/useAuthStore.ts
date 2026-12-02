@@ -14,6 +14,7 @@ interface AuthState {
   logout: () => void;
   registerTenant: (data: RegisterTenantPayload) => Promise<void>;
   syncUser: () => Promise<void>;
+  setUser: (user: UserData) => void;
   resetState: () => void;
 }
 
@@ -65,12 +66,8 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
   },
 
-  logout: async () => {
-    try {
-      await authService.logout();
-    } catch (e) {
-      console.error(e);
-    }
+  logout: () => {
+    authService.logout().catch((e) => console.error(e));
     if (typeof window !== 'undefined') {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
@@ -122,6 +119,13 @@ export const useAuthStore = create<AuthState>((set) => ({
         set({ isAuthReady: true });
       }
     }
+  },
+
+  setUser: (user: UserData) => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('user', JSON.stringify(user));
+    }
+    set({ user });
   },
 
   resetState: () => set({ isLoading: false, error: null, registerSuccess: false }),

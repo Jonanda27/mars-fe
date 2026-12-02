@@ -8,6 +8,7 @@ import {
 import { RentalApplication } from '../../../../types/rental';
 import { formatDate } from '../../../../utils/date';
 import StatusBadge from '../../../../components/StatusBadge';
+import { safeJsonParse } from '../../../../utils/safeFormat';
 import dayjs from 'dayjs';
 
 interface PeriodHistoryModalProps {
@@ -23,9 +24,7 @@ export const PeriodHistoryModal: React.FC<PeriodHistoryModalProps> = ({
 }) => {
   if (!isOpen || !application) return null;
 
-  const spec = typeof application.specific_needs === 'string'
-    ? JSON.parse(application.specific_needs)
-    : (application.specific_needs || {});
+  const spec = safeJsonParse<Record<string, any>>(application.specific_needs, {});
   
   const extReq = spec?.extension_request;
   const history = Array.isArray(spec?.extension_history) ? spec.extension_history : [];

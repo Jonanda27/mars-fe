@@ -2,7 +2,9 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import { invoiceService } from '@/services/invoiceService';
+import { useAuthStore } from '@/store/useAuthStore';
 import { Invoice } from '@/types/invoice';
+import { safeJsonParse } from '@/utils/safeFormat';
 import { 
   Banknote, AlertTriangle, Building2, Plane, Compass, Loader2, Sparkles, HelpCircle 
 } from 'lucide-react';
@@ -19,6 +21,8 @@ import { WarningDocModal } from '@/components/tagihan/modals/WarningDocModal';
 import { InvoiceWarning } from '@/types/invoice';
 
 export default function TenantTagihanPage() {
+  const { user } = useAuthStore();
+  const isUmum = user?.jenis_tenant === 'Umum';
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isPaying, setIsPaying] = useState(false);
@@ -27,8 +31,16 @@ export default function TenantTagihanPage() {
   const [tutorialOpen, setTutorialOpen] = useState(false);
   
   // Filter state
-  const [serviceFilter, setServiceFilter] = useState<'ALL' | 'HANGGAR' | 'RUANGAN' | 'MINI_AIRPORT' | 'DENDA'>('ALL');
+  const [serviceFilter, setServiceFilter] = useState<'ALL' | 'HANGGAR' | 'RUANGAN' | 'MINI_AIRPORT' | 'DENDA'>(
+    user?.jenis_tenant === 'Umum' ? 'RUANGAN' : 'ALL'
+  );
   const [searchTerm, setSearchTerm] = useState('');
+
+  useEffect(() => {
+    if (isUmum) {
+      setServiceFilter((prev) => (prev === 'HANGGAR' || prev === 'MINI_AIRPORT' || prev === 'ALL' ? 'RUANGAN' : prev));
+    }
+  }, [isUmum]);
 
   // Payment Modal state
   const [showUploadModal, setShowUploadModal] = useState(false);
@@ -69,19 +81,20 @@ export default function TenantTagihanPage() {
   }, [fetchInvoices]);
 
   const isInvoiceDenda = (invoice: Invoice) => {
+    const det = safeJsonParse<any>(invoice.details, {});
     return Boolean(
       invoice.invoice_type === 'SKRD Denda' ||
       invoice.invoice_number?.includes('DND') ||
-      invoice.details?.type === 'PENALTY_INVOICE'
+      (!Array.isArray(det) && det?.type === 'PENALTY_INVOICE')
     );
   };
 
   const isInvoiceMiniAirport = (invoice: Invoice) => {
+    const det = safeJsonParse<any>(invoice.details, {});
     return Boolean(
       invoice.invoice_type === 'Mini Airport' ||
       invoice.invoice_number?.includes('MAP') ||
-      invoice.details?.type === 'MINI_AIRPORT_LANDING' ||
-      invoice.details?.airport_code
+      (!Array.isArray(det) && (det?.type === 'MINI_AIRPORT_LANDING' || det?.airport_code))
     );
   };
 
@@ -165,8 +178,9 @@ export default function TenantTagihanPage() {
       const matchInvNum = (inv.invoice_number || '').toLowerCase().includes(q);
       const matchContract = (inv.contracts?.contract_number || '').toLowerCase().includes(q);
       const matchAsset = (inv.contracts?.assets?.nama_aset || '').toLowerCase().includes(q);
-      const matchRefNote = (inv.details?.reference_note || '').toLowerCase().includes(q);
-      const matchDetails = Array.isArray(inv.details) ? inv.details.some((d: any) => 
+      const det = safeJsonParse<any>(inv.details, {});
+      const matchRefNote = (!Array.isArray(det) ? (det?.reference_note || '') : '').toLowerCase().includes(q);
+      const matchDetails = Array.isArray(det) ? det.some((d: any) => 
         (d.registration_number || '').toLowerCase().includes(q) ||
         (d.aircraft_type || '').toLowerCase().includes(q)
       ) : false;
@@ -180,21 +194,21 @@ export default function TenantTagihanPage() {
       return (
         <div className="flex flex-col justify-center items-center h-64 text-slate-500">
           <Loader2 className="w-8 h-8 animate-spin text-[#3c8dbc] mb-2" /> 
-          <span className="font-medium text-sm">Memuat data tagihan e-SKRD...</span>
+          <span className="font-medium text-xs sm:text-sm">Memuat data tagihan e-SKRD...</span>
         </div>
       );
     }
 
     if (filteredInvoices.length === 0) {
       return (
-        <div className="flex flex-col items-center justify-center py-16 text-slate-500 bg-white border border-slate-200 shadow-2xs">
-          <Banknote className="w-12 h-12 text-slate-300 mb-3" />
-          <h3 className="text-sm font-bold text-slate-700">Tidak Ada Tagihan Ditemukan</h3>
-          <p className="text-xs text-slate-500 mt-1">
+        <div className="flex flex-col items-center justify-center py-12 sm:py-16 text-slate-500 bg-white border border-slate-200 shadow-2xs px-4 text-center">
+          <Banknote className="w-10 h-10 sm:w-12 sm:h-12 text-slate-300 mb-3" />
+          <h3 className="text-xs sm:text-sm font-bold text-slate-700">Tidak Ada Tagihan Ditemukan</h3>
+          <p className="text-[11px] sm:text-xs text-slate-500 mt-1 max-w-md">
             {searchTerm 
               ? 'Tidak ada tagihan yang cocok dengan kata kunci pencarian.'
               : serviceFilter !== 'ALL'
-              ? `Tidak ada tagihan untuk kategori ${serviceFilter === 'HANGGAR' ? 'Sewa Hanggar' : serviceFilter === 'RUANGAN' ? 'Sewa Ruangan' : 'SKRD Denda'}.`
+              ? `Tidak ada tagihan untuk kategori ${serviceFilter === 'HANGGAR' ? 'Sewa Hanggar' : serviceFilter === 'RUANGAN' ? 'Sewa Ruangan' : serviceFilter === 'MINI_AIRPORT' ? 'Mini Airport' : 'SKRD Denda'}.`
               : 'Anda belum memiliki tagihan SKRD saat ini.'}
           </p>
         </div>
@@ -215,8 +229,9 @@ export default function TenantTagihanPage() {
         groupTitle = 'Tagihan Denda Keterlambatan Retribusi Daerah (4.1.4.01.01)';
         groupType = 'denda';
       } else if (isMiniAirport) {
-        const aptName = invoice.details?.airport_name || 'Mini Airport Perintis';
-        groupKey = `MINI_AIRPORT_${invoice.details?.airport_code || 'GENERIC'}`;
+        const det = safeJsonParse<any>(invoice.details, {});
+        const aptName = (!Array.isArray(det) && det?.airport_name) || 'Mini Airport Perintis';
+        groupKey = `MINI_AIRPORT_${(!Array.isArray(det) && det?.airport_code) || 'GENERIC'}`;
         groupTitle = `Retribusi Pelayanan & Pendaratan ${aptName}`;
         groupType = 'mini_airport';
       } else if (invoice.contracts?.contract_number) {
@@ -253,7 +268,7 @@ export default function TenantTagihanPage() {
     }, {} as Record<string, { title: string; groupType: 'denda' | 'room' | 'mini_airport' | 'hanggar'; invoices: Invoice[] }>);
 
     return (
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         {Object.entries(groupedInvoices).map(([groupKey, group]) => {
           const isDendaGroup = group.groupType === 'denda';
           const isRoomGroup = group.groupType === 'room';
@@ -262,7 +277,7 @@ export default function TenantTagihanPage() {
           return (
             <div key={groupKey} className="bg-white border border-slate-200 shadow-2xs overflow-hidden">
               {/* Group Header */}
-              <div className={`px-4 py-3 border-b flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 ${
+              <div className={`px-3 sm:px-4 py-2.5 sm:py-3 border-b flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 ${
                 isDendaGroup
                   ? 'bg-red-50/80 border-red-200'
                   : isMiniAirportGroup
@@ -271,25 +286,25 @@ export default function TenantTagihanPage() {
                   ? 'bg-emerald-50/70 border-emerald-200' 
                   : 'bg-blue-50/70 border-blue-200'
               }`}>
-                <div className="font-bold text-xs sm:text-sm flex items-center gap-2">
+                <div className="font-bold text-xs sm:text-sm flex items-start sm:items-center gap-2 min-w-0">
                   {isDendaGroup ? (
-                    <div className="p-1 bg-red-600 text-white rounded-none">
-                      <AlertTriangle className="w-4 h-4" />
+                    <div className="p-1 bg-red-600 text-white rounded-none shrink-0 mt-0.5 sm:mt-0">
+                      <AlertTriangle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     </div>
                   ) : isMiniAirportGroup ? (
-                    <div className="p-1 bg-amber-600 text-white rounded-none">
-                      <Compass className="w-4 h-4" />
+                    <div className="p-1 bg-amber-600 text-white rounded-none shrink-0 mt-0.5 sm:mt-0">
+                      <Compass className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     </div>
                   ) : isRoomGroup ? (
-                    <div className="p-1 bg-emerald-600 text-white rounded-none">
-                      <Building2 className="w-4 h-4" />
+                    <div className="p-1 bg-emerald-600 text-white rounded-none shrink-0 mt-0.5 sm:mt-0">
+                      <Building2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     </div>
                   ) : (
-                    <div className="p-1 bg-[#3c8dbc] text-white rounded-none">
-                      <Plane className="w-4 h-4" />
+                    <div className="p-1 bg-[#3c8dbc] text-white rounded-none shrink-0 mt-0.5 sm:mt-0">
+                      <Plane className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     </div>
                   )}
-                  <span className={
+                  <span className={`truncate sm:whitespace-normal ${
                     isDendaGroup 
                       ? 'text-red-950' 
                       : isMiniAirportGroup
@@ -297,12 +312,12 @@ export default function TenantTagihanPage() {
                       : isRoomGroup 
                       ? 'text-emerald-950' 
                       : 'text-blue-950'
-                  }>
+                  }`}>
                     {group.title}
                   </span>
                 </div>
                 
-                <span className={`text-[11px] font-bold px-2 py-0.5 border ${
+                <span className={`text-[11px] font-bold px-2 py-0.5 border shrink-0 self-start sm:self-auto ${
                   isDendaGroup
                     ? 'bg-white text-red-800 border-red-300'
                     : isMiniAirportGroup
@@ -315,8 +330,8 @@ export default function TenantTagihanPage() {
                 </span>
               </div>
               
-              {/* Cards Grid */}
-              <div className="p-4 grid grid-cols-1 xl:grid-cols-2 gap-4 bg-slate-50/50">
+              {/* Cards Grid: 1 col on mobile and iPad, 2 cols on xl (1280px+) */}
+              <div className="p-2.5 sm:p-4 grid grid-cols-1 xl:grid-cols-2 gap-3 sm:gap-4 bg-slate-50/50">
                 {group.invoices.map((invoice) => (
                   <TenantInvoiceCard
                     key={invoice.id}
@@ -360,26 +375,26 @@ export default function TenantTagihanPage() {
   };
 
   return (
-    <div className="p-4 bg-[#ecf0f5] min-h-full space-y-4 font-sans">
+    <div className="p-3 sm:p-4 md:p-6 bg-[#ecf0f5] min-h-full space-y-3 sm:space-y-4 font-sans">
       {/* Header Halaman */}
-      <header className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-2">
+      <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2.5 sm:gap-3">
         <div>
-          <h1 className="text-[24px] font-normal text-[#333] flex items-baseline">
-            Tagihan Saya{' '}
-            <span className="text-[15px] font-light text-[#777] ml-2">Pembayaran Retribusi e-SKRD Daerah</span>
+          <h1 className="text-xl sm:text-2xl font-normal text-[#333] flex flex-wrap items-baseline gap-1.5 sm:gap-2">
+            Tagihan Saya
+            <span className="text-xs sm:text-[14px] font-light text-[#777]">Pembayaran Retribusi e-SKRD Daerah</span>
           </h1>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto justify-between sm:justify-end">
           <button
             type="button"
             onClick={() => setTutorialOpen(true)}
-            className="bg-white border border-[#3c8dbc] text-[#3c8dbc] hover:bg-blue-50 px-3 py-1.5 text-[12px] font-semibold transition-colors flex items-center rounded cursor-pointer shadow-2xs"
+            className="bg-white border border-[#3c8dbc] text-[#3c8dbc] hover:bg-blue-50 px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-[12px] font-semibold transition-colors flex items-center rounded cursor-pointer shadow-2xs"
             title="Buka panduan langkah tagihan e-SKRD"
           >
-            <HelpCircle className="w-4 h-4 mr-1.5 text-[#3c8dbc]" />
+            <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 text-[#3c8dbc]" />
             Panduan Langkah
           </button>
-          <div className="text-[12px] text-[#777] flex items-center bg-[#ecf0f5] p-2">
+          <div className="text-[11px] sm:text-[12px] text-[#777] flex items-center bg-[#ecf0f5] p-1.5 sm:p-2">
             <span className="mr-1">Tenant</span> / <span className="ml-1 font-medium">Tagihan &amp; e-SKRD</span>
           </div>
         </div>
@@ -398,14 +413,15 @@ export default function TenantTagihanPage() {
           searchTerm={searchTerm}
           setSearchTerm={setSearchTerm}
           onRefresh={fetchInvoices}
+          isUmum={isUmum}
         />
 
         {/* Invoices List */}
-        <div className="p-4 bg-slate-50/50 min-h-[400px]">
+        <div className="p-2.5 sm:p-4 bg-slate-50/50 min-h-[400px]">
           {isDummyMode && (
-            <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded text-xs text-blue-900 flex items-center justify-between gap-3 animate-in fade-in duration-200">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#3c8dbc] shrink-0" />
+            <div className="mb-3 sm:mb-4 p-2.5 sm:p-3 bg-blue-50 border border-blue-200 rounded text-xs text-blue-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 sm:gap-3 animate-in fade-in duration-200">
+              <div className="flex items-start sm:items-center gap-2">
+                <Sparkles className="w-4 h-4 text-[#3c8dbc] shrink-0 mt-0.5 sm:mt-0" />
                 <div>
                   <span className="font-bold">Mode Simulasi Panduan Tutorial:</span>
                   <span className="ml-1 text-blue-800">
@@ -416,7 +432,7 @@ export default function TenantTagihanPage() {
               <button
                 type="button"
                 onClick={() => setTutorialOpen(false)}
-                className="text-xs text-blue-700 hover:text-blue-900 font-semibold underline shrink-0 cursor-pointer"
+                className="text-xs text-blue-700 hover:text-blue-900 font-semibold underline shrink-0 cursor-pointer self-end sm:self-auto"
               >
                 Tutup Tutorial
               </button>
@@ -426,7 +442,7 @@ export default function TenantTagihanPage() {
         </div>
 
         {/* Footer info */}
-        <div className="p-3 bg-slate-50 border-t border-slate-200 text-slate-500 text-[11px] flex justify-between items-center">
+        <div className="p-2.5 sm:p-3 bg-slate-50 border-t border-slate-200 text-slate-500 text-[11px] flex flex-col sm:flex-row justify-between items-center gap-1.5 text-center sm:text-left">
           <span>
             Menampilkan {filteredInvoices.length} dari total {activeInvoices.length} SKRD
             {isDummyMode && ' (Data Simulasi Tutorial)'}

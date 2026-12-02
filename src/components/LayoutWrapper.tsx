@@ -9,9 +9,12 @@ import SuperAdminSidebar from './SuperAdminSidebar';
 import DinasSidebar from './DinasSidebar';
 import TenantSidebar from './TenantSidebar';
 import PetugasSidebar from './PetugasSidebar';
+import PetugasMobileNav from './PetugasMobileNav';
 import EksekutifSidebar from './EksekutifSidebar';
+import BendaharaSidebar from './BendaharaSidebar';
+import BapendaSidebar from './BapendaSidebar';
 import TopNavbar from './TopNavbar';
-import { checkRouteAccess, isPublicRoute, isTenantRole, isPetugasRole, isEksekutifRole, isSuperAdminRole, normalizeRole, isAdminRole } from '@/utils/routeGuard';
+import { checkRouteAccess, isPublicRoute, isTenantRole, isPetugasRole, isEksekutifRole, isSuperAdminRole, isBendaharaRole, isBapendaRole, normalizeRole, isAdminRole } from '@/utils/routeGuard';
 
 const emptySubscribe = () => () => {};
 
@@ -69,6 +72,8 @@ export default function LayoutWrapper({ children }: Readonly<{ children: React.R
 
   const userRole = normalizeRole(user?.role);
   const isSuperAdmin = isSuperAdminRole(userRole) || (pathname.startsWith('/superadmin') && !isTenantRole(userRole));
+  const isBendahara = isBendaharaRole(userRole) || (pathname.startsWith('/bendahara') && !isAdminRole(userRole) && !isSuperAdmin);
+  const isBapenda = isBapendaRole(userRole) || (pathname.startsWith('/bapenda') && !isAdminRole(userRole) && !isSuperAdmin);
   const isDinas = userRole === 'dinas' || pathname.startsWith('/dinas');
   const isAdmin = isAdminRole(userRole) && !pathname.startsWith('/dinas');
   const isEksekutif = isEksekutifRole(userRole) || (pathname.startsWith('/eksekutif') && !isAdmin && !isDinas && !isSuperAdmin);
@@ -98,6 +103,12 @@ export default function LayoutWrapper({ children }: Readonly<{ children: React.R
     if (isSuperAdmin) {
       return <SuperAdminSidebar {...commonProps} />;
     }
+    if (isBendahara) {
+      return <BendaharaSidebar {...commonProps} />;
+    }
+    if (isBapenda) {
+      return <BapendaSidebar {...commonProps} />;
+    }
     if (isDinas) {
       return <DinasSidebar {...commonProps} />;
     }
@@ -124,9 +135,10 @@ export default function LayoutWrapper({ children }: Readonly<{ children: React.R
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
         <TopNavbar onToggleSidebar={handleToggleSidebar} />
-        <main className="flex-1 overflow-auto">
+        <main className={`flex-1 overflow-auto ${isPetugas ? 'pb-16 md:pb-0' : ''}`}>
           {children}
         </main>
+        {isPetugas && <PetugasMobileNav />}
       </div>
     </div>
   );

@@ -14,6 +14,7 @@ import { contractService } from '@/services/contractService';
 import { invoiceService } from '@/services/invoiceService';
 import { formatRupiah } from '@/utils/formatCurrency';
 import StatusBadge from '@/components/StatusBadge';
+import { AdminDashboardHeader } from './AdminDashboardHeader';
 import dayjs from 'dayjs';
 import toast from 'react-hot-toast';
 
@@ -152,32 +153,17 @@ export const MiniAirportDashboardView: React.FC<MiniAirportDashboardViewProps> =
   }
 
   return (
-    <div className="p-4 bg-[#ecf0f5] min-h-full flex flex-col gap-4 font-sans">
-      {/* Header Dashboard (Persis Mozes Kilangin) */}
-      <header className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-2">
-        <div>
-          <h1 className="text-[20px] font-normal text-[#333] uppercase flex items-center gap-2">
-            Dashboard Operasional &amp; Perizinan Mini Airport
-          </h1>
-          <p className="text-[12px] text-[#777] mt-0.5">
-            Monitoring Utilisasi Stand Apron, Slot Pendaratan Perintis &amp; Retribusi Daerah {airportName} ({airportCode})
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={fetchDashboardData}
-            title="Refresh Data"
-            className="p-1.5 bg-white border border-[#d2d6de] hover:bg-slate-50 text-slate-600 transition-colors shadow-2xs rounded-none flex items-center gap-1 text-xs font-bold cursor-pointer"
-          >
-            <RefreshCw className="w-3.5 h-3.5 text-[#3c8dbc]" /> Refresh
-          </button>
-          <div className="text-[12px] text-[#777] flex items-center bg-[#ecf0f5] p-2">
-            <span className="mr-1">Admin Mini Airport</span> / <span className="ml-1 font-medium">Dashboard</span>
-          </div>
-        </div>
-      </header>
+    <div className="bg-[#ecf0f5] min-h-full flex flex-col font-sans">
+      {/* Full-Bleed Mini Airport Hero Header */}
+      <AdminDashboardHeader
+        user={user}
+        isLoading={isLoading}
+        onRefresh={fetchDashboardData}
+      />
 
-      {/* Baris 1: 4 KPI Cards (AdminLTE Flat Style with Top Border) */}
+      {/* Konten Dashboard Mini Airport */}
+      <div className="p-3 sm:p-4 lg:px-6 flex flex-col gap-4">
+        {/* Baris 1: 4 KPI Cards (AdminLTE Flat Style with Top Border) */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* KPI 1: Realisasi Retribusi */}
         <div className="bg-white border-t-[3px] border-[#3c8dbc] shadow-sm flex items-stretch">
@@ -659,6 +645,7 @@ export const MiniAirportDashboardView: React.FC<MiniAirportDashboardViewProps> =
 
         </div>
 
+      </div>
       </div>
     </div>
   );

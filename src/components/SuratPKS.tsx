@@ -1,5 +1,6 @@
 import React, { forwardRef } from 'react';
 import { Contract } from '@/types/contract';
+import { useOfficials } from '@/hooks/useOfficials';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 import { formatRupiah } from '@/utils/formatCurrency';
@@ -11,7 +12,10 @@ interface SuratPKSProps {
 }
 
 const SuratPKS = forwardRef<HTMLDivElement, SuratPKSProps>(({ contract }, ref) => {
-  const tanggalHariIni = dayjs(contract.created_at).format('DD MMMM YYYY');
+  const { officials } = useOfficials();
+  const upbuOfficial = officials?.kepala_upbu;
+  const adminSig = contract.admin_signature || upbuOfficial?.signature_url;
+  const tanggalHariIni = contract.created_at ? dayjs(contract.created_at).format('DD MMMM YYYY') : '-';
   
   return (
     <div 
@@ -46,12 +50,12 @@ const SuratPKS = forwardRef<HTMLDivElement, SuratPKSProps>(({ contract }, ref) =
               <tr>
                 <td style={{ width: '200px', verticalAlign: 'top', paddingLeft: '20px' }}>Nama</td>
                 <td style={{ width: '20px', verticalAlign: 'top' }}>:</td>
-                <td style={{ verticalAlign: 'top' }}>Asep Soekarna, S.Si.T.</td>
+                <td style={{ verticalAlign: 'top' }}>{upbuOfficial?.nama_lengkap || 'Asep Soekarna, S.Si.T.'}</td>
               </tr>
               <tr>
                 <td style={{ verticalAlign: 'top', paddingLeft: '20px' }}>Jabatan</td>
                 <td style={{ verticalAlign: 'top' }}>:</td>
-                <td style={{ verticalAlign: 'top' }}>Kepala Kantor UPBU Mozes Kilangin</td>
+                <td style={{ verticalAlign: 'top' }}>{upbuOfficial?.jabatan || 'Kepala Kantor UPBU Mozes Kilangin'}</td>
               </tr>
               <tr>
                 <td style={{ verticalAlign: 'top', paddingLeft: '20px' }}>Alamat Instansi</td>
@@ -103,7 +107,7 @@ const SuratPKS = forwardRef<HTMLDivElement, SuratPKSProps>(({ contract }, ref) =
         <div style={{ textAlign: 'justify', marginBottom: '20px' }}>
           <h4 style={{ textAlign: 'center', marginBottom: '10px', fontWeight: 'bold' }}>PASAL 1</h4>
           <p>
-            Dalam kerjasama ini Pihak Pertama akan menyewakan aset berupa <strong>{contract.assets?.nama_aset} (Kode: {contract.assets?.kode_aset})</strong> seluas <strong>{contract.luas || contract.assets?.luas} m²</strong> kepada Pihak Kedua dengan tujuan untuk {contract.jenis_pemanfaatan || 'operasional penerbangan/bandara'}. Masa sewa berlaku selama periode yang dihitung mulai tanggal <strong>{dayjs(contract.start_date).format('DD MMMM YYYY')}</strong> sampai dengan tanggal <strong>{dayjs(contract.end_date).format('DD MMMM YYYY')}</strong>.
+            Dalam kerjasama ini Pihak Pertama akan menyewakan aset berupa <strong>{contract.assets?.nama_aset} (Kode: {contract.assets?.kode_aset})</strong> seluas <strong>{contract.luas || contract.assets?.luas} m²</strong> kepada Pihak Kedua dengan tujuan untuk {contract.jenis_pemanfaatan || 'operasional penerbangan/bandara'}. Masa sewa berlaku selama periode yang dihitung mulai tanggal <strong>{contract.start_date ? dayjs(contract.start_date).format('DD MMMM YYYY') : '-'}</strong> sampai dengan tanggal <strong>{contract.end_date ? dayjs(contract.end_date).format('DD MMMM YYYY') : '-'}</strong>.
           </p>
         </div>
 
@@ -128,7 +132,7 @@ const SuratPKS = forwardRef<HTMLDivElement, SuratPKSProps>(({ contract }, ref) =
         </div>
 
         <div style={{ textAlign: 'right', marginBottom: '20px', paddingRight: '20px' }}>
-          <p>................., {tanggalHariIni}</p>
+          <p>Timika, {tanggalHariIni}</p>
         </div>
 
         <div style={{ textAlign: 'center' }}>
@@ -138,20 +142,38 @@ const SuratPKS = forwardRef<HTMLDivElement, SuratPKSProps>(({ contract }, ref) =
                 <td style={{ width: '50%', verticalAlign: 'top' }}>
                   <p style={{ marginBottom: '10px' }}>Pihak Pertama,</p>
                   <div style={{ height: '80px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '10px' }}>
-                    {contract.admin_signature ? (
-                      <img src={contract.admin_signature} alt="TTE Admin" style={{ height: '80px', objectFit: 'contain' }} />
+                    {adminSig ? (
+                      /^(data:image\/|https?:\/\/|\/)/i.test(adminSig) || /\.(png|jpe?g|webp|svg)$/i.test(adminSig) ? (
+                        <img src={adminSig} alt="TTE Admin" style={{ height: '80px', objectFit: 'contain' }} />
+                      ) : (
+                        <div style={{ border: '1px dashed #3c8dbc', padding: '6px 10px', fontSize: '8.5pt', color: '#1e3a5f', backgroundColor: '#f8fafc', maxWidth: '240px', lineHeight: 1.3 }}>
+                          <strong>TTE Digital Terverifikasi</strong><br />
+                          <span>{adminSig}</span>
+                        </div>
+                      )
                     ) : (
                       <span style={{ fontStyle: 'italic', color: '#ccc', fontSize: '10pt' }}>(Tanda Tangan TTE)</span>
                     )}
                   </div>
-                  <p>(..........................................)<br/>Kepala UPBU</p>
+                  <p>
+                    ({upbuOfficial?.nama_lengkap || '..........................................'})<br/>
+                    {upbuOfficial?.jabatan || 'Kepala UPBU'}
+                    {upbuOfficial?.nip && (<><br/>NIP. {upbuOfficial.nip}</>)}
+                  </p>
                 </td>
                 <td style={{ width: '50%', verticalAlign: 'top' }}>
                   <p style={{ marginBottom: '10px' }}>Pihak Kedua,</p>
                   <div style={{ height: '80px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '10px', position: 'relative' }}>
                     <div style={{ position: 'absolute', fontSize: '10pt', color: '#666', zIndex: 0 }}>(Materai 10000)</div>
                     {contract.tenant_signature && (
-                      <img src={contract.tenant_signature} alt="TTE Tenant" style={{ height: '80px', objectFit: 'contain', zIndex: 1, position: 'relative', mixBlendMode: 'multiply' }} />
+                      /^(data:image\/|https?:\/\/|\/)/i.test(contract.tenant_signature) || /\.(png|jpe?g|webp|svg)$/i.test(contract.tenant_signature) ? (
+                        <img src={contract.tenant_signature} alt="TTE Tenant" style={{ height: '80px', objectFit: 'contain', zIndex: 1, position: 'relative', mixBlendMode: 'multiply' }} />
+                      ) : (
+                        <div style={{ position: 'relative', zIndex: 1, border: '1px dashed #059669', padding: '6px 10px', fontSize: '8.5pt', color: '#064e3b', backgroundColor: 'rgba(240, 253, 244, 0.92)', maxWidth: '240px', lineHeight: 1.3 }}>
+                          <strong>Disetujui Tenant (TTE)</strong><br />
+                          <span>{contract.tenant_signature}</span>
+                        </div>
+                      )
                     )}
                   </div>
                   <p>({contract.tenants?.pic || contract.tenants?.nama_perusahaan})</p>

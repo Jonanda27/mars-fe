@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, Suspense } from 'react';
+import React, { useEffect, useState, useCallback, Suspense } from 'react';
 import dynamic from 'next/dynamic';
 import { assetService } from '@/services/assetService';
 import { Asset } from '@/types/asset';
@@ -29,11 +29,15 @@ const GisMapDynamic = dynamic(
 export default function GisDashboardPage() {
     const [assets, setAssets] = useState<Asset[]>([]);
 
-    useEffect(() => {
+    const loadAssets = useCallback(() => {
         assetService.getAssets().then(data => {
             setAssets(data);
         }).catch(console.error);
     }, []);
+
+    useEffect(() => {
+        loadAssets();
+    }, [loadAssets]);
 
     return (
         <main className="relative h-dvh w-screen overflow-hidden bg-slate-950 font-sans text-slate-800 selection:bg-blue-200 selection:text-blue-900">
@@ -41,7 +45,7 @@ export default function GisDashboardPage() {
             {/* LAYER 0: PETA GIS */}
             <div className="absolute inset-0 z-0">
                 <Suspense fallback={<div className="h-full w-full bg-slate-900" />}>
-                    <GisMapDynamic assets={assets} />
+                    <GisMapDynamic assets={assets} onAssetsUpdated={loadAssets} />
                 </Suspense>
             </div>
 

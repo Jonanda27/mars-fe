@@ -18,6 +18,7 @@ interface TenantDashboardKPICardsProps {
   readonly unpaidInvoices: Invoice[];
   readonly totalUnpaidAmount: number;
   readonly legalitasPercent?: number;
+  readonly isUmum?: boolean;
 }
 
 export const TenantDashboardKPICards: React.FC<TenantDashboardKPICardsProps> = ({
@@ -28,10 +29,11 @@ export const TenantDashboardKPICards: React.FC<TenantDashboardKPICardsProps> = (
   aircrafts,
   unpaidInvoices,
   totalUnpaidAmount,
+  isUmum = false,
 }) => {
   return (
-    /* 4 KPI Cards: 2x2 di Mobile, 4-in-a-row di Desktop */
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+    /* KPI Cards */
+    <div className={`grid grid-cols-2 ${isUmum ? 'lg:grid-cols-3' : 'lg:grid-cols-4'} gap-2.5 sm:gap-4`}>
       {/* KPI 1: Permohonan Sewa Berjalan */}
       <div className="bg-white border-t-[3px] border-[#3c8dbc] shadow-sm flex items-stretch">
         <div className="w-10 sm:w-[70px] bg-slate-50 border-r border-[#f4f4f4] flex items-center justify-center text-[#3c8dbc] shrink-0">
@@ -68,23 +70,25 @@ export const TenantDashboardKPICards: React.FC<TenantDashboardKPICardsProps> = (
         </div>
       </div>
 
-      {/* KPI 3: Armada Pesawat Terdaftar */}
-      <div className="bg-white border-t-[3px] border-[#3c8dbc] shadow-sm flex items-stretch">
-        <div className="w-10 sm:w-[70px] bg-slate-50 border-r border-[#f4f4f4] flex items-center justify-center text-[#3c8dbc] shrink-0">
-          <Plane className="w-5 h-5 sm:w-8 sm:h-8" />
+      {/* KPI 3: Armada Pesawat Terdaftar (Khusus Maskapai) */}
+      {!isUmum && (
+        <div className="bg-white border-t-[3px] border-[#3c8dbc] shadow-sm flex items-stretch">
+          <div className="w-10 sm:w-[70px] bg-slate-50 border-r border-[#f4f4f4] flex items-center justify-center text-[#3c8dbc] shrink-0">
+            <Plane className="w-5 h-5 sm:w-8 sm:h-8" />
+          </div>
+          <div className="p-2 sm:p-3 flex flex-col justify-center flex-1 min-w-0">
+            <span className="uppercase text-[9.5px] sm:text-[11px] text-[#777] font-bold tracking-wider truncate block">
+              Armada Pesawat
+            </span>
+            <span className="text-[15px] sm:text-[18px] font-bold text-[#333] font-mono leading-tight mt-0.5 truncate">
+              {aircrafts.length} Unit
+            </span>
+            <span className="text-[9.5px] sm:text-[11px] text-[#3c8dbc] font-bold mt-0.5 truncate">
+              PK-... Valid di UPBU
+            </span>
+          </div>
         </div>
-        <div className="p-2 sm:p-3 flex flex-col justify-center flex-1 min-w-0">
-          <span className="uppercase text-[9.5px] sm:text-[11px] text-[#777] font-bold tracking-wider truncate block">
-            Armada Pesawat
-          </span>
-          <span className="text-[15px] sm:text-[18px] font-bold text-[#333] font-mono leading-tight mt-0.5 truncate">
-            {aircrafts.length} Unit
-          </span>
-          <span className="text-[9.5px] sm:text-[11px] text-[#3c8dbc] font-bold mt-0.5 truncate">
-            PK-... Valid di UPBU
-          </span>
-        </div>
-      </div>
+      )}
 
       {/* KPI 4: Tagihan e-SKRD */}
       <div className="bg-white border-t-[3px] border-[#3c8dbc] shadow-sm flex items-stretch">
