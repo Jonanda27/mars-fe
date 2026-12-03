@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  turbopack: {
+    resolveAlias: {
+      html2canvas: 'html2canvas-pro',
+    },
+  },
   async redirects() {
     return [
       { source: '/penyewa', destination: '/admin/verifikasi', permanent: false },
