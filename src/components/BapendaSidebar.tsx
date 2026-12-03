@@ -19,9 +19,9 @@ export default function BapendaSidebar({
   const { user } = useAuthStore();
 
   const navItems: NavItem[] = [
-    { section: "Monitoring PAD", href: "/bapenda", label: "Pemasukan & Piutang", icon: <BarChart3 /> },
-    { section: "Pelaporan", href: "/bapenda/laporan", label: "Laporan Realisasi PAD", icon: <FileSpreadsheet /> },
-    { section: "Pengaturan", href: "/bapenda/profil", label: "Pengaturan Akun", icon: <User /> },
+    { href: "/bapenda", label: "Pemasukan & Piutang", icon: <BarChart3 /> },
+    { href: "/bapenda/laporan", label: "Laporan Realisasi PAD", icon: <FileSpreadsheet /> },
+    { href: "/bapenda/profil", label: "Pengaturan Akun", icon: <User /> },
   ];
 
   return (

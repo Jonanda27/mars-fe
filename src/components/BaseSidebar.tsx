@@ -96,7 +96,7 @@ export default function BaseSidebar({
           )}
         </div>
 
-        <div className="flex-1 overflow-y-auto overflow-x-hidden pt-3">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden pt-3 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {/* User Panel */}
           <div
             className={`flex items-center pb-4 transition-all duration-300 ${
@@ -149,14 +149,15 @@ export default function BaseSidebar({
                 isExpanded ? (
                   <li
                     key={`section-${item.section}`}
-                    className={`text-[9.5px] text-[#6d8a96] bg-[#1a2226] px-4 py-1 uppercase tracking-wider font-semibold ${
-                      idx > 0 ? 'mt-1.5' : ''
+                    className={`px-4 pb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#7fa0ae] flex items-center gap-2 ${
+                      idx > 0 ? 'mt-3 pt-3 border-t border-white/[0.07]' : 'pt-2'
                     }`}
                   >
-                    {item.section}
+                    <span className="w-1 h-1 rounded-full bg-[#3c8dbc] shrink-0" />
+                    <span className="truncate">{item.section}</span>
                   </li>
                 ) : (
-                  idx > 0 && <li key={`section-${item.section}`} className="my-1.5 border-t border-[#1a2226]" />
+                  idx > 0 && <li key={`section-${item.section}`} className="my-2 mx-3 border-t border-white/[0.08]" />
                 )
               ) : null;
 

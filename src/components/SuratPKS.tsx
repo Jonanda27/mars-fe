@@ -1,6 +1,7 @@
 import React, { forwardRef } from 'react';
 import { Contract } from '@/types/contract';
 import { useOfficials } from '@/hooks/useOfficials';
+import { OFFICIAL_DISHUB_SIGNATORIES } from '@/config/officials';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 import { formatRupiah } from '@/utils/formatCurrency';
@@ -31,7 +32,7 @@ const SuratPKS = forwardRef<HTMLDivElement, SuratPKSProps>(({ contract }, ref) =
       }}
     >
         <div style={{ position: 'absolute', top: '20mm', left: '20mm' }}>
-          <img src="/images/logo dishub .png" alt="Logo" style={{ width: '80px', height: 'auto' }} />
+          <img src="/images/logo_mimika.png" alt="Logo Kabupaten Mimika" style={{ width: '72px', height: 'auto' }} />
         </div>
 
         <div style={{ textAlign: 'center', marginBottom: '30px', marginTop: '10px' }}>
@@ -50,12 +51,12 @@ const SuratPKS = forwardRef<HTMLDivElement, SuratPKSProps>(({ contract }, ref) =
               <tr>
                 <td style={{ width: '200px', verticalAlign: 'top', paddingLeft: '20px' }}>Nama</td>
                 <td style={{ width: '20px', verticalAlign: 'top' }}>:</td>
-                <td style={{ verticalAlign: 'top' }}>{upbuOfficial?.nama_lengkap || 'Asep Soekarna, S.Si.T.'}</td>
+                <td style={{ verticalAlign: 'top' }}>{upbuOfficial?.nama_lengkap || OFFICIAL_DISHUB_SIGNATORIES.kepalaBidang.nama}</td>
               </tr>
               <tr>
                 <td style={{ verticalAlign: 'top', paddingLeft: '20px' }}>Jabatan</td>
                 <td style={{ verticalAlign: 'top' }}>:</td>
-                <td style={{ verticalAlign: 'top' }}>{upbuOfficial?.jabatan || 'Kepala Kantor UPBU Mozes Kilangin'}</td>
+                <td style={{ verticalAlign: 'top' }}>{upbuOfficial?.jabatan || OFFICIAL_DISHUB_SIGNATORIES.kepalaBidang.jabatan}</td>
               </tr>
               <tr>
                 <td style={{ verticalAlign: 'top', paddingLeft: '20px' }}>Alamat Instansi</td>

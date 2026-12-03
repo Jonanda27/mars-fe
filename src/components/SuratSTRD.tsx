@@ -1,5 +1,8 @@
 import React, { forwardRef } from 'react';
 import { useOfficials } from '@/hooks/useOfficials';
+import { KopSuratDishub } from '@/components/KopSuratDishub';
+import { OFFICIAL_DISHUB_SIGNATORIES } from '@/config/officials';
+import { OFFICIAL_BANK_ACCOUNT } from '@/config/bankAccount';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
@@ -68,10 +71,10 @@ export const defaultStrdDummy: StrdData = {
   remaining_balance: 15700000,
   city: 'Timika',
   issue_date: dayjs().format('YYYY-MM-DD'),
-  official_title: 'Kepala Dinas Perhubungan',
-  official_name: 'JANIA BASIK-BASIK, S.Sos., M.Si.',
-  official_nip: '19740510 200212 1 008',
-  bank_name: 'Bank Papua Cabang Timika'
+  official_title: OFFICIAL_DISHUB_SIGNATORIES.kepalaDinas.jabatan,
+  official_name: OFFICIAL_DISHUB_SIGNATORIES.kepalaDinas.nama,
+  official_nip: OFFICIAL_DISHUB_SIGNATORIES.kepalaDinas.nip,
+  bank_name: OFFICIAL_BANK_ACCOUNT.bankName
 };
 
 import { terbilang } from '@/utils/safeFormat';
@@ -195,28 +198,7 @@ export const SuratSTRD = forwardRef<HTMLDivElement, SuratSTRDProps>(({ data = de
               className="p-2.5 align-middle"
               style={{ width: '65%', border: '1px solid #000000' }}
             >
-              <div className="flex items-center gap-3">
-                <div className="w-16 flex-shrink-0 flex items-center justify-center">
-                  <img 
-                    src="/images/logo dishub .png" 
-                    alt="Logo Dishub Mimika" 
-                    className="w-14 h-auto object-contain"
-                  />
-                </div>
-                <div className="flex-1 text-center pr-3">
-                  <h3 className="font-bold text-[10.5pt] uppercase tracking-wide leading-tight" style={{ margin: 0 }}>
-                    PEMERINTAH KABUPATEN MIMIKA
-                  </h3>
-                  <h2 className="font-bold text-[12pt] uppercase tracking-wide leading-tight" style={{ margin: '1px 0' }}>
-                    DINAS PERHUBUNGAN
-                  </h2>
-                  <div style={{ borderBottom: '2.5px double #000000', margin: '3px 0' }}></div>
-                  <p className="text-[8pt] text-slate-800 leading-tight" style={{ margin: 0 }}>
-                    Jln. Bandara Mozes Kilangin, Timika<br />
-                    Kabupaten Mimika Tlp. (0901) 321123
-                  </p>
-                </div>
-              </div>
+              <KopSuratDishub variant="compact" />
             </td>
 
             {/* Kanan: Judul Dokumen & Jenis Retribusi */}
@@ -479,7 +461,7 @@ export const SuratSTRD = forwardRef<HTMLDivElement, SuratSTRDProps>(({ data = de
                     <tr>
                       <td className="align-top">3.</td>
                       <td>
-                        Berdasarkan Catatan Mutasi Pembayaran di atas, sisa retribusi terutang kurang dibayar sebesar <strong>Rp {remainingBalance.toLocaleString('id-ID')}</strong> wajib segera dilunasi. Sanksi administrasi bunga 1% per bulan tetap diperhitungkan atas sisa pokok terutang sesuai Pasal 21 Perbup No. 25 Tahun 2024.
+                        Berdasarkan Catatan Mutasi Pembayaran di atas, sisa retribusi terutang kurang dibayar sebesar <strong>Rp {remainingBalance.toLocaleString('id-ID')}</strong> wajib segera dilunasi. Sanksi administrasi bunga 1% per bulan tetap diperhitungkan atas sisa pokok terutang sesuai Perda Kab. Mimika No. 4 Tahun 2023 dan Pasal 21 Perbup No. 25 Tahun 2024.
                       </td>
                     </tr>
                   )}

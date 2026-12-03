@@ -30,15 +30,15 @@ export default function DinasSidebar({
   const { user } = useAuthStore();
 
   const navItems: NavItem[] = [
-    { href: "/dinas", label: "Dashboard Kinerja", icon: <BarChart3 /> },
-    { href: "/dinas/jadwal", label: "Kalender Jadwal Aset", icon: <Calendar /> },
-    { href: "/dinas/permohonan", label: "Permohonan Masuk", icon: <FileText /> },
-    { href: "/dinas/verifikasi", label: "Verifikasi Mitra", icon: <Users /> },
-    { href: "/dinas/kontrak", label: "Kontrak & PKS", icon: <ShieldCheck /> },
-    { href: "/dinas/tagihan", label: "SKRD & Penetapan", icon: <RupiahIcon /> },
-    { href: "/dinas/peringatan", label: "Penagihan Piutang", icon: <AlertTriangle /> },
-    { href: "/dinas/laporan", label: "Laporan Realisasi PAD", icon: <FileSpreadsheet /> },
-    { href: "/dinas/profil", label: "Pengaturan Akun", icon: <User /> },
+    { section: "Utama", href: "/dinas", label: "Dashboard Kinerja", icon: <BarChart3 /> },
+    { section: "Utama", href: "/dinas/jadwal", label: "Kalender Jadwal Aset", icon: <Calendar /> },
+    { section: "Layanan & Kontrak", href: "/dinas/permohonan", label: "Permohonan Masuk", icon: <FileText /> },
+    { section: "Layanan & Kontrak", href: "/dinas/verifikasi", label: "Verifikasi Mitra", icon: <Users /> },
+    { section: "Layanan & Kontrak", href: "/dinas/kontrak", label: "Kontrak & PKS", icon: <ShieldCheck /> },
+    { section: "Keuangan & Akun", href: "/dinas/tagihan", label: "SKRD & Penetapan", icon: <RupiahIcon /> },
+    { section: "Keuangan & Akun", href: "/dinas/peringatan", label: "Penagihan Piutang", icon: <AlertTriangle /> },
+    { section: "Keuangan & Akun", href: "/dinas/laporan", label: "Laporan Realisasi PAD", icon: <FileSpreadsheet /> },
+    { section: "Keuangan & Akun", href: "/dinas/profil", label: "Pengaturan Akun", icon: <User /> },
   ];
 
   return (

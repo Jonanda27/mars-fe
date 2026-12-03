@@ -87,9 +87,9 @@ export const newsData: NewsItem[] = [
     id: 1,
     category: 'Transformasi Digital',
     date: '30 September 2026',
-    title: 'Implementasi Penuh e-SKRD & QRIS Dinamis Tingkatkan Akuntabilitas PAD Mimika',
+    title: 'Implementasi Penuh e-SKRD & Setoran Bank Papua Tingkatkan Akuntabilitas PAD Mimika',
     summary: 'Sistem penerbitan SKRD elektronik terintegrasi Bank Papua beroperasi penuh memangkas waktu verifikasi pembayaran mitra penerbangan.',
-    content: 'Dinas Perhubungan Kabupaten Mimika resmi mengimplementasikan integrasi menyeluruh layanan digital MARS (Mimika Airport Revenue System) di UPBU Mozes Kilangin. Seluruh Wajib Retribusi kini dapat menerbitkan invoice elektronik dan membayar tagihan secara nontunai melalui Virtual Account Bank Papua serta QRIS dinamis 24 jam.',
+    content: 'Dinas Perhubungan Kabupaten Mimika resmi mengimplementasikan integrasi menyeluruh layanan digital MARS (Mimika Airport Revenue System) di UPBU Mozes Kilangin. Seluruh Wajib Retribusi kini dapat menerbitkan invoice elektronik dan melakukan penyetoran nontunai ke Rekening Penampungan Retribusi DISHUB Bank Papua (1040201222333) serta verifikasi e-SSRD.',
     imageSrc: '/images/news/news-1.jpg',
     readTime: '3 min read',
     author: 'Tim Humas Dishub Mimika'

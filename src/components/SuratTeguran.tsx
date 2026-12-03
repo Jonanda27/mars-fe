@@ -1,5 +1,8 @@
 import React, { forwardRef } from 'react';
 import { useOfficials } from '@/hooks/useOfficials';
+import { OFFICIAL_BANK_ACCOUNT } from '@/config/bankAccount';
+import { KopSuratDishub } from '@/components/KopSuratDishub';
+import { OFFICIAL_DISHUB_SIGNATORIES } from '@/config/officials';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
@@ -74,14 +77,14 @@ export const defaultTeguranDummy: SuratTeguranData = {
   uraian_retribusi: 'Sewa Fasilitas Hanggar dan Apron Sisi Timur Bandara Mozes Kilangin Periode Oktober 2026',
   amount: 35000000,
   
-  bank_name: 'Bank Papua Cabang Timika',
-  bank_account_number: '100-01-02-00045-8',
-  bank_account_holder: 'Kas Umum Daerah Kab. Mimika (Penerimaan Retribusi Perhubungan)',
+  bank_name: OFFICIAL_BANK_ACCOUNT.bankName,
+  bank_account_number: OFFICIAL_BANK_ACCOUNT.accountNumber,
+  bank_account_holder: OFFICIAL_BANK_ACCOUNT.accountName,
   
-  pejabat_jabatan: 'Kepala Dinas Perhubungan Kabupaten Mimika',
-  pejabat_nama: 'JANIA BASIK-BASIK, S.Sos., M.Si.',
-  pejabat_pangkat: 'Pembina Utama Muda (IV/c)',
-  pejabat_nip: '19740510 200212 1 008'
+  pejabat_jabatan: OFFICIAL_DISHUB_SIGNATORIES.kepalaDinas.jabatan,
+  pejabat_nama: OFFICIAL_DISHUB_SIGNATORIES.kepalaDinas.nama,
+  pejabat_pangkat: OFFICIAL_DISHUB_SIGNATORIES.kepalaDinas.pangkat,
+  pejabat_nip: OFFICIAL_DISHUB_SIGNATORIES.kepalaDinas.nip
 };
 
 const terbilang = (angka: number): string => {
@@ -152,32 +155,7 @@ export const SuratTeguran = forwardRef<HTMLDivElement, SuratTeguranProps>(
         {/* ======================================================== */}
         {/* KOP SURAT RESMI DINAS PERHUBUNGAN KABUPATEN MIMIKA       */}
         {/* ======================================================== */}
-        <div className="flex items-center pb-1.5 mb-0.5 relative border-b-[2.5px] border-black">
-          <div className="w-14 flex-shrink-0 flex items-center justify-center">
-            <img 
-              src="/images/logo dishub .png" 
-              alt="Logo Dishub Mimika" 
-              className="w-12 h-auto object-contain"
-            />
-          </div>
-          <div className="flex-1 text-center pr-2">
-            <h3 className="font-bold text-[11pt] uppercase tracking-wide leading-tight m-0">
-              PEMERINTAH KABUPATEN MIMIKA
-            </h3>
-            <h2 className="font-bold text-[13pt] uppercase tracking-wide leading-tight my-0.5">
-              DINAS PERHUBUNGAN
-            </h2>
-            <h4 className="font-bold text-[8.5pt] uppercase tracking-wide leading-tight m-0 text-black">
-              UNIT PENYELENGGARA BANDAR UDARA (UPBU) KELAS I MOZES KILANGIN
-            </h4>
-            <p className="text-[7pt] text-black leading-tight mt-0.5 m-0 font-sans">
-              Jalan Bandara Mozes Kilangin, Timika, Kabupaten Mimika, Papua Tengah &ndash; 99910<br />
-              Telepon: (0901) 321123 &bull; Pos-el: perhubungan@mimikakab.go.id &bull; bandara.mozeskilangin@mimikakab.go.id
-            </p>
-          </div>
-        </div>
-        {/* Garis tipis kedua kop dinas */}
-        <div className="border-b border-black -mt-0.5 mb-2"></div>
+        <KopSuratDishub className="mb-2" />
 
         {/* ======================================================== */}
         {/* KEPALA NASKAH SURAT DINAS (NOMOR, LAMPIRAN, TEMPAT/TGL)  */}
@@ -316,7 +294,7 @@ export const SuratTeguran = forwardRef<HTMLDivElement, SuratTeguranProps>(
 
           {/* Batas Waktu Pelunasan Berdasarkan Pasal 21 ayat (6) */}
           <p className="m-0 indent-8">
-            Berdasarkan ketentuan <strong>Pasal 21 ayat (6) Perbup Mimika No. 25 Tahun 2024</strong>, Saudara diwajibkan untuk <strong>melunasi seluruh retribusi terutang paling lambat 7 (tujuh) hari kalender</strong> sejak surat ini, yaitu paling lambat tanggal <strong>{tglBatasTeguranFormatted}</strong>, ke Rekening Kas Umum Daerah:
+            Berdasarkan ketentuan <strong>Peraturan Daerah Kabupaten Mimika Nomor 4 Tahun 2023</strong> tentang Pajak Daerah dan Retribusi Daerah serta <strong>Pasal 21 ayat (6) Perbup Mimika No. 25 Tahun 2024</strong>, Saudara diwajibkan untuk <strong>melunasi seluruh retribusi terutang paling lambat 7 (tujuh) hari kalender</strong> sejak surat ini, yaitu paling lambat tanggal <strong>{tglBatasTeguranFormatted}</strong>, ke Rekening Kas Umum Daerah:
           </p>
 
           <table className="w-full border border-black text-[8.5pt] my-0.5">
@@ -337,7 +315,7 @@ export const SuratTeguran = forwardRef<HTMLDivElement, SuratTeguranProps>(
           {/* Ketegasan Konsekuensi Hukum (Pasal 21 ayat 7, 8, dan 9) */}
           <div className="p-1 border border-black bg-white text-[8pt] leading-snug">
             <strong className="block text-black uppercase tracking-wide mb-0.5 font-bold">
-              PERINGATAN SANKSI HUKUM PENAGIHAN (PASAL 21 AYAT 7, 8, &amp; 9 PERBUP 25/2024):
+              PERINGATAN SANKSI HUKUM PENAGIHAN (PERDA 4/2023 &amp; PASAL 21 AYAT 7, 8, &amp; 9 PERBUP 25/2024):
             </strong>
             <ul className="list-disc pl-4 space-y-0 text-black m-0">
               <li>
@@ -375,7 +353,7 @@ export const SuratTeguran = forwardRef<HTMLDivElement, SuratTeguranProps>(
               <span className="font-bold block uppercase">VERIFIKASI DOKUMEN:</span>
               <span className="block font-mono text-[6.5pt]">SISTEM MARS KAB. MIMIKA</span>
               <span className="block">Surat Teguran Penagihan Piutang</span>
-              <span className="block italic mt-0.5">Ref: PERBUP MMK 25/2024 PS.21(4)(6)</span>
+              <span className="block italic mt-0.5">Ref: PERDA MMK 4/2023 &amp; PERBUP 25/2024 PS.21(4)(6)</span>
             </div>
           </div>
 
@@ -409,7 +387,7 @@ export const SuratTeguran = forwardRef<HTMLDivElement, SuratTeguranProps>(
         {/* ======================================================== */}
         <div className="mt-1.5 pt-1 border-t border-black text-[7.5pt] leading-tight">
           <span className="font-bold uppercase tracking-wider">
-            Distribusi Salinan Naskah Dinas (Sesuai Pasal 21 ayat 5 Perbup Mimika No. 25/2024):
+            Distribusi Salinan Naskah Dinas (Perda Mimika 4/2023 &amp; Pasal 21 ayat 5 Perbup 25/2024):
           </span>
           <span className="ml-1 text-black">
             1. Wajib Retribusi ({d.tenant_name}) &bull; 2. PD Pengelola (Dishub Kab. Mimika) &bull; 3. Badan Pendapatan Daerah (Bapenda)

@@ -264,7 +264,11 @@ export default function TenantKontrakSewaPage() {
                   </div>
                   <div>
                     <h3 className="font-bold text-base text-slate-800 font-mono">{contract.contract_number}</h3>
-                    <p className="text-xs text-slate-500 font-semibold">{contract.assets?.nama_aset || contract.assets?.kode_aset || 'Ruangan Bandara'}</p>
+                    <p className="text-xs text-slate-500 font-semibold">
+                      {contract.contract_assets && contract.contract_assets.length > 1
+                        ? `${contract.contract_assets.map((ca) => ca.assets?.nama_aset || ca.assets?.kode_aset).filter(Boolean).join(', ')} (${contract.contract_assets.length} Ruangan)`
+                        : (contract.assets?.nama_aset || contract.assets?.kode_aset || 'Ruangan Bandara')}
+                    </p>
                   </div>
                   <div className="ml-auto sm:ml-0">
                     <StatusBadge status={contract.status || ''} />

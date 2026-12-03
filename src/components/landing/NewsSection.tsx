@@ -1,11 +1,40 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArrowRight, X } from 'lucide-react';
 import { newsData, NewsItem } from './data';
+import { newsService } from '@/services/newsService';
 
 export default function NewsSection() {
+  const [items, setItems] = useState<NewsItem[]>(newsData);
   const [selectedNews, setSelectedNews] = useState<NewsItem | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    newsService
+      .getPublishedNews()
+      .then((rows) => {
+        if (!active || !Array.isArray(rows) || rows.length === 0) return;
+        const mapped: NewsItem[] = rows.map((r) => ({
+          id: r.id,
+          category: r.category,
+          date: r.published_date,
+          title: r.title,
+          summary: r.summary,
+          content: r.content,
+          imageSrc: r.image_url || '/images/news/news-1.jpg',
+          readTime: r.read_time || '3 min read',
+          author: r.author || 'Tim Humas Dishub Mimika',
+        }));
+        setItems(mapped);
+      })
+      .catch(() => {
+        // Fallback ke newsData statis jika backend belum siap
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Karakteristik rounded adaptif:
   // - Mobile/Tablet (< lg): rounded-2xl sm:rounded-3xl untuk kartu individual yang rapi
@@ -49,7 +78,7 @@ export default function NewsSection() {
             
             <button
               type="button"
-              onClick={() => setSelectedNews(newsData[0])}
+              onClick={() => setSelectedNews(items[0])}
               className="self-start sm:self-center inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full border border-gray-400 hover:border-[#0c3948] text-gray-700 hover:text-[#0c3948] text-xs font-bold tracking-wider uppercase transition-all duration-200 cursor-pointer shadow-xs hover:bg-gray-50"
             >
               <span>READ MORE</span>
@@ -59,7 +88,7 @@ export default function NewsSection() {
 
           {/* Grid Layout: 1 kolom di mobile, 2 kolom di tablet (sm/md), 3 kolom di desktop (lg) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-7">
-            {newsData.map((item, idx) => (
+            {items.map((item, idx) => (
               <article
                 key={item.id}
                 onClick={() => setSelectedNews(item)}

@@ -42,17 +42,17 @@ export default function TenantSidebar({
   ]);
 
   const navItems: NavItem[] = [
-    { href: "/tenant", label: "Dashboard", icon: <LayoutDashboard /> },
-    { href: "/tenant/permohonan", label: "Permohonan Sewa", icon: <Building2 /> },
-    { href: "/tenant/mini-airport", label: "Permohonan Mini Airport", icon: <TowerControl /> },
-    { href: "/tenant/jadwal-hanggar", label: "Jadwal Pemakaian", icon: <Calendar /> },
-    { href: "/tenant/kontrak-payung", label: "Kontrak Payung", icon: <FileSignature /> },
-    { href: "/tenant/kontrak-sewa", label: "Kontrak Sewa", icon: <Building2 /> },
-    { href: "/tenant/pesawat", label: "Data Pesawat", icon: <Plane /> },
-    { href: "/tenant/tagihan", label: "SKRD dan Tagihan", icon: <RupiahIcon /> },
-    { href: "/tenant/peringatan", label: "Surat Penagihan", icon: <BellRing /> },
-    { href: "/tenant/pembayaran", label: "Riwayat Pembayaran", icon: <CreditCard /> },
-    { href: "/tenant/profil", label: "Profil dan Legalitas", icon: <ShieldCheck /> },
+    { section: "Layanan & Sewa", href: "/tenant", label: "Dashboard", icon: <LayoutDashboard /> },
+    { section: "Layanan & Sewa", href: "/tenant/permohonan", label: "Permohonan Sewa", icon: <Building2 /> },
+    { section: "Layanan & Sewa", href: "/tenant/mini-airport", label: "Permohonan Mini Airport", icon: <TowerControl /> },
+    { section: "Layanan & Sewa", href: "/tenant/jadwal-hanggar", label: "Jadwal Pemakaian", icon: <Calendar /> },
+    { section: "Kontrak & Armada", href: "/tenant/kontrak-payung", label: "Kontrak Payung", icon: <FileSignature /> },
+    { section: "Kontrak & Armada", href: "/tenant/kontrak-sewa", label: "Kontrak Sewa", icon: <Building2 /> },
+    { section: "Kontrak & Armada", href: "/tenant/pesawat", label: "Data Pesawat", icon: <Plane /> },
+    { section: "Tagihan & Profil", href: "/tenant/tagihan", label: "SKRD dan Tagihan", icon: <RupiahIcon /> },
+    { section: "Tagihan & Profil", href: "/tenant/peringatan", label: "Surat Penagihan", icon: <BellRing /> },
+    { section: "Tagihan & Profil", href: "/tenant/pembayaran", label: "Riwayat Pembayaran", icon: <CreditCard /> },
+    { section: "Tagihan & Profil", href: "/tenant/profil", label: "Profil dan Legalitas", icon: <ShieldCheck /> },
   ];
 
 

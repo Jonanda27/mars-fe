@@ -4,6 +4,7 @@ import React, { useState, useRef } from 'react';
 import { X, Banknote, Loader2, UploadCloud, FileCheck, AlertTriangle, Building } from 'lucide-react';
 import { Invoice } from '@/types/invoice';
 import { formatRupiah } from '@/utils/formatCurrency';
+import { OFFICIAL_BANK_ACCOUNT } from '@/config/bankAccount';
 import toast from 'react-hot-toast';
 import dayjs from 'dayjs';
 
@@ -199,15 +200,15 @@ export const UploadSTSModal: React.FC<UploadSTSModalProps> = ({
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 pt-1 text-[10.5px]">
                 <span className="text-blue-700 font-medium">Bank Tujuan:</span>
-                <span className="sm:col-span-2 font-bold font-mono">Bank Papua Cabang Timika</span>
+                <span className="sm:col-span-2 font-bold font-mono">{OFFICIAL_BANK_ACCOUNT.bankName}</span>
                 
                 <span className="text-blue-700 font-medium">No. Rekening:</span>
                 <span className="sm:col-span-2 font-bold font-mono text-slate-900 bg-white px-1.5 py-0.5 border border-blue-200 inline-block w-fit">
-                  100-01-02-00045-8
+                  {OFFICIAL_BANK_ACCOUNT.accountNumber}
                 </span>
                 
                 <span className="text-blue-700 font-medium">Atas Nama:</span>
-                <span className="sm:col-span-2 font-semibold">Kas Umum Daerah Kab. Mimika</span>
+                <span className="sm:col-span-2 font-semibold">{OFFICIAL_BANK_ACCOUNT.accountName}</span>
               </div>
             </div>
 

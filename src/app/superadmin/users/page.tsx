@@ -92,25 +92,81 @@ const ROLE_OPTIONS: RoleDefinition[] = [
     desc: 'Verifikasi legalitas mitra penyewa, penerbitan tagihan SKRD, dan monitoring PAD'
   },
   {
+    id: 'kepala dinas',
+    name: 'Kepala Dinas',
+    badge: 'Eksekutif',
+    icon: Briefcase,
+    desc: 'ALL AKSES: Menyetujui / menolak pengajuan penggunaan hanggar (MOU/PKS/Surat Ijin Penggunaan Hanggar)'
+  },
+  {
+    id: 'sekretaris',
+    name: 'Sekretaris Dinas',
+    badge: 'Sekretaris',
+    icon: Briefcase,
+    desc: 'ALL AKSES: Menyetujui / menolak pengajuan penggunaan hanggar (Surat Ijin Penggunaan Hanggar)'
+  },
+  {
+    id: 'kepala_bidang',
+    name: 'Kepala Bidang',
+    badge: 'Kabid',
+    icon: Landmark,
+    desc: 'ALL AKSES: Menyetujui / menolak slot parking stand hanggar / apron hanggar'
+  },
+  {
+    id: 'kasi_hanggar',
+    name: 'Kepala Seksi / PIC Hanggar',
+    badge: 'Kasi / PIC',
+    icon: Landmark,
+    desc: 'ALL AKSES: Penerbitan SKRD realisasi bulanan, SSRD, Surat Teguran/STRD, dan update realisasi pembayaran'
+  },
+  {
     id: 'bendahara_penerima',
     name: 'Bendahara Penerima',
     badge: 'Bendahara',
     icon: Landmark,
-    desc: 'Kontrol pemasukan kas daerah (Bank Papua), verifikasi bukti setor STS, penerbitan e-SSRD, dan laporan PAD'
+    desc: 'TERBATAS: Melihat realisasi pembayaran, verifikasi STS, download, dan print invoice/e-SSRD'
+  },
+  {
+    id: 'pembantu_bendahara',
+    name: 'Pembantu Bendahara Penerima',
+    badge: 'Pembantu Bendahara',
+    icon: Landmark,
+    desc: 'TERBATAS: Melihat realisasi pembayaran, download, dan print invoice serta bukti bayar'
   },
   {
     id: 'bapenda',
     name: 'BAPENDA Kab. Mimika',
     badge: 'BAPENDA',
     icon: Landmark,
-    desc: 'Monitoring real-time pemasukan retribusi bandara, daftar e-SKRD, tunggakan/piutang, dan laporan PAD (Read-Only)'
+    desc: 'TERBATAS: Melihat realisasi pembayaran, download, print invoice dan bukti bayar'
   },
   {
-    id: 'kepala dinas',
-    name: 'Kepala Dinas',
-    badge: 'Eksekutif',
-    icon: Briefcase,
-    desc: 'Persetujuan eksekutif kontrak, PKS payung, dan ikhtisar pendapatan daerah'
+    id: 'auditor',
+    name: 'Auditor',
+    badge: 'Tamu Read-Only',
+    icon: Landmark,
+    desc: 'AKSES TAMU: Preview, download laporan, dan print/cetak (Read-Only)'
+  },
+  {
+    id: 'bpk',
+    name: 'BPK RI',
+    badge: 'Tamu Read-Only',
+    icon: Landmark,
+    desc: 'AKSES TAMU: Preview, download laporan, dan print/cetak (Read-Only)'
+  },
+  {
+    id: 'inspektorat',
+    name: 'Inspektorat Daerah',
+    badge: 'Tamu Read-Only',
+    icon: Landmark,
+    desc: 'AKSES TAMU: Preview, download laporan, dan print/cetak (Read-Only)'
+  },
+  {
+    id: 'pengawas_rekap',
+    name: 'Pengawas Lapangan 4 (Rekap)',
+    badge: 'Pengawas Rekap',
+    icon: ClipboardCheck,
+    desc: 'TERBATAS: Rilis realisasi rekapan pesawat masuk/keluar bulanan sebagai dasar penerbitan SKRD'
   },
   {
     id: 'petugas',

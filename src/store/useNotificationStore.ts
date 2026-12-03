@@ -5,7 +5,8 @@ import { NotificationItem } from '@/types/notification';
 import { UserData } from '@/types/auth';
 import { rentalService } from '@/services/rentalService';
 import { contractService } from '@/services/contractService';
-import { isAdminRole, isEksekutifRole } from '@/utils/routeGuard';
+import { invoiceService } from '@/services/invoiceService';
+import { isAdminRole, isEksekutifRole, isBendaharaRole, normalizeRole } from '@/utils/routeGuard';
 import toast from 'react-hot-toast';
 import dayjs from 'dayjs';
 
@@ -183,7 +184,7 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
     try {
       const readTaskIds = getReadTaskIds(user.id);
       const taskList: Notification[] = [];
-      const role = user.role?.toLowerCase() || '';
+      const role = normalizeRole(user.role);
 
       const today = new Date();
       today.setHours(0, 0, 0, 0);
@@ -205,7 +206,7 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
                 message: `Kontrak sewa (${c.assets?.nama_aset || 'Aset'}) siap ditandatangani.`,
                 type: 'TASK',
                 is_read: isRead,
-                link_url: '/tenant/kontrak',
+                link_url: (c.contract_type || '').toLowerCase().includes('payung') ? '/tenant/kontrak-payung' : '/tenant/kontrak-sewa',
                 created_at: c.created_at || new Date().toISOString(),
                 is_task: true
               });
@@ -320,7 +321,29 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
             }
           });
         }
-      } else if (role === 'dinas') {
+      } else if (isBendaharaRole(role)) {
+        // Khusus Bendahara Penerima & Pembantu Bendahara
+        const allInvoices = await invoiceService.getAllInvoices().catch(() => []);
+        if (Array.isArray(allInvoices)) {
+          allInvoices.forEach((inv) => {
+            const st = (inv.status || '').trim().toLowerCase();
+            if (st === 'pending verification' || st === 'menunggu verifikasi') {
+              const taskId = `task-bendahara-inv-${inv.id}`;
+              const isRead = readTaskIds.includes(taskId);
+              taskList.push({
+                id: taskId,
+                title: `Verifikasi Bukti Bayar ${inv.invoice_number}`,
+                message: `Setoran dari ${inv.tenants?.nama_perusahaan || inv.contracts?.tenants?.nama_perusahaan || 'Mitra'} menunggu verifikasi & e-SSRD.`,
+                type: 'TASK',
+                is_read: isRead,
+                link_url: '/bendahara/pembayaran',
+                created_at: inv.created_at || new Date().toISOString(),
+                is_task: true
+              });
+            }
+          });
+        }
+      } else if (role === 'dinas' || role === 'kepala_bidang' || role === 'kasi_hanggar') {
         // Khusus Dinas Perhubungan
         const [apps, allContracts] = await Promise.all([
           rentalService.getAllApplications().catch(() => []),

@@ -203,7 +203,7 @@ export default function BillCheckSection() {
                       className="w-full sm:w-auto justify-center px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs transition-colors flex items-center gap-1.5"
                     >
                       <CreditCard className="w-3.5 h-3.5" />
-                      <span>Bayar Sekarang (QRIS / VA)</span>
+                      <span>Bayar Sekarang (Transfer Bank Papua)</span>
                     </Link>
                   ) : (
                     <Link

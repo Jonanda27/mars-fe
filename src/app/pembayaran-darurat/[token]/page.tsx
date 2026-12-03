@@ -8,6 +8,7 @@ import {
 import { invoiceService } from '@/services/invoiceService';
 import { formatRupiah } from '@/utils/formatCurrency';
 import { formatDate } from '@/utils/date';
+import { OFFICIAL_BANK_ACCOUNT } from '@/config/bankAccount';
 import toast from 'react-hot-toast';
 import dayjs from 'dayjs';
 import StatusBadge from '@/components/StatusBadge';
@@ -271,17 +272,17 @@ export default function PembayaranDaruratPublicPage({ params }: PageProps) {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <span className="text-[10px] uppercase font-bold text-emerald-700 block">Bank Tujuan</span>
-                <strong className="text-sm">Bank BPD Papua (Bank Papua)</strong>
+                <strong className="text-sm">{OFFICIAL_BANK_ACCOUNT.bankName}</strong>
               </div>
               <div>
                 <span className="text-[10px] uppercase font-bold text-emerald-700 block">Nomor Rekening Kas Daerah</span>
                 <strong className="text-base font-mono font-bold text-emerald-900 tracking-wider">
-                  100-01-02-00045-8
+                  {OFFICIAL_BANK_ACCOUNT.accountNumber}
                 </strong>
               </div>
               <div>
                 <span className="text-[10px] uppercase font-bold text-emerald-700 block">Atas Nama Pemilik Rekening</span>
-                <strong className="text-xs">Bendahara Penerimaan Dishub Kab. Mimika</strong>
+                <strong className="text-xs">{OFFICIAL_BANK_ACCOUNT.accountName}</strong>
               </div>
             </div>
             <p className="text-[11px] text-emerald-800 pt-1 border-t border-emerald-200/80">

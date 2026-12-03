@@ -1,6 +1,8 @@
 import React, { forwardRef } from 'react';
 import { Contract } from '@/types/contract';
 import { useOfficials } from '@/hooks/useOfficials';
+import { KopSuratDishub } from '@/components/KopSuratDishub';
+import { OFFICIAL_DISHUB_SIGNATORIES } from '@/config/officials';
 import { safeJsonParse, isImageSignature } from '@/utils/safeFormat';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
@@ -63,31 +65,7 @@ const SuratPKSDarurat = forwardRef<HTMLDivElement, SuratPKSDaruratProps>(({ cont
       >
         <div>
           {/* KOP SURAT RESMI DINAS PERHUBUNGAN KAB. MIMIKA */}
-          <div className="flex items-center border-b-[3px] border-black pb-3 mb-2 relative">
-            <div className="w-24 flex-shrink-0 flex items-center justify-center">
-              <img 
-                src="/images/logo dishub .png" 
-                alt="Logo Dishub Mimika" 
-                className="w-20 h-auto object-contain"
-              />
-            </div>
-            <div className="flex-1 text-center pr-6">
-              <h3 className="font-bold text-[13pt] uppercase tracking-wide leading-tight" style={{ margin: 0 }}>
-                PEMERINTAH KABUPATEN MIMIKA
-              </h3>
-              <h2 className="font-bold text-[15pt] uppercase tracking-wide leading-tight" style={{ margin: '2px 0' }}>
-                DINAS PERHUBUNGAN
-              </h2>
-              <h4 className="font-bold text-[11pt] uppercase tracking-wide leading-tight text-neutral-800" style={{ margin: 0 }}>
-                UNIT PENYELENGGARA BANDAR UDARA (UPBU) MOZES KILANGIN
-              </h4>
-              <p className="text-[9pt] leading-tight text-neutral-600 mt-1" style={{ margin: '2px 0 0' }}>
-                Jalan Bandara Mozes Kilangin, Timika, Kabupaten Mimika, Papua Tengah - 99910<br />
-                Laman Resmi: https://dishub.mimikakab.go.id &bull; Posel: bandara.mozeskilangin@mimikakab.go.id
-              </p>
-            </div>
-          </div>
-          <div className="border-b-[1px] border-black -mt-2.5 mb-4"></div>
+          <KopSuratDishub className="mb-4" />
 
           {/* JUDUL DOKUMEN PKS DARURAT */}
           <div className="text-center mb-4">
@@ -114,12 +92,12 @@ const SuratPKSDarurat = forwardRef<HTMLDivElement, SuratPKSDaruratProps>(({ cont
                 <tr>
                   <td className="w-36 align-top pl-4 font-semibold">1. Nama</td>
                   <td className="w-4 align-top">:</td>
-                  <td className="align-top font-bold">{upbuOfficial?.nama_lengkap || 'Asep Soekarna, S.Si.T.'}</td>
+                  <td className="align-top font-bold">{upbuOfficial?.nama_lengkap || OFFICIAL_DISHUB_SIGNATORIES.kepalaBidang.nama}</td>
                 </tr>
                 <tr>
                   <td className="align-top pl-4 font-semibold">Jabatan</td>
                   <td className="align-top">:</td>
-                  <td className="align-top">{upbuOfficial?.jabatan || 'Kepala Kantor UPBU Bandara Mozes Kilangin'}</td>
+                  <td className="align-top">{upbuOfficial?.jabatan || OFFICIAL_DISHUB_SIGNATORIES.kepalaBidang.jabatan}</td>
                 </tr>
                 <tr>
                   <td className="align-top pl-4 font-semibold">Instansi</td>
@@ -307,8 +285,8 @@ const SuratPKSDarurat = forwardRef<HTMLDivElement, SuratPKSDaruratProps>(({ cont
                         </div>
                       )}
                     </div>
-                    <p className="font-bold underline">{upbuOfficial?.nama_lengkap || 'Asep Soekarna, S.Si.T.'}</p>
-                    <p className="text-[9pt] text-neutral-600">{upbuOfficial?.jabatan || 'Kepala Kantor UPBU'}</p>
+                    <p className="font-bold underline">{upbuOfficial?.nama_lengkap || OFFICIAL_DISHUB_SIGNATORIES.kepalaBidang.nama}</p>
+                    <p className="text-[9pt] text-neutral-600">{upbuOfficial?.jabatan || OFFICIAL_DISHUB_SIGNATORIES.kepalaBidang.jabatan}</p>
                     {upbuOfficial?.nip && (
                       <p className="text-[8.5pt] text-neutral-600">NIP. {upbuOfficial.nip}</p>
                     )}

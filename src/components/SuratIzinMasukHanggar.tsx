@@ -1,5 +1,6 @@
 import React, { forwardRef } from 'react';
 import { FlightSchedule } from '@/types/flightSchedule';
+import { KopSuratDishub } from '@/components/KopSuratDishub';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
@@ -66,34 +67,7 @@ export const SuratIzinMasukHanggar = forwardRef<HTMLDivElement, SuratIzinMasukHa
       >
         <div>
           {/* KOP SURAT RESMI DINAS PERHUBUNGAN KAB. MIMIKA */}
-          <div 
-            className="flex items-center pb-3 mb-1.5 relative"
-            style={{ borderBottom: '3px solid #000000' }}
-          >
-            <div className="w-24 flex-shrink-0 flex items-center justify-center">
-              <img 
-                src="/images/logo dishub .png" 
-                alt="Logo Dishub Mimika" 
-                className="w-20 h-auto object-contain"
-              />
-            </div>
-            <div className="flex-1 text-center pr-6">
-              <h3 className="font-bold text-[12.5pt] uppercase tracking-wide leading-tight" style={{ margin: 0, color: '#000000' }}>
-                PEMERINTAH KABUPATEN MIMIKA
-              </h3>
-              <h2 className="font-bold text-[15pt] uppercase tracking-wide leading-tight" style={{ margin: '2px 0', color: '#000000' }}>
-                DINAS PERHUBUNGAN
-              </h2>
-              <h4 className="font-bold text-[10.5pt] uppercase tracking-wide leading-tight" style={{ margin: 0, color: '#222222' }}>
-                UNIT PENYELENGGARA BANDAR UDARA (UPBU) KELAS I MOZES KILANGIN
-              </h4>
-              <p className="text-[8.5pt] leading-tight mt-1" style={{ margin: '2px 0 0', color: '#555555' }}>
-                Jalan Bandara Mozes Kilangin, Timika, Kabupaten Mimika, Papua Tengah - 99910<br />
-                Layanan Operasional Apron &amp; Hanggar &bull; Posel: bandara.mozeskilangin@mimikakab.go.id
-              </p>
-            </div>
-          </div>
-          <div style={{ borderBottom: '1px solid #000000', marginTop: '-6px', marginBottom: '16px' }}></div>
+          <KopSuratDishub className="mb-4" />
 
           {/* JUDUL DOKUMEN IZIN MASUK */}
           <div className="text-center mb-3">

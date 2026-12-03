@@ -21,6 +21,38 @@ export const RoomListSection: React.FC<RoomListSectionProps> = ({
     return spec.lokasi_zona === matchedZona && spec.tipe_ruangan === roomType && spec.fasilitas_ac === matchedAC;
   });
 
+  const selectedIds: string[] = React.useMemo(() => {
+    if (Array.isArray(formData.asset_ids) && formData.asset_ids.length > 0) {
+      return formData.asset_ids;
+    }
+    return formData.asset_id ? [formData.asset_id] : [];
+  }, [formData.asset_ids, formData.asset_id]);
+
+  const toggleRoomSelection = (assetIdStr: string) => {
+    if (isExtension) return;
+    setFormData((prev) => {
+      const current = Array.isArray(prev.asset_ids) && prev.asset_ids.length > 0
+        ? prev.asset_ids
+        : (prev.asset_id ? [prev.asset_id] : []);
+      const exists = current.includes(assetIdStr);
+      const nextIds = exists
+        ? current.filter((id) => id !== assetIdStr)
+        : [...current, assetIdStr];
+      return {
+        ...prev,
+        asset_ids: nextIds,
+        asset_id: nextIds[0] || '',
+      };
+    });
+  };
+
+  const selectedRoomObjects = availableAssets.filter((a) => selectedIds.includes(a.id.toString()));
+  const totalSelectedLuas = selectedRoomObjects.reduce((sum, a) => sum + Number(a.luas || 0), 0);
+  const totalSelectedMonthly = selectedRoomObjects.reduce(
+    (sum, a) => sum + Number(a.master_tariffs?.tarif || 0) * Number(a.luas || 0),
+    0
+  );
+
   const renderRooms = () => {
     if (!roomZone || !roomType || !roomAC) {
       return (
@@ -49,7 +81,8 @@ export const RoomListSection: React.FC<RoomListSectionProps> = ({
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredRooms.map(asset => {
-          const isSelected = formData.asset_id === asset.id.toString();
+          const assetIdStr = asset.id.toString();
+          const isSelected = selectedIds.includes(assetIdStr);
           const tariffRate = Number(asset.master_tariffs?.tarif || 0);
           const monthlyEstimate = tariffRate * Number(asset.luas || 0);
 
@@ -58,7 +91,7 @@ export const RoomListSection: React.FC<RoomListSectionProps> = ({
               type="button"
               key={asset.id}
               disabled={isExtension}
-              onClick={() => setFormData(p => ({ ...p, asset_id: asset.id.toString() }))}
+              onClick={() => toggleRoomSelection(assetIdStr)}
               className={`border rounded-lg p-4 transition-all relative flex flex-col justify-between text-left w-full ${
                 isExtension ? 'cursor-not-allowed opacity-80' : 'cursor-pointer'
               } ${
@@ -130,7 +163,7 @@ export const RoomListSection: React.FC<RoomListSectionProps> = ({
             Daftar Ruangan Sesuai Kriteria
           </h4>
           <p className="text-[12px] text-slate-500 mt-0.5">
-            Pilih salah satu ruangan yang ingin Anda sewa dari daftar di bawah ini.
+            Pilih satu atau lebih ruangan yang ingin Anda sewa dalam permohonan ini (1 PKS dapat mencakup 1 atau beberapa ruangan).
           </p>
         </div>
         {roomZone && roomType && roomAC && (
@@ -139,6 +172,20 @@ export const RoomListSection: React.FC<RoomListSectionProps> = ({
           </span>
         )}
       </div>
+
+      {selectedRoomObjects.length > 0 && (
+        <div className="mb-4 px-3.5 py-2.5 bg-blue-50/70 border border-blue-200 rounded flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="text-slate-800">
+            <span className="font-bold text-[#3c8dbc]">{selectedRoomObjects.length} Ruangan Dipilih:</span>{' '}
+            <span className="font-medium">
+              {selectedRoomObjects.map((r) => r.nama_aset).join(', ')}
+            </span>
+          </div>
+          <div className="font-mono font-bold text-slate-800">
+            Total {totalSelectedLuas} m² &bull; Rp {totalSelectedMonthly.toLocaleString('id-ID')}/bln
+          </div>
+        </div>
+      )}
 
       {renderRooms()}
     </div>

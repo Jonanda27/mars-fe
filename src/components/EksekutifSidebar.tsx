@@ -19,12 +19,12 @@ export default function EksekutifSidebar({
   const { user } = useAuthStore();
 
   const navItems: NavItem[] = [
-    { href: "/eksekutif", label: "Dashboard Eksekutif", icon: <Briefcase /> },
-    { href: "/eksekutif/jadwal", label: "Kalender Jadwal Aset", icon: <Calendar /> },
-    { href: "/eksekutif/permohonan", label: "Persetujuan Surat", icon: <FileText /> },
-    { href: "/eksekutif/kontrak", label: "Persetujuan Kontrak", icon: <ShieldCheck /> },
-    { href: "/eksekutif/laporan", label: "Laporan Realisasi PAD", icon: <FileSpreadsheet /> },
-    { href: "/eksekutif/profil", label: "Pengaturan Akun", icon: <User /> },
+    { section: "Utama", href: "/eksekutif", label: "Dashboard Eksekutif", icon: <Briefcase /> },
+    { section: "Utama", href: "/eksekutif/jadwal", label: "Kalender Jadwal Aset", icon: <Calendar /> },
+    { section: "Persetujuan", href: "/eksekutif/permohonan", label: "Persetujuan Surat", icon: <FileText /> },
+    { section: "Persetujuan", href: "/eksekutif/kontrak", label: "Persetujuan Kontrak", icon: <ShieldCheck /> },
+    { section: "Laporan & Akun", href: "/eksekutif/laporan", label: "Laporan Realisasi PAD", icon: <FileSpreadsheet /> },
+    { section: "Laporan & Akun", href: "/eksekutif/profil", label: "Pengaturan Akun", icon: <User /> },
   ];
 
   return (

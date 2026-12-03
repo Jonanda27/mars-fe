@@ -2,6 +2,7 @@ import React, { forwardRef } from 'react';
 import { RetributionReportData } from '@/services/reportService';
 import { formatRupiah } from '@/utils/formatCurrency';
 import { useOfficials } from '@/hooks/useOfficials';
+import { OFFICIAL_DISHUB_SIGNATORIES } from '@/config/officials';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
@@ -206,12 +207,12 @@ const LaporanRealisasiPDF = forwardRef<HTMLDivElement, LaporanRealisasiPDFProps>
             )}
             <div>
               <p className="font-bold underline uppercase">
-                {kadis?.nama_lengkap || 'JANIA BASIK-BASIK, S.STP., M.Si'}
+                {kadis?.nama_lengkap || OFFICIAL_DISHUB_SIGNATORIES.kepalaDinas.nama}
               </p>
               {(kadis?.pangkat || !kadis?.nama_lengkap) && (
-                <p className="text-[11px]">{kadis?.pangkat || 'Pembina Tingkat I (IV/b)'}</p>
+                <p className="text-[11px]">{kadis?.pangkat || OFFICIAL_DISHUB_SIGNATORIES.kepalaDinas.pangkat}</p>
               )}
-              <p className="text-[11px]">NIP. {kadis?.nip || '19780101 199801 1 002'}</p>
+              <p className="text-[11px]">NIP. {kadis?.nip || OFFICIAL_DISHUB_SIGNATORIES.kepalaDinas.nip}</p>
             </div>
           </div>
 
