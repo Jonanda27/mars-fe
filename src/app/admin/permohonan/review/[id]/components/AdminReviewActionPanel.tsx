@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+/*  */import React, { useState, useEffect } from 'react';
 import { RentalApplication } from '@/types/rental';
 import { Asset } from '@/types/asset';
 import StatusBadge from '@/components/StatusBadge';
@@ -50,7 +50,7 @@ export const AdminReviewActionPanel: React.FC<AdminReviewActionPanelProps> = ({
 }) => {
   const { user: currentUser } = useAuthStore();
   const effectiveRole = normalizeRole(userRole || currentUser?.role);
-  const isKadis = effectiveRole === 'kadis' || effectiveRole === 'kepala dinas' || effectiveRole === 'dinas';
+  const isKadis = effectiveRole === 'kadis' || effectiveRole === 'kepala dinas' || effectiveRole === 'sekretaris' || effectiveRole === 'dinas';
   const isMiniAdmin = effectiveRole === 'admin_mini_airport' || Boolean(currentUser?.mini_airport_id);
   const isAdmin = isAdminRole(effectiveRole);
 
@@ -150,7 +150,7 @@ export const AdminReviewActionPanel: React.FC<AdminReviewActionPanelProps> = ({
 
   const isRuangan = !isHangar && !isApron && !isMini;
 
-  const isGlobalRole = ['superadmin', 'kepala dinas', 'dinas'].includes(effectiveRole);
+  const isGlobalRole = ['superadmin', 'kepala dinas', 'sekretaris', 'kepala_bidang', 'kasi_hanggar', 'dinas'].includes(effectiveRole);
   
   // Check if admin is authorized for this airport / asset category
   let isAuthorizedForAirport = true;
