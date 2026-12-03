@@ -74,7 +74,7 @@ export default function LayoutWrapper({ children }: Readonly<{ children: React.R
   const isSuperAdmin = isSuperAdminRole(userRole) || (pathname.startsWith('/superadmin') && !isTenantRole(userRole));
   const isBendahara = isBendaharaRole(userRole) || (pathname.startsWith('/bendahara') && !isAdminRole(userRole) && !isSuperAdmin);
   const isBapenda = isBapendaRole(userRole) || (pathname.startsWith('/bapenda') && !isAdminRole(userRole) && !isSuperAdmin);
-  const isDinas = userRole === 'dinas' || pathname.startsWith('/dinas');
+  const isDinas = userRole === 'dinas' || userRole === 'kepala_bidang' || userRole === 'kasi_hanggar' || pathname.startsWith('/dinas');
   const isAdmin = isAdminRole(userRole) && !pathname.startsWith('/dinas');
   const isEksekutif = isEksekutifRole(userRole) || (pathname.startsWith('/eksekutif') && !isAdmin && !isDinas && !isSuperAdmin);
   const isPetugas = isPetugasRole(userRole) || (pathname.startsWith('/petugas') && !isAdmin && !isDinas && !isSuperAdmin);

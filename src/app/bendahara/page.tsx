@@ -2,10 +2,12 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
-import { Loader2, Landmark, CheckCircle2, ArrowRight, RefreshCw, Clock } from 'lucide-react';
+import { Loader2, CheckCircle2, ArrowRight, Clock } from 'lucide-react';
 import { dashboardService, DinasDashboardData } from '@/services/dashboardService';
 import { invoiceService } from '@/services/invoiceService';
 import { Invoice } from '@/types/invoice';
+import { useAuthStore } from '@/store/useAuthStore';
+import { BendaharaDashboardHeader } from './components/BendaharaDashboardHeader';
 import { DinasKPICards } from '@/app/dinas/components/dashboard/DinasKPICards';
 import { DinasOverdueInvoicesTable } from '@/app/dinas/components/dashboard/DinasOverdueInvoicesTable';
 import { DinasRevenueBreakdownCard } from '@/app/dinas/components/dashboard/DinasRevenueBreakdownCard';
@@ -16,6 +18,7 @@ import 'dayjs/locale/id';
 dayjs.locale('id');
 
 export default function BendaharaDashboardPage() {
+  const { user } = useAuthStore();
   const [data, setData] = useState<DinasDashboardData | null>(null);
   const [pendingInvoices, setPendingInvoices] = useState<Invoice[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -67,33 +70,16 @@ export default function BendaharaDashboardPage() {
   }
 
   return (
-    <div className="p-4 bg-[#ecf0f5] min-h-full space-y-4">
-      {/* Header */}
-      <div className="bg-white border-t-[3px] border-[#00a65a] shadow-sm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-emerald-50 text-[#00a65a] flex items-center justify-center shrink-0">
-            <Landmark className="w-5 h-5" />
-          </div>
-          <div>
-            <h1 className="text-lg font-bold text-slate-800">
-              Dashboard Bendahara Penerima (Kas Daerah)
-            </h1>
-            <p className="text-xs text-slate-500">
-              Kontrol pemasukan retribusi Bank Papua, verifikasi bukti setor (STS), dan penerbitan e-SSRD.
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={fetchData}
-          disabled={isLoading}
-          className="px-3 py-1.5 border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-          Muat Ulang
-        </button>
-      </div>
+    <div className="bg-[#ecf0f5] min-h-full flex flex-col font-sans">
+      {/* Full-Bleed Bendahara Hero Header */}
+      <BendaharaDashboardHeader
+        user={user}
+        isLoading={isLoading}
+        onRefresh={fetchData}
+      />
 
+      {/* Konten Dashboard Bendahara */}
+      <div className="p-3 sm:p-4 lg:px-6 flex flex-col gap-3 sm:gap-4">
       {/* KPI Cards */}
       <DinasKPICards kpi={data.kpi} />
 
@@ -170,6 +156,7 @@ export default function BendaharaDashboardPage() {
           revenueBreakdown={data.revenue_breakdown}
           laporanHref="/bendahara/laporan"
         />
+      </div>
       </div>
     </div>
   );

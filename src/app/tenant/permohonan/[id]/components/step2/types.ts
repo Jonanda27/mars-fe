@@ -16,12 +16,14 @@ export interface Step2AssetFormProps {
   readonly formData: {
     application_type: string;
     asset_id: string;
+    asset_ids?: string[];
     start_date: string;
     end_date: string;
   };
   readonly setFormData: React.Dispatch<React.SetStateAction<{
     application_type: string;
     asset_id: string;
+    asset_ids?: string[];
     start_date: string;
     end_date: string;
   }>>;

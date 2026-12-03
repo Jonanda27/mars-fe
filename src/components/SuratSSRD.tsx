@@ -1,5 +1,6 @@
 import React, { forwardRef } from 'react';
 import { useOfficials } from '@/hooks/useOfficials';
+import { KopSuratDishub } from '@/components/KopSuratDishub';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
@@ -251,28 +252,7 @@ export const SuratSSRD = forwardRef<HTMLDivElement, SuratSSRDProps>(({ data, inv
               className="p-2 align-middle"
               style={{ width: '65%', border: '1px solid #000000' }}
             >
-              <div className="flex items-center gap-2.5">
-                <div className="w-14 flex-shrink-0 flex items-center justify-center">
-                  <img 
-                    src="/images/logo dishub .png" 
-                    alt="Logo Dishub Mimika" 
-                    className="w-12 h-auto object-contain"
-                  />
-                </div>
-                <div className="flex-1 text-center pr-2">
-                  <h3 className="font-bold text-[10pt] uppercase tracking-wide leading-tight" style={{ margin: 0 }}>
-                    PEMERINTAH KABUPATEN MIMIKA
-                  </h3>
-                  <h2 className="font-bold text-[11pt] uppercase tracking-wide leading-tight" style={{ margin: '1px 0' }}>
-                    DINAS PERHUBUNGAN
-                  </h2>
-                  <div style={{ borderBottom: '2px double #000000', margin: '2px 0' }}></div>
-                  <p className="text-[7.5pt] text-slate-800 leading-tight" style={{ margin: 0 }}>
-                    Jln. Bandara Mozes Kilangin, Timika<br />
-                    Kabupaten Mimika Tlp. (0901) 321123
-                  </p>
-                </div>
-              </div>
+              <KopSuratDishub variant="compact" />
             </td>
 
             {/* Kanan: Judul SSRD */}

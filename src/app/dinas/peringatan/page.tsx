@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useWarningStore } from '@/store/useWarningStore';
 import { warningService } from '@/services/warningService';
+import { OFFICIAL_BANK_ACCOUNT } from '@/config/bankAccount';
+import { OFFICIAL_DISHUB_SIGNATORIES } from '@/config/officials';
 import { 
   FileText, 
   Home, 
@@ -184,13 +186,13 @@ export default function DinasPeringatanPage() {
       retribution_type: inv?.invoice_type || 'Pemanfaatan Barang Milik Daerah',
       uraian_retribusi: `Kewajiban Pembayaran Retribusi Daerah SKRD No. ${inv?.invoice_number || ''}`,
       amount: Number(inv?.amount) || 0,
-      bank_name: 'Bank Papua Cabang Timika',
-      bank_account_number: '100-01-02-00045-8',
-      bank_account_holder: 'Kas Umum Daerah Kab. Mimika (Penerimaan Retribusi Perhubungan)',
-      pejabat_jabatan: 'Kepala Dinas Perhubungan Kabupaten Mimika',
-      pejabat_nama: 'JANIA BASIK-BASIK, S.Sos., M.Si.',
-      pejabat_pangkat: 'Pembina Utama Muda (IV/c)',
-      pejabat_nip: '19740510 200212 1 008'
+      bank_name: OFFICIAL_BANK_ACCOUNT.bankName,
+      bank_account_number: OFFICIAL_BANK_ACCOUNT.accountNumber,
+      bank_account_holder: OFFICIAL_BANK_ACCOUNT.accountName,
+      pejabat_jabatan: OFFICIAL_DISHUB_SIGNATORIES.kepalaDinas.jabatan,
+      pejabat_nama: OFFICIAL_DISHUB_SIGNATORIES.kepalaDinas.nama,
+      pejabat_pangkat: OFFICIAL_DISHUB_SIGNATORIES.kepalaDinas.pangkat,
+      pejabat_nip: OFFICIAL_DISHUB_SIGNATORIES.kepalaDinas.nip
     };
   };
 
@@ -223,13 +225,13 @@ export default function DinasPeringatanPage() {
       retribution_type: inv?.invoice_type || 'Pemanfaatan Barang Milik Daerah',
       uraian_retribusi: `Kewajiban Pembayaran Retribusi Daerah SKRD No. ${inv?.invoice_number || ''}`,
       amount: Number(inv?.amount) || 0,
-      bank_name: 'Bank Papua Cabang Timika',
-      bank_account_number: '100-01-02-00045-8',
-      bank_account_holder: 'Kas Umum Daerah Kab. Mimika (Penerimaan Retribusi Perhubungan)',
-      pejabat_jabatan: 'Kepala Dinas Perhubungan Kabupaten Mimika',
-      pejabat_nama: 'JANIA BASIK-BASIK, S.Sos., M.Si.',
-      pejabat_pangkat: 'Pembina Utama Muda (IV/c)',
-      pejabat_nip: '19740510 200212 1 008'
+      bank_name: OFFICIAL_BANK_ACCOUNT.bankName,
+      bank_account_number: OFFICIAL_BANK_ACCOUNT.accountNumber,
+      bank_account_holder: OFFICIAL_BANK_ACCOUNT.accountName,
+      pejabat_jabatan: OFFICIAL_DISHUB_SIGNATORIES.kepalaDinas.jabatan,
+      pejabat_nama: OFFICIAL_DISHUB_SIGNATORIES.kepalaDinas.nama,
+      pejabat_pangkat: OFFICIAL_DISHUB_SIGNATORIES.kepalaDinas.pangkat,
+      pejabat_nip: OFFICIAL_DISHUB_SIGNATORIES.kepalaDinas.nip
     };
   };
 
@@ -281,10 +283,10 @@ export default function DinasPeringatanPage() {
       remaining_balance: remainingBalance,
       city: 'Timika',
       issue_date: dayjs(warn.created_at || Date.now()).format('YYYY-MM-DD'),
-      official_title: 'Kepala Dinas Perhubungan',
-      official_name: 'JANIA BASIK-BASIK, S.Sos., M.Si.',
-      official_nip: '19740510 200212 1 008',
-      bank_name: 'Bank Papua Cabang Timika'
+      official_title: OFFICIAL_DISHUB_SIGNATORIES.kepalaDinas.jabatan,
+      official_name: OFFICIAL_DISHUB_SIGNATORIES.kepalaDinas.nama,
+      official_nip: OFFICIAL_DISHUB_SIGNATORIES.kepalaDinas.nip,
+      bank_name: OFFICIAL_BANK_ACCOUNT.bankName
     };
   };
 

@@ -123,9 +123,16 @@ export function useApplicationDetailState(id: string) {
   const [allTenantAircrafts, setAllTenantAircrafts] = useState<Aircraft[]>([]);
   const [assetCapacity, setAssetCapacity] = useState<{ isHangar: boolean; totalArea: number; usedArea: number; remainingArea: number } | null>(null);
   
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<{
+    application_type: string;
+    asset_id: string;
+    asset_ids?: string[];
+    start_date: string;
+    end_date: string;
+  }>({
     application_type: 'Sewa Hanggar',
     asset_id: '',
+    asset_ids: [],
     start_date: '',
     end_date: '',
   });
@@ -416,9 +423,16 @@ export function useApplicationDetailState(id: string) {
         );
       }
 
+      const selectedRoomIds = !isHangarApp
+        ? (formData.asset_ids && formData.asset_ids.length > 0
+            ? formData.asset_ids
+            : (finalAssetId ? [finalAssetId] : []))
+        : undefined;
+
       await rentalService.completeDetails(Number.parseInt(id, 10), {
         application_type: formData.application_type,
         asset_id: finalAssetId,
+        ...(selectedRoomIds ? { asset_ids: selectedRoomIds } : {}),
         start_date: finalStartDate,
         end_date: finalEndDate,
         purpose: app?.purpose,

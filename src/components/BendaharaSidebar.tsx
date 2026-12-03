@@ -27,11 +27,11 @@ export default function BendaharaSidebar({
   const { user } = useAuthStore();
 
   const navItems: NavItem[] = [
-    { section: "Utama", href: "/bendahara", label: "Dashboard Kas Daerah", icon: <BarChart3 /> },
-    { section: "Penerimaan & Kasda", href: "/bendahara/pembayaran", label: "Verifikasi & e-SSRD", icon: <RupiahIcon /> },
-    { section: "Penerimaan & Kasda", href: "/bendahara/peringatan", label: "Piutang & STRD", icon: <AlertTriangle /> },
-    { section: "Pelaporan", href: "/bendahara/laporan", label: "Laporan Realisasi PAD", icon: <FileSpreadsheet /> },
-    { section: "Pengaturan", href: "/bendahara/profil", label: "Pengaturan Akun", icon: <User /> },
+    { href: "/bendahara", label: "Dashboard Kas Daerah", icon: <BarChart3 /> },
+    { href: "/bendahara/pembayaran", label: "Verifikasi & e-SSRD", icon: <RupiahIcon /> },
+    { href: "/bendahara/peringatan", label: "Piutang & STRD", icon: <AlertTriangle /> },
+    { href: "/bendahara/laporan", label: "Laporan Realisasi PAD", icon: <FileSpreadsheet /> },
+    { href: "/bendahara/profil", label: "Pengaturan Akun", icon: <User /> },
   ];
 
   return (

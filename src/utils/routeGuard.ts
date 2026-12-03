@@ -21,29 +21,35 @@ export const normalizeRole = (role?: string | null): string => {
   if (r === 'adminapron') return 'admin_apron';
   if (r === 'adminruangan') return 'admin_ruangan';
   if (r === 'adminminiairport') return 'admin_mini_airport';
+  if (r === 'sekretaris') return 'sekretaris';
+  if (r === 'kepala bidang' || r === 'kabid' || r === 'kepala_bidang') return 'kepala_bidang';
+  if (r === 'kepala seksi' || r === 'kasi' || r === 'pic hanggar' || r === 'kasi_hanggar') return 'kasi_hanggar';
+  if (r === 'pengawas lapangan 4' || r === 'pengawas rekap' || r === 'pengawas_rekap') return 'pengawas_rekap';
+  if (r === 'pembantu bendahara' || r === 'pembantu bendahara penerima' || r === 'pembantu_bendahara') return 'pembantu_bendahara';
   if (r === 'bendahara' || r === 'bendahara penerima' || r === 'bendahara_penerima') return 'bendahara_penerima';
   if (r === 'bapenda' || r.includes('bapenda')) return 'bapenda';
+  if (r === 'auditor' || r === 'bpk' || r === 'inspektorat') return r;
   return r;
 };
 
 export const isBendaharaRole = (role?: string | null): boolean => {
   const r = normalizeRole(role);
-  return r === 'bendahara_penerima' || r.includes('bendahara');
+  return r === 'bendahara_penerima' || r === 'pembantu_bendahara' || r.includes('bendahara');
 };
 
 export const isBapendaRole = (role?: string | null): boolean => {
   const r = normalizeRole(role);
-  return r === 'bapenda' || r.includes('bapenda');
+  return r === 'bapenda' || r === 'auditor' || r === 'bpk' || r === 'inspektorat' || r.includes('bapenda');
 };
 
 export const isPetugasRole = (role?: string | null): boolean => {
   const r = normalizeRole(role);
-  return r === 'petugas' || r === 'petugas lapangan' || r === 'warden' || r.includes('petugas') || r.includes('warden');
+  return r === 'petugas' || r === 'petugas lapangan' || r === 'warden' || r === 'pengawas_rekap' || r.includes('petugas') || r.includes('warden');
 };
 
 export const isEksekutifRole = (role?: string | null): boolean => {
   const r = normalizeRole(role);
-  return r === 'kepala dinas' || r === 'kadis' || r.includes('kepala') || r.includes('kadis');
+  return r === 'kepala dinas' || r === 'kadis' || r === 'sekretaris' || r.includes('kepala dinas') || r.includes('kadis');
 };
 
 export const isSuperAdminRole = (role?: string | null): boolean => {
@@ -62,7 +68,9 @@ export const isAdminRole = (role?: string | null): boolean => {
     r.startsWith('admin_') ||
     r === 'superadmin' ||
     r === 'super admin' ||
-    r === 'dinas'
+    r === 'dinas' ||
+    r === 'kepala_bidang' ||
+    r === 'kasi_hanggar'
   );
 };
 
@@ -93,13 +101,17 @@ export const getDefaultDashboardRoute = (user: UserData | null): string => {
   }
   if (isPetugasRole(role)) {
     const r = normalizeRole(role);
+    if (r === 'pengawas_rekap') {
+      return '/petugas/tutup-hari';
+    }
     if (r === 'petugas_mini_airport' || r === 'petugas lapangan mini airport' || Boolean(user?.mini_airport_id)) {
       return '/petugas/mini-airport';
     }
     return '/petugas';
   }
   if (isAdminRole(role)) {
-    if (normalizeRole(role) === 'dinas') {
+    const r = normalizeRole(role);
+    if (r === 'dinas' || r === 'kepala_bidang' || r === 'kasi_hanggar') {
       return '/dinas';
     }
     return '/admin';
@@ -263,6 +275,14 @@ const checkPetugasArea = (pathname: string, user: UserData): RouteAccessCheck =>
     return {
       allowed: false,
       redirectTo: '/petugas/mini-airport',
+    };
+  }
+
+  // Pengawas Lapangan 4 (Rekap) fokus pada rekap realisasi bulanan/harian, bukan rilis check-in/out lapangan
+  if (role === 'pengawas_rekap' && (pathname === '/petugas/log-operasional' || pathname === '/petugas/pendaratan-darurat')) {
+    return {
+      allowed: false,
+      redirectTo: '/petugas/tutup-hari',
     };
   }
 

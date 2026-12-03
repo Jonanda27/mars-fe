@@ -25,6 +25,14 @@ export interface Contract {
   updated_at?: string;
   tenants?: any;
   assets?: any;
+  contract_assets?: Array<{
+    id?: number;
+    asset_id: number;
+    luas?: number;
+    tarif_satuan?: number;
+    subtotal?: number;
+    assets?: any;
+  }>;
   rental_applications?: any;
   invoices?: any[];
 }
