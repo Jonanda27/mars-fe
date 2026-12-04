@@ -27,7 +27,8 @@ export default function AdminExecutiveDashboard() {
   const isMiniAdmin = (user?.role || '').toLowerCase() === 'admin_mini_airport' || Boolean(user?.mini_airport_id);
 
   useEffect(() => {
-    if (user?.role?.toLowerCase() === 'dinas') {
+    const r = (user?.role || '').toLowerCase();
+    if (r === 'dinas' || r === 'kepala_bidang' || r === 'kasi_hanggar') {
       router.replace('/dinas');
     }
   }, [user, router]);
