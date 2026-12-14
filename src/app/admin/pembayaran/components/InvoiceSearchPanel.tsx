@@ -95,7 +95,7 @@ export const InvoiceSearchPanel: React.FC<InvoiceSearchPanelProps> = ({
                 <tr className="border-b border-[#f4f4f4]">
                   <td className="py-3 px-2 text-[#555]">
                     <div className="font-bold">
-                      {selectedInvoice.contracts?.assets?.nama_aset || selectedInvoice.invoice_type || 'Retribusi Pemakaian Fasilitas UPBU'}
+                      {selectedInvoice.contracts?.assets?.nama_aset || selectedInvoice.invoice_type || 'Retribusi Pemakaian Fasilitas Bandara'}
                     </div>
                     <div className="text-[11px] text-[#777]">
                       Kode Rekening: {selectedInvoice.invoice_type?.toLowerCase().includes('ruangan') 

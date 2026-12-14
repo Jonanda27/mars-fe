@@ -18,7 +18,7 @@ export default function PermohonanAdminPage() {
   const [loading, setLoading] = useState(true);
   const userRole = normalizeRole(user?.role);
   const isMiniAdmin = userRole === 'admin_mini_airport' || Boolean(user?.mini_airport_id);
-  const isMozesAdmin = userRole === 'admin' || ['admin_hanggar', 'admin_apron', 'admin_ruangan'].includes(userRole);
+  const isMozesAdmin = userRole === 'admin' || ['admin_hanggar_apron', 'admin_ruangan'].includes(userRole);
   const [activeTab, setActiveTab] = useState<'ALL' | 'EXTENSIONS'>('ALL');
   const [airportCategory, setAirportCategory] = useState<'ALL' | 'MOZES' | 'MINI'>(
     isMiniAdmin ? 'MINI' : (user?.airport_id || isMozesAdmin ? 'MOZES' : 'ALL')
@@ -78,32 +78,16 @@ export default function PermohonanAdminPage() {
       list = pendingExtensions;
     }
 
-    if (airportCategory === 'MOZES') {
-      return list.filter((app) => {
-        const type = (app.application_type || '').toLowerCase();
-        let spec: any = app.specific_needs;
-        if (typeof spec === 'string') {
-          try { spec = JSON.parse(spec); } catch (e) {}
-        }
-        const isMini = type.includes('mini') || type.includes('perintis') || spec?.service_type === 'Mini Airport' || Boolean(spec?.airport_id && spec?.airport_code);
-        return !isMini;
-      });
-    }
-
-    if (airportCategory === 'MINI') {
-      return list.filter((app) => {
-        const type = (app.application_type || '').toLowerCase();
-        let spec: any = app.specific_needs;
-        if (typeof spec === 'string') {
-          try { spec = JSON.parse(spec); } catch (e) {}
-        }
-        const isMini = type.includes('mini') || type.includes('perintis') || spec?.service_type === 'Mini Airport' || Boolean(spec?.airport_id && spec?.airport_code);
-        return isMini;
-      });
-    }
-
-    return list;
-  }, [activeTab, airportCategory, applications, pendingExtensions]);
+    return list.filter((app) => {
+      const type = (app.application_type || '').toLowerCase();
+      let spec: any = app.specific_needs;
+      if (typeof spec === 'string') {
+        try { spec = JSON.parse(spec); } catch (e) {}
+      }
+      const isMini = type.includes('mini') || type.includes('perintis') || spec?.service_type === 'Mini Airport' || Boolean(spec?.airport_id && spec?.airport_code);
+      return !isMini;
+    });
+  }, [activeTab, applications, pendingExtensions]);
 
   const handleOpenReview = (app: RentalApplication) => {
     setSelectedAppForReview(app);
@@ -182,45 +166,7 @@ export default function PermohonanAdminPage() {
             )}
           </div>
 
-          {/* Filter Wilayah Bandara (Khusus akun dengan pengawasan global: Superadmin / Kadis / Dinas) */}
-          {!user?.mini_airport_id && !user?.airport_id && (
-            <div className="flex items-center gap-1 pb-2 sm:pb-0 text-xs">
-              <span className="text-[11px] font-bold text-slate-500 mr-1">Filter Wilayah:</span>
-              <button
-                type="button"
-                onClick={() => setAirportCategory('ALL')}
-                className={`px-2.5 py-1 text-[11px] font-bold transition-all cursor-pointer ${
-                  airportCategory === 'ALL'
-                    ? 'bg-[#3c8dbc] text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                }`}
-              >
-                Semua ({applications.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setAirportCategory('MOZES')}
-                className={`px-2.5 py-1 text-[11px] font-bold transition-all cursor-pointer ${
-                  airportCategory === 'MOZES'
-                    ? 'bg-[#3c8dbc] text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                }`}
-              >
-                Mozes Kilangin ({mozesCount})
-              </button>
-              <button
-                type="button"
-                onClick={() => setAirportCategory('MINI')}
-                className={`px-2.5 py-1 text-[11px] font-bold transition-all cursor-pointer ${
-                  airportCategory === 'MINI'
-                    ? 'bg-[#3c8dbc] text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                }`}
-              >
-                Mini Airport ({miniCount})
-              </button>
-            </div>
-          )}
+          {/* Filter Wilayah Bandara disembunyikan karena modul Mini Airport telah dihapus */}
         </div>
 
         <div className="p-0 overflow-x-auto">
@@ -363,7 +309,7 @@ export default function PermohonanAdminPage() {
         </div>
       </div>
 
-      {/* MODAL VERIFIKASI PERPANJANGAN OLEH ADMIN UPBU */}
+      {/* MODAL VERIFIKASI PERPANJANGAN OLEH ADMIN Bandara */}
       <ReviewExtensionModal
         isOpen={reviewModalOpen}
         onClose={() => {

@@ -48,11 +48,11 @@ export function KirimWhatsAppModal({ schedule, onClose }: KirimWhatsAppModalProp
   // Template Pesan Resmi WhatsApp (100% Bebas Emoji Agar Tidak Rusak / Jadi Tanda Tanya)
   const generateMessage = () => {
     return `*PEMBERITAHUAN IZIN MASUK HANGGAR*
-*UPBU KELAS I MOZES KILANGIN TIMIKA*
+*BANDARA MOZES KILANGIN TIMIKA*
 
 Yth. Manajemen *${tenantName}*,
 
-Kami dari Petugas Lapangan Hanggar & Apron UPBU Kelas I Mozes Kilangin Timika menginformasikan bahwa Pengajuan Jadwal Masuk & Penempatan Pesawat Anda telah *DISETUJUI*.
+Kami dari Petugas Lapangan Hanggar & Apron Bandara Mozes Kilangin Timika menginformasikan bahwa Pengajuan Jadwal Masuk & Penempatan Pesawat Anda telah *DISETUJUI*.
 
 *Rincian Izin Masuk (E-Gate Pass):*
 - No. Izin: *${schedule.schedule_number}*
@@ -71,7 +71,7 @@ Harap tunjukkan tiket ini kepada Petugas Pos Jaga / Marshaller Airside saat pesa
 
 Terima kasih atas kerja samanya.
 *Petugas Lapangan Hanggar & Apron*
-Unit Penyelenggara Bandar Udara (UPBU) Kelas I Mozes Kilangin Timika`;
+Bandara Mozes Kilangin Timika`;
   };
 
   const handleDownloadPdf = async () => {

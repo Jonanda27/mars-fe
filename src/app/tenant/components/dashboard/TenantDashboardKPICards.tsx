@@ -84,7 +84,7 @@ export const TenantDashboardKPICards: React.FC<TenantDashboardKPICardsProps> = (
               {aircrafts.length} Unit
             </span>
             <span className="text-[9.5px] sm:text-[11px] text-[#3c8dbc] font-bold mt-0.5 truncate">
-              PK-... Valid di UPBU
+              PK-... Valid di Bandara
             </span>
           </div>
         </div>

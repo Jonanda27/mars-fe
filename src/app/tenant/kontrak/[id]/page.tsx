@@ -252,7 +252,7 @@ export default function TenantKontrakDetailPage() {
                 
                 <p className="text-[12px] text-slate-500 mt-3 flex items-start">
                   <AlertCircle className="w-4 h-4 mr-1.5 text-[#3c8dbc] flex-shrink-0 mt-0.5" />
-                  Permohonan ini akan diteruskan ke Admin UPBU untuk ditinjau ulang sebelum SKRD baru diterbitkan.
+                  Permohonan ini akan diteruskan ke Admin Bandara untuk ditinjau ulang sebelum SKRD baru diterbitkan.
                 </p>
               </div>
 

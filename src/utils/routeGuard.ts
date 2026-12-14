@@ -17,29 +17,37 @@ export const isPublicRoute = (pathname: string): boolean => {
  */
 export const normalizeRole = (role?: string | null): string => {
   const r = (role || '').trim().toLowerCase();
-  if (r === 'adminhanggar' || r === 'adminhangar') return 'admin_hanggar';
-  if (r === 'adminapron') return 'admin_apron';
+  if (
+    r === 'admin_hanggar_apron' ||
+    r === 'adminhanggarapron' ||
+    r === 'admin hanggar apron' ||
+    r === 'admin_hanggar' ||
+    r === 'adminhanggar' ||
+    r === 'adminhangar' ||
+    r === 'admin_apron' ||
+    r === 'adminapron'
+  ) return 'admin_hanggar_apron';
   if (r === 'adminruangan') return 'admin_ruangan';
   if (r === 'adminminiairport') return 'admin_mini_airport';
   if (r === 'sekretaris') return 'sekretaris';
   if (r === 'kepala bidang' || r === 'kabid' || r === 'kepala_bidang') return 'kepala_bidang';
   if (r === 'kepala seksi' || r === 'kasi' || r === 'pic hanggar' || r === 'kasi_hanggar') return 'kasi_hanggar';
   if (r === 'pengawas lapangan 4' || r === 'pengawas rekap' || r === 'pengawas_rekap') return 'pengawas_rekap';
-  if (r === 'pembantu bendahara' || r === 'pembantu bendahara penerima' || r === 'pembantu_bendahara') return 'pembantu_bendahara';
-  if (r === 'bendahara' || r === 'bendahara penerima' || r === 'bendahara_penerima') return 'bendahara_penerima';
+  if (r === 'bendahara' || r === 'bendahara penerima' || r === 'bendahara_penerima' || r === 'pembantu bendahara' || r === 'pembantu bendahara penerima' || r === 'pembantu_bendahara') return 'bendahara_penerima';
   if (r === 'bapenda' || r.includes('bapenda')) return 'bapenda';
-  if (r === 'auditor' || r === 'bpk' || r === 'inspektorat') return r;
+  if (r === 'apip' || r === 'auditor' || r === 'inspektorat' || r.includes('apip')) return 'apip';
+  if (r === 'bpk') return 'bpk';
   return r;
 };
 
 export const isBendaharaRole = (role?: string | null): boolean => {
   const r = normalizeRole(role);
-  return r === 'bendahara_penerima' || r === 'pembantu_bendahara' || r.includes('bendahara');
+  return r === 'bendahara_penerima' || r.includes('bendahara');
 };
 
 export const isBapendaRole = (role?: string | null): boolean => {
   const r = normalizeRole(role);
-  return r === 'bapenda' || r === 'auditor' || r === 'bpk' || r === 'inspektorat' || r.includes('bapenda');
+  return r === 'bapenda' || r === 'apip' || r === 'bpk' || r.includes('bapenda');
 };
 
 export const isPetugasRole = (role?: string | null): boolean => {
@@ -62,8 +70,7 @@ export const isAdminRole = (role?: string | null): boolean => {
   return (
     r === 'admin' ||
     r === 'admin_mini_airport' ||
-    r === 'admin_hanggar' ||
-    r === 'admin_apron' ||
+    r === 'admin_hanggar_apron' ||
     r === 'admin_ruangan' ||
     r.startsWith('admin_') ||
     r === 'superadmin' ||
@@ -104,9 +111,6 @@ export const getDefaultDashboardRoute = (user: UserData | null): string => {
     if (r === 'pengawas_rekap') {
       return '/petugas/tutup-hari';
     }
-    if (r === 'petugas_mini_airport' || r === 'petugas lapangan mini airport' || Boolean(user?.mini_airport_id)) {
-      return '/petugas/mini-airport';
-    }
     return '/petugas';
   }
   if (isAdminRole(role)) {
@@ -136,23 +140,6 @@ const checkAdminArea = (pathname: string, isAdmin: boolean, user: UserData): Rou
       redirectTo: getDefaultDashboardRoute(user),
       reason: 'Akses ditolak: Anda tidak memiliki hak akses Administrator atau Dinas.',
     };
-  }
-
-  // Batasi rute khusus Bandara Mozes agar tidak diakses oleh admin_mini_airport
-  const isMiniAdmin = role === 'admin_mini_airport' || Boolean(user.mini_airport_id);
-  if (isMiniAdmin) {
-    const mozesOnlyPrefixes = [
-      '/admin/aset',
-      '/admin/dashboard',
-      '/admin/keuangan',
-      '/admin/hitung-tarif',
-    ];
-    if (mozesOnlyPrefixes.some(prefix => pathname.startsWith(prefix))) {
-      return {
-        allowed: false,
-        redirectTo: '/admin',
-      };
-    }
   }
 
   // Jika user adalah Dinas dan mengakses rute /admin/*, alihkan ke rute /dinas/* yang selaras
@@ -268,15 +255,6 @@ const checkPetugasArea = (pathname: string, user: UserData): RouteAccessCheck =>
   }
 
   const role = normalizeRole(user.role);
-  const isMiniPetugas = role === 'petugas_mini_airport' || role === 'petugas lapangan mini airport' || Boolean(user.mini_airport_id);
-
-  // Jika petugas mini airport mengakses rute root /petugas atau rute Mozes-only (termasuk pendaratan-darurat & log-operasional), arahkan ke /petugas/mini-airport
-  if (isMiniPetugas && (pathname === '/petugas' || pathname === '/petugas/log-operasional' || pathname === '/petugas/verifikasi-jadwal' || pathname === '/petugas/verifikasi-perpanjangan' || pathname === '/petugas/tutup-hari' || pathname === '/petugas/riwayat' || pathname === '/petugas/pendaratan-darurat')) {
-    return {
-      allowed: false,
-      redirectTo: '/petugas/mini-airport',
-    };
-  }
 
   // Pengawas Lapangan 4 (Rekap) fokus pada rekap realisasi bulanan/harian, bukan rilis check-in/out lapangan
   if (role === 'pengawas_rekap' && (pathname === '/petugas/log-operasional' || pathname === '/petugas/pendaratan-darurat')) {

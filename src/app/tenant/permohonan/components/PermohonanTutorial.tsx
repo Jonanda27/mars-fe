@@ -27,7 +27,7 @@ const TOUR_STEPS: TourStep[] = [
     selector: '[data-tour="tour-payung-status"]',
     title: 'Status Kontrak Payung Induk (PKS)',
     badge: 'Langkah 1 dari 5',
-    description: 'Menampilkan status legalitas Perjanjian Kerja Sama (PKS) Payung Induk maskapai Anda dengan UPBU Bandara Mozes Kilangin. Pengajuan sewa hanggar hanya dapat diproses apabila kontrak payung dalam keadaan Aktif.',
+    description: 'Menampilkan status legalitas Perjanjian Kerja Sama (PKS) Payung Induk maskapai Anda dengan Bandara Mozes Kilangin. Pengajuan sewa hanggar hanya dapat diproses apabila kontrak payung dalam keadaan Aktif.',
     tip: 'Jika masa berlaku kontrak payung hampir habis, segera koordinasikan dengan pihak pengelola bandara.',
     icon: ShieldCheck,
   },
@@ -36,7 +36,7 @@ const TOUR_STEPS: TourStep[] = [
     title: 'Tombol Ajukan Sewa Baru',
     badge: 'Langkah 2 dari 5',
     description: 'Klik tombol ini untuk memulai proses pengajuan sewa fasilitas baru (Hanggar, Apron, atau Ruangan). Anda dapat mengunduh format Surat Permohonan resmi bertanda tangan, mengisi formulir, dan mengunggahnya.',
-    tip: 'Tombol ini hanya dapat digunakan apabila akun mitra sudah berstatus Terverifikasi oleh Admin UPBU.',
+    tip: 'Tombol ini hanya dapat digunakan apabila akun mitra sudah berstatus Terverifikasi oleh Admin Bandara.',
     icon: Plus,
   },
   {
@@ -270,7 +270,7 @@ export function PermohonanTutorial({
                       </p>
                     </div>
                     <div className="mt-3 pt-2 border-t border-slate-200 text-[10px] text-blue-700 font-semibold">
-                      Verifikasi: Admin UPBU
+                      Verifikasi: Admin Bandara
                     </div>
                   </div>
 
@@ -392,7 +392,7 @@ export function PermohonanTutorial({
                       4. Ketaatan Pembayaran Retribusi
                     </div>
                     <p className="text-xs text-slate-600 leading-relaxed">
-                      Pembayaran sewa disetorkan langsung ke Kas Negara/Daerah melalui Surat Tanda Setoran (STS) yang diterbitkan resmi oleh Bendahara Penerimaan UPBU.
+                      Pembayaran sewa disetorkan langsung ke Kas Negara/Daerah melalui Surat Tanda Setoran (STS) yang diterbitkan resmi oleh Bendahara Penerimaan Bandara.
                     </p>
                   </div>
                 </div>
@@ -448,7 +448,7 @@ export function PermohonanTutorial({
                       <ChevronRight className="w-4 h-4 text-slate-400 group-open:rotate-90 transition-transform" />
                     </summary>
                     <p className="mt-2 text-slate-600 leading-relaxed pl-1">
-                      Verifikasi administratif oleh tim Admin UPBU umumnya diselesaikan dalam waktu 1x24 jam kerja sejak berkas permohonan resmi diunggah secara lengkap.
+                      Verifikasi administratif oleh tim Admin Bandara umumnya diselesaikan dalam waktu 1x24 jam kerja sejak berkas permohonan resmi diunggah secara lengkap.
                     </p>
                   </details>
 

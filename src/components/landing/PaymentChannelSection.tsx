@@ -87,7 +87,7 @@ export default function PaymentChannelSection() {
           <div className="lg:col-span-5 flex">
             <div className="relative overflow-hidden bg-[#061826] text-white p-7 sm:p-8 rounded-2xl shadow-lg border border-sky-900/40 flex flex-col justify-between w-full">
               <img
-                src="/images/bandara/tenant-hero-banner.jpg"
+                src="/images/mozeskilangin/WhatsApp Image 2026-12-13 at 09.43.36.jpeg"
                 alt="Operasional Bandara Mozes Kilangin Timika"
                 className="absolute inset-0 w-full h-full object-cover object-center"
               />

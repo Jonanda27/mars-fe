@@ -88,7 +88,7 @@ export const RequestExtensionModal: React.FC<RequestExtensionModalProps> = ({
         requested_end_date: requestedEndDate,
         reason: reason.trim(),
       });
-      toast.success('Pengajuan perpanjangan sewa berhasil dikirim ke Admin UPBU!');
+      toast.success('Pengajuan perpanjangan sewa berhasil dikirim ke Admin Bandara!');
       setRequestedEndDate('');
       setReason('');
       onSuccess();
@@ -136,7 +136,7 @@ export const RequestExtensionModal: React.FC<RequestExtensionModalProps> = ({
               </div>
               <p className="text-xs text-amber-800 leading-relaxed">
                 Anda telah mengajukan perpanjangan sewa untuk permohonan ini pada{' '}
-                <strong>{dayjs(existingPendingRequest.requested_at).format('DD MMMM YYYY HH:mm')}</strong> dan saat ini sedang dalam proses verifikasi oleh Admin UPBU.
+                <strong>{dayjs(existingPendingRequest.requested_at).format('DD MMMM YYYY HH:mm')}</strong> dan saat ini sedang dalam proses verifikasi oleh Admin Bandara.
               </p>
               <div className="bg-white/80 p-2.5 rounded-none border border-amber-200 text-[11px] space-y-1">
                 <div>Periode Diajukan: Hingga <strong>{dayjs(existingPendingRequest.requested_end_date).format('DD MMMM YYYY')}</strong> (+{existingPendingRequest.additional_days} Hari)</div>
@@ -226,7 +226,7 @@ export const RequestExtensionModal: React.FC<RequestExtensionModalProps> = ({
                   Catatan Verifikasi & Penempatan Aset:
                 </div>
                 <p>
-                  1. Pengajuan perpanjangan akan diperiksa oleh <strong>Admin UPBU</strong> untuk memastikan ketersediaan kapasitas hanggar pada periode tanggal tersebut.
+                  1. Pengajuan perpanjangan akan diperiksa oleh <strong>Admin Bandara</strong> untuk memastikan ketersediaan kapasitas hanggar pada periode tanggal tersebut.
                 </p>
                 <p>
                   2. Apabila hanggar saat ini telah penuh pada tanggal perpanjangan, Admin dapat mengalokasikan penempatan pesawat ke <strong>hanggar lain</strong> atau ke <strong>apron</strong>.
@@ -242,7 +242,7 @@ export const RequestExtensionModal: React.FC<RequestExtensionModalProps> = ({
                   Catatan Verifikasi Sewa Ruangan:
                 </div>
                 <p>
-                  1. Pengajuan perpanjangan akan diperiksa oleh <strong>Admin UPBU</strong> untuk memastikan ketersediaan objek ruangan pada periode tanggal tersebut.
+                  1. Pengajuan perpanjangan akan diperiksa oleh <strong>Admin Bandara</strong> untuk memastikan ketersediaan objek ruangan pada periode tanggal tersebut.
                 </p>
                 <p>
                   2. Apabila ruangan saat ini tetap tersedia (tidak ada sewa tumpang tindih), izin sewa akan langsung diperpanjang pada unit ruangan yang sama.

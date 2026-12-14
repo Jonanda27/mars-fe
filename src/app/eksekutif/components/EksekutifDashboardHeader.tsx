@@ -71,9 +71,9 @@ export const EksekutifDashboardHeader: React.FC<EksekutifDashboardHeaderProps> =
     <header className="relative w-full overflow-hidden bg-[#061325] border-b border-slate-300/60 select-none">
       {/* Background Photo: Aerial Panorama Ekosistem Bandara Mozes Kilangin */}
       <img
-        src="/images/bandara/eksekutif-hero-banner.jpg"
+        src="/images/mozeskilangin/WhatsApp Image 2026-12-13 at 09.44.09.jpeg"
         alt="Ikhtisar Eksekutif Dinas Perhubungan Kabupaten Mimika"
-        className="absolute inset-0 w-full h-full object-cover object-[center_55%]"
+        className="absolute inset-0 w-full h-full object-cover object-[center_48%]"
       />
 
       {/* Smooth Left-to-Right Gradient: Kiri Gelap Bersih untuk Teks, Kanan Terbuka untuk Panorama Aerial */}

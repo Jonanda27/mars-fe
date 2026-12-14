@@ -19,7 +19,7 @@ export default function LandingFooter() {
               <span className="text-xl font-black text-gray-900 tracking-tight">MARS</span>
             </div>
             <p className="text-xs text-gray-600 leading-relaxed max-w-sm mb-3">
-              Mimika Airport Revenue System. Portal digital resmi pengelolaan retribusi jasa kebandarudaraan UPBU Mozes Kilangin, Dinas Perhubungan Kabupaten Mimika.
+              Mimika Airport Revenue System. Portal digital resmi pengelolaan retribusi jasa kebandarudaraan Bandara Mozes Kilangin, Dinas Perhubungan Kabupaten Mimika.
             </p>
             <div className="text-[11px] text-gray-500">
               Dasar Hukum: Peraturan Daerah Kabupaten Mimika & Standar Ditjen Hubud RI.
@@ -42,7 +42,7 @@ export default function LandingFooter() {
             <div className="space-y-2.5 text-xs text-gray-600">
               <div className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-[#3c8dbc] shrink-0 mt-0.5" />
-                <span>Dinas Perhubungan Kab. Mimika / UPBU Mozes Kilangin, Jalan Cenderawasih, Timika, Papua Tengah</span>
+                <span>Dinas Perhubungan Kab. Mimika / Bandara Mozes Kilangin, Jalan Cenderawasih, Timika, Papua Tengah</span>
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-[#3c8dbc] shrink-0" />
@@ -58,7 +58,7 @@ export default function LandingFooter() {
             &copy; {new Date().getFullYear()} Dinas Perhubungan Kabupaten Mimika. Hak Cipta Dilindungi.
           </div>
           <div className="text-[11px] text-gray-400">
-            UPBU Mozes Kilangin • Bank Papua Host-to-Host
+            Bandara Mozes Kilangin • Bank Papua Host-to-Host
           </div>
         </div>
 

@@ -18,7 +18,6 @@ import { useConfirmDialog } from '@/components/ConfirmModal';
 // Subcomponents imported from admin review components
 import { TenantProfileCard } from '@/app/admin/permohonan/review/[id]/components/TenantProfileCard';
 import { RentalPlanCard } from '@/app/admin/permohonan/review/[id]/components/RentalPlanCard';
-import { MiniAirportPlanCard } from '@/app/admin/permohonan/review/[id]/components/MiniAirportPlanCard';
 import { AdminReviewActionPanel } from '@/app/admin/permohonan/review/[id]/components/AdminReviewActionPanel';
 
 export default function DinasReviewPermohonanPage() {
@@ -286,11 +285,7 @@ export default function DinasReviewPermohonanPage() {
         {/* Left Column: Tenant & Plan Information */}
         <div className="lg:col-span-2 space-y-6">
           <TenantProfileCard tenant={app.tenants} />
-          {isMini ? (
-            <MiniAirportPlanCard app={app} currentStep={currentStep} />
-          ) : (
-            <RentalPlanCard app={app} currentStep={currentStep} />
-          )}
+          <RentalPlanCard app={app} currentStep={currentStep} />
         </div>
 
         {/* Right Column: Action Decision Panel */}

@@ -5,9 +5,9 @@ import OfficialProfileSettings from '@/components/profile/OfficialProfileSetting
 export default function AdminProfilePage() {
   return (
     <OfficialProfileSettings
-      roleTitle="Kepala UPBU / Admin Bandara"
+      roleTitle="Admin Bandara Mozes Kilangin"
       roleDescription="Atur nama lengkap, NIP, jabatan, dan tanda tangan digital Pihak Pertama / Pejabat Penetapan Bandara Mozes Kilangin."
-      defaultJabatan="Kepala UPBU Mozes Kilangin"
+      defaultJabatan="Kepala Bandara Mozes Kilangin"
       affectedDocuments={[
         'Kontrak Payung (Mozes Kilangin)',
         'Kontrak Sewa (PKS & PKS Darurat)',

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plane, Building2, AlertTriangle, Compass, Search, RefreshCw } from 'lucide-react';
+import { Plane, Building2, AlertTriangle, Search, RefreshCw } from 'lucide-react';
 
 interface TenantInvoiceFilterBarProps {
   readonly serviceFilter: 'ALL' | 'HANGGAR' | 'RUANGAN' | 'MINI_AIRPORT' | 'DENDA';
@@ -70,20 +70,6 @@ export const TenantInvoiceFilterBar: React.FC<TenantInvoiceFilterBarProps> = ({
           <Building2 className="w-4 h-4 text-emerald-600" />
           Retribusi Sewa Ruangan ({ruanganCount})
         </button>
-
-        {!isUmum && (
-          <button
-            onClick={() => setServiceFilter('MINI_AIRPORT')}
-            className={`px-4 py-2.5 text-xs font-bold border-b-2 flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap ${
-              serviceFilter === 'MINI_AIRPORT'
-                ? 'border-amber-600 text-amber-700'
-                : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
-            }`}
-          >
-            <Compass className="w-4 h-4 text-amber-600" />
-            Mini Airport ({miniAirportCount})
-          </button>
-        )}
 
         {dendaCount > 0 && (
           <button

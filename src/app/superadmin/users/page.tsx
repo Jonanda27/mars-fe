@@ -50,18 +50,11 @@ const ROLE_OPTIONS: RoleDefinition[] = [
     desc: 'Akses seluruh divisi: sewa hanggar, apron, ruangan, dan fasilitas Bandara Mozes Kilangin'
   },
   {
-    id: 'admin_hanggar',
-    name: 'Admin Sewa Hanggar Mozes Kilangin',
-    badge: 'Admin Hanggar',
-    icon: Building2,
-    desc: 'Khusus divisi sewa hanggar pesawat, kapasitas ruang hanggar, kontrak, dan SKRD hanggar'
-  },
-  {
-    id: 'admin_apron',
-    name: 'Admin Sewa Apron Mozes Kilangin',
-    badge: 'Admin Apron',
+    id: 'admin_hanggar_apron',
+    name: 'Admin Sewa Hanggar & Apron Mozes Kilangin',
+    badge: 'Admin Hanggar & Apron',
     icon: Plane,
-    desc: 'Khusus divisi sewa apron pesawat, penempatan stand, pergerakan armada, dan SKRD apron'
+    desc: 'Khusus divisi sewa hanggar & apron pesawat, kapasitas ruang, penempatan stand, pergerakan armada, kontrak, dan SKRD'
   },
   {
     id: 'admin_ruangan',
@@ -69,13 +62,6 @@ const ROLE_OPTIONS: RoleDefinition[] = [
     badge: 'Admin Ruangan',
     icon: Building2,
     desc: 'Khusus divisi sewa ruang kantor, konter, gudang, lahan komersial terminal, dan SKRD ruangan'
-  },
-  {
-    id: 'admin_mini_airport',
-    name: 'Admin Mini Airport',
-    badge: 'Mini Airport',
-    icon: Plane,
-    desc: 'Kelola permohonan operasional & slot pendaratan perintis jaringan Mini Airport Papua Tengah'
   },
   {
     id: 'superadmin',
@@ -127,13 +113,6 @@ const ROLE_OPTIONS: RoleDefinition[] = [
     desc: 'TERBATAS: Melihat realisasi pembayaran, verifikasi STS, download, dan print invoice/e-SSRD'
   },
   {
-    id: 'pembantu_bendahara',
-    name: 'Pembantu Bendahara Penerima',
-    badge: 'Pembantu Bendahara',
-    icon: Landmark,
-    desc: 'TERBATAS: Melihat realisasi pembayaran, download, dan print invoice serta bukti bayar'
-  },
-  {
     id: 'bapenda',
     name: 'BAPENDA Kab. Mimika',
     badge: 'BAPENDA',
@@ -141,22 +120,15 @@ const ROLE_OPTIONS: RoleDefinition[] = [
     desc: 'TERBATAS: Melihat realisasi pembayaran, download, print invoice dan bukti bayar'
   },
   {
-    id: 'auditor',
-    name: 'Auditor',
+    id: 'apip',
+    name: 'APIP (Auditor & Inspektorat)',
     badge: 'Tamu Read-Only',
     icon: Landmark,
-    desc: 'AKSES TAMU: Preview, download laporan, dan print/cetak (Read-Only)'
+    desc: 'AKSES TAMU: Aparat Pengawasan Internal Pemerintah — Preview, download laporan, dan print/cetak (Read-Only)'
   },
   {
     id: 'bpk',
     name: 'BPK RI',
-    badge: 'Tamu Read-Only',
-    icon: Landmark,
-    desc: 'AKSES TAMU: Preview, download laporan, dan print/cetak (Read-Only)'
-  },
-  {
-    id: 'inspektorat',
-    name: 'Inspektorat Daerah',
     badge: 'Tamu Read-Only',
     icon: Landmark,
     desc: 'AKSES TAMU: Preview, download laporan, dan print/cetak (Read-Only)'
@@ -176,18 +148,11 @@ const ROLE_OPTIONS: RoleDefinition[] = [
     desc: 'Pencatatan log fisik hanggar & apron, verifikasi jadwal armada, dan Laporan Tutup Hari Bandara Mozes Kilangin'
   },
   {
-    id: 'petugas_mini_airport',
-    name: 'Petugas Lapangan Mini Airport',
-    badge: 'Petugas Mini Airport',
-    icon: TowerControl,
-    desc: 'Pencatatan realisasi fisik pendaratan, alokasi stand 01/02, jumlah pax, dan inap/parkir di airstrip Mini Airport'
-  },
-  {
     id: 'tenant',
     name: 'Mitra Maskapai / Tenant',
     badge: 'Mitra Tenant',
     icon: Building2,
-    desc: 'Pengajuan permohonan sewa, permohonan izin operasional mini airport, dan monitoring tagihan retribusi'
+    desc: 'Pengajuan permohonan sewa, dan monitoring tagihan retribusi'
   }
 ];
 
@@ -318,7 +283,7 @@ export default function SuperAdminUsersPage() {
       mini_airport_id = formData.selectedAirportId 
         ? Number.parseInt(formData.selectedAirportId, 10) 
         : (airportOptions.mini_airports[0]?.id || null);
-    } else if (['admin', 'admin_hanggar', 'admin_apron', 'admin_ruangan', 'petugas', 'petugas lapangan'].includes(formData.role)) {
+    } else if (['admin', 'admin_hanggar_apron', 'admin_hanggar', 'admin_apron', 'admin_ruangan', 'petugas', 'petugas lapangan'].includes(formData.role)) {
       airport_type = 'main';
       airport_id = formData.selectedAirportId 
         ? Number.parseInt(formData.selectedAirportId, 10) 
@@ -416,16 +381,12 @@ export default function SuperAdminUsersPage() {
             <Building2 className="w-3 h-3 text-white" /> ADMIN MOZES (UMUM)
           </span>
         );
+      case 'admin_hanggar_apron':
       case 'admin_hanggar':
-        return (
-          <span className="px-2.5 py-0.5 text-[11px] font-bold bg-[#0284c7] text-white rounded inline-flex items-center gap-1">
-            <Building2 className="w-3 h-3 text-white" /> ADMIN HANGGAR MOZES
-          </span>
-        );
       case 'admin_apron':
         return (
-          <span className="px-2.5 py-0.5 text-[11px] font-bold bg-[#0d9488] text-white rounded inline-flex items-center gap-1">
-            <Plane className="w-3 h-3 text-white" /> ADMIN APRON MOZES
+          <span className="px-2.5 py-0.5 text-[11px] font-bold bg-[#0284c7] text-white rounded inline-flex items-center gap-1">
+            <Plane className="w-3 h-3 text-white" /> ADMIN HANGGAR &amp; APRON
           </span>
         );
       case 'admin_ruangan':
@@ -533,10 +494,10 @@ export default function SuperAdminUsersPage() {
           <div className="p-3.5 flex flex-col justify-center flex-1 min-w-0">
             <span className="uppercase text-[11px] text-[#777] font-bold tracking-wider truncate">Admin Bandara (Mozes &amp; Mini)</span>
             <span className="text-[20px] font-bold text-[#333] font-mono leading-tight mt-0.5">
-              {users.filter(u => ['admin', 'admin_mini_airport', 'admin_hanggar', 'admin_apron', 'admin_ruangan'].includes(u.role)).length} Akun
+              {users.filter(u => ['admin', 'admin_mini_airport', 'admin_hanggar_apron', 'admin_hanggar', 'admin_apron', 'admin_ruangan'].includes(u.role)).length} Akun
             </span>
             <span className="text-[11px] text-[#3c8dbc] font-bold mt-1 truncate">
-              Mozes: {users.filter(u => ['admin', 'admin_hanggar', 'admin_apron', 'admin_ruangan'].includes(u.role)).length} • Mini: {users.filter(u => u.role === 'admin_mini_airport').length}
+              Mozes: {users.filter(u => ['admin', 'admin_hanggar_apron', 'admin_hanggar', 'admin_apron', 'admin_ruangan'].includes(u.role)).length} • Mini: {users.filter(u => u.role === 'admin_mini_airport').length}
             </span>
           </div>
         </div>
@@ -579,11 +540,9 @@ export default function SuperAdminUsersPage() {
               <option value="ALL">Semua Role Pengguna</option>
               <option value="superadmin">Super Admin</option>
               <option value="admin">Admin Bandara Mozes Kilangin</option>
-              <option value="admin_mini_airport">Admin Mini Airport</option>
               <option value="dinas">Dinas Perhubungan</option>
               <option value="kepala dinas">Kepala Dinas</option>
               <option value="petugas">Petugas Lapangan Mozes Kilangin</option>
-              <option value="petugas_mini_airport">Petugas Lapangan Mini Airport</option>
               <option value="tenant">Mitra Tenant</option>
             </select>
           </div>
@@ -946,25 +905,6 @@ export default function SuperAdminUsersPage() {
                       <span>Bandara Utama ({airportOptions.main_airports?.length || 0})</span>
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const firstMini = airportOptions.mini_airports[0]?.id ? String(airportOptions.mini_airports[0].id) : '';
-                        setFormData({ 
-                          ...formData, 
-                          airportCategory: 'mini', 
-                          selectedAirportId: firstMini 
-                        });
-                      }}
-                      className={`py-1.5 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                        formData.airportCategory === 'mini'
-                          ? 'bg-white text-[#3c8dbc] shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
-                      }`}
-                    >
-                      <Plane className="w-3.5 h-3.5" />
-                      <span>Mini Airport ({airportOptions.mini_airports?.length || 0})</span>
-                    </button>
                   </div>
 
                   {/* Airport Options Content */}

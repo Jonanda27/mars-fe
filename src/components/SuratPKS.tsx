@@ -65,7 +65,7 @@ const SuratPKS = forwardRef<HTMLDivElement, SuratPKSProps>(({ contract }, ref) =
               </tr>
             </tbody>
           </table>
-          <p style={{ margin: '5px 0 15px' }}>Dalam hal ini bertindak untuk dan atas nama UPBU Bandara Mozes Kilangin, yang mana selanjutnya disebut sebagai Pihak Pertama.</p>
+          <p style={{ margin: '5px 0 15px' }}>Dalam hal ini bertindak untuk dan atas nama Bandara Mozes Kilangin, yang mana selanjutnya disebut sebagai Pihak Pertama.</p>
 
           <table style={{ width: '100%', borderCollapse: 'collapse', paddingLeft: '20px', marginBottom: '5px' }}>
             <tbody>
@@ -158,7 +158,7 @@ const SuratPKS = forwardRef<HTMLDivElement, SuratPKSProps>(({ contract }, ref) =
                   </div>
                   <p>
                     ({upbuOfficial?.nama_lengkap || '..........................................'})<br/>
-                    {upbuOfficial?.jabatan || 'Kepala UPBU'}
+                    {upbuOfficial?.jabatan || 'Admin Bandara'}
                     {upbuOfficial?.nip && (<><br/>NIP. {upbuOfficial.nip}</>)}
                   </p>
                 </td>

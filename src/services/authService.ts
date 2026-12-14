@@ -6,6 +6,7 @@ import {
   LoginResponse,
   UserData,
   UpdateProfilePayload,
+  ChangePasswordPayload,
   OfficialsMap
 } from '../types/auth';
 
@@ -56,6 +57,11 @@ export const authService = {
       localStorage.setItem('user', JSON.stringify(user));
     }
     return user;
+  },
+
+  changePassword: async (payload: ChangePasswordPayload): Promise<{ success: boolean; message: string }> => {
+    const response = await api.put('/auth/change-password', payload);
+    return response.data;
   },
 
   getOfficials: async (): Promise<OfficialsMap> => {

@@ -378,7 +378,7 @@ export default function PermohonanTenantPage() {
           <div>
             <h4 className="font-bold text-xs sm:text-sm">Fitur Terkunci (Akun Belum Diverifikasi)</h4>
             <p className="text-xs sm:text-sm mt-1 leading-relaxed">
-              Anda tidak dapat mengajukan permohonan sewa baru. Silakan lengkapi Dokumen Legalitas (NIB, NPWP, Akta) di menu Profil & Dokumen, lalu tunggu persetujuan dari Admin UPBU.
+              Anda tidak dapat mengajukan permohonan sewa baru. Silakan lengkapi Dokumen Legalitas (NIB, NPWP, Akta) di menu Profil & Dokumen, lalu tunggu persetujuan dari Admin Bandara.
             </p>
           </div>
         </div>

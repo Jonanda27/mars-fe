@@ -54,7 +54,7 @@ const TOUR_STEPS: TourStep[] = [
     badge: 'Langkah 3 dari 5',
     title: 'Rincian Objek & Nilai Retribusi',
     description: 'Bagian ini memuat objek sewa (unit hanggar, armada pesawat, atau nomor ruangan), durasi sewa, tarif dasar retribusi daerah, serta sisa total kewajiban yang wajib disetorkan. Anda dapat mengklik tombol "Lihat e-SKRD" untuk membuka naskah SKRD resmi berformat PDF.',
-    tip: 'Dokumen e-SKRD dilengkapi barcode verifikasi yang sah dari Badan Pendapatan Daerah / UPBU Bandara.',
+    tip: 'Dokumen e-SKRD dilengkapi barcode verifikasi yang sah dari Badan Pendapatan Daerah / Bandara Bandara.',
     icon: Banknote,
   },
   {
@@ -79,7 +79,7 @@ const GUIDE_STEPS: GuideStepDetail[] = [
   {
     number: 1,
     title: 'Penerbitan Surat Ketetapan Retribusi (e-SKRD)',
-    actor: 'Admin UPBU & Sistem MARS',
+    actor: 'Admin Bandara & Sistem MARS',
     status: 'Penerbitan Tagihan',
     icon: FileText,
     description: 'Setelah kontrak sewa atau layanan operasional disetujui, sistem menerbitkan Surat Ketetapan Retribusi Daerah (e-SKRD) resmi dengan nomor seri unik daerah.',
@@ -119,10 +119,10 @@ const GUIDE_STEPS: GuideStepDetail[] = [
   {
     number: 4,
     title: 'Verifikasi oleh Bendahara Penerimaan',
-    actor: 'Bendahara Penerimaan UPBU',
+    actor: 'Bendahara Penerimaan Bandara',
     status: 'Validasi Mutasi Bank',
     icon: ShieldCheck,
-    description: 'Bendahara Penerimaan UPBU mencocokkan mutasi rekening koran korporat Bank Papua dengan bukti bayar yang diunggah mitra.',
+    description: 'Bendahara Penerimaan Bandara mencocokkan mutasi rekening koran korporat Bank Papua dengan bukti bayar yang diunggah mitra.',
     details: [
       'Pencocokan nomor rekening, nama pengirim, dan nilai setoran.',
       'Proses verifikasi umumnya tuntas dalam rentang 1x24 jam kerja.',

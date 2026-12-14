@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import {
   Building2,
   Plane,
@@ -11,7 +11,8 @@ import {
   Radio,
   ShieldCheck,
   Sparkles,
-  ArrowRight
+  ArrowRight,
+  Globe
 } from 'lucide-react';
 
 interface FeatureService {
@@ -41,7 +42,7 @@ const features: FeatureService[] = [
     icon: Building2,
     badge: "Terminal & Hanggar",
     description: "Pendataan legalitas penyewa, counter terminal penumpang, ruang komersial, dan hanggar secara akurat dan transparan.",
-    imageSrc: "/images/bandara/mozes-kilangin-terminal.jpg",
+    imageSrc: "/images/mozeskilangin/Terminal Mozes Kilangin.jpeg",
     highlightStat: "50+ Aset",
     statLabel: "Terdata Digital",
     gradient: "from-blue-600 to-cyan-500",
@@ -57,7 +58,7 @@ const features: FeatureService[] = [
     icon: Plane,
     badge: "Auto MTOW Calc",
     description: "Kalkulasi tarif retribusi otomatis untuk pendaratan dan parkir apron berdasarkan bobot MTOW dan durasi waktu parkir.",
-    imageSrc: "/images/bandara/mozes-kilangin-apron.jpg",
+    imageSrc: "/images/mozeskilangin/WhatsApp Image 2026-12-13 at 09.49.34.jpeg",
     highlightStat: "100% Akurat",
     statLabel: "Rumus Perbup 25/2024",
     gradient: "from-sky-600 to-indigo-500",
@@ -89,7 +90,7 @@ const features: FeatureService[] = [
     icon: CreditCard,
     badge: "Kas Daerah Bank Papua",
     description: "Penyetoran retribusi non-tunai ke Rekening Penampungan Retribusi DISHUB Bank Papua, verifikasi STS oleh Bendahara, dan penerbitan e-SSRD.",
-    imageSrc: "/images/bandara/mozes-kilangin-gedung.jpg",
+    imageSrc: "/images/mozeskilangin/WhatsApp Image 2026-12-13 at 09.49.35 (1).jpeg",
     highlightStat: "Real-Time",
     statLabel: "Settlement Kasda",
     gradient: "from-emerald-600 to-teal-500",
@@ -99,15 +100,15 @@ const features: FeatureService[] = [
   {
     id: 4,
     number: "05",
-    title: "Mini Airport Pedalaman",
-    category: "Konektivitas Wilayah",
-    tag: "14 Lapangan Terbang",
-    icon: Radio,
-    badge: "Pos Perintis Mimika",
-    description: "Pencatatan log operasional lapangan dan penarikan retribusi terkomputerisasi di 14 pos lapangan terbang perintis pelosok.",
-    imageSrc: "/images/bandara/mozes-kilangin-aerial.jpg",
-    highlightStat: "14 Pos",
-    statLabel: "Terintegrasi Online",
+    title: "Peta Spasial GIS 3D",
+    category: "Pemetaan & Tracking Aset",
+    tag: "Live Radar & Spasial",
+    icon: Globe,
+    badge: "GIS Bandara Mozes",
+    description: "Visualisasi peta interaktif 3D aset bandara (hanggar, apron, ruangan), pemantauan okupansi real-time, serta radar cuaca & pergerakan pesawat.",
+    imageSrc: "/images/showcase/mars-gis.png",
+    highlightStat: "3D Live",
+    statLabel: "WebGIS & Radar",
     gradient: "from-amber-600 to-orange-500",
     accentBg: "bg-amber-50 border-amber-200 text-amber-600",
     accentText: "text-amber-600"
@@ -121,7 +122,7 @@ const features: FeatureService[] = [
     icon: ShieldCheck,
     badge: "Monitoring Eksekutif",
     description: "Verifikasi otomatis penerimaan kasda, deteksi overstay armada pesawat, dan dashboard pemantauan pimpinan secara akuntabel.",
-    imageSrc: "/images/showcase/mars-gis.png",
+    imageSrc: "/images/mozeskilangin/WhatsApp Image 2026-12-13 at 09.44.37.jpeg",
     highlightStat: "Transparan",
     statLabel: "Dashboard Eksekutif",
     gradient: "from-purple-600 to-pink-500",
@@ -131,19 +132,26 @@ const features: FeatureService[] = [
 ];
 
 export default function ServicesSection() {
+  const visibleFeatures = features;
   const [activeSlide, setActiveSlide] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const carouselRef = useRef<HTMLDivElement>(null);
   const isProgrammaticScroll = useRef(false);
 
+  useEffect(() => {
+    if (activeSlide >= visibleFeatures.length) {
+      setActiveSlide(0);
+    }
+  }, [activeSlide, visibleFeatures.length]);
+
   // Auto-slide rotasi untuk demonstrasi visual
   useEffect(() => {
-    if (isHovered) return;
+    if (isHovered || visibleFeatures.length === 0) return;
     const timer = setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % features.length);
+      setActiveSlide((prev) => (prev + 1) % visibleFeatures.length);
     }, 4200);
     return () => clearInterval(timer);
-  }, [isHovered]);
+  }, [isHovered, visibleFeatures.length]);
 
   // Sinkronisasi scroll horizontal mobile saat activeSlide berubah
   useEffect(() => {
@@ -187,22 +195,22 @@ export default function ServicesSection() {
       }
     });
 
-    if (closestIndex !== activeSlide && closestIndex >= 0 && closestIndex < features.length) {
+    if (closestIndex !== activeSlide && closestIndex >= 0 && closestIndex < visibleFeatures.length) {
       setActiveSlide(closestIndex);
     }
-  }, [activeSlide]);
+  }, [activeSlide, visibleFeatures.length]);
 
   const prevSlide = (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    setActiveSlide((prev) => (prev - 1 + features.length) % features.length);
+    setActiveSlide((prev) => (prev - 1 + visibleFeatures.length) % visibleFeatures.length);
   };
 
   const nextSlide = (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    setActiveSlide((prev) => (prev + 1) % features.length);
+    setActiveSlide((prev) => (prev + 1) % visibleFeatures.length);
   };
 
-  const currentFeature = features[activeSlide];
+  const currentFeature = visibleFeatures[activeSlide] || visibleFeatures[0];
 
   return (
     <section id="layanan" className="py-16 sm:py-20 lg:py-24 bg-gradient-to-b from-white via-slate-50/60 to-white border-b border-gray-200 scroll-mt-12 overflow-hidden">
@@ -278,7 +286,7 @@ export default function ServicesSection() {
 
                   {/* Screen Slides dengan Penjelasan Dinamis Sesuai Fitur yang Aktif */}
                   <div className="relative flex-1 w-full overflow-hidden bg-slate-950">
-                    {features.map((feat, idx) => (
+                    {visibleFeatures.map((feat, idx) => (
                       <div
                         key={feat.id}
                         className={`absolute inset-0 transition-opacity duration-500 ease-in-out ${
@@ -363,7 +371,7 @@ export default function ServicesSection() {
               </button>
 
               <div className="flex items-center gap-1.5 px-2">
-                {features.map((feat, idx) => (
+                {visibleFeatures.map((feat, idx) => (
                   <button
                     key={feat.id}
                     type="button"
@@ -396,7 +404,7 @@ export default function ServicesSection() {
             className="flex overflow-x-auto snap-x snap-mandatory scrollbar-none gap-3.5 px-4 py-1 -mx-4 scroll-smooth"
             style={{ WebkitOverflowScrolling: 'touch' }}
           >
-            {features.map((feat, idx) => {
+            {visibleFeatures.map((feat, idx) => {
               const IconComp = feat.icon;
               const isActive = activeSlide === idx;
 
@@ -477,16 +485,16 @@ export default function ServicesSection() {
           
           {/* KOLOM KIRI (FITUR 1, 2, 3) */}
           <div className="lg:col-span-3 flex flex-col gap-6 xl:gap-8 order-1">
-            {features.slice(0, 3).map((feat) => {
+            {visibleFeatures.slice(0, 3).map((feat, idx) => {
               const IconComp = feat.icon;
-              const isActive = activeSlide === feat.id;
+              const isActive = activeSlide === idx;
 
               return (
                 <div
                   key={feat.id}
-                  onClick={() => setActiveSlide(feat.id)}
+                  onClick={() => setActiveSlide(idx)}
                   onMouseEnter={() => {
-                    setActiveSlide(feat.id);
+                    setActiveSlide(idx);
                     setIsHovered(true);
                   }}
                   onMouseLeave={() => setIsHovered(false)}
@@ -580,7 +588,7 @@ export default function ServicesSection() {
 
                     {/* Screen Slides dengan Penjelasan Dinamis Sesuai Fitur yang Aktif */}
                     <div className="relative flex-1 w-full overflow-hidden bg-slate-950">
-                      {features.map((feat, idx) => (
+                      {visibleFeatures.map((feat, idx) => (
                         <div
                           key={feat.id}
                           className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
@@ -668,7 +676,7 @@ export default function ServicesSection() {
                 </button>
 
                 <div className="flex items-center gap-1.5 px-2">
-                  {features.map((feat, idx) => (
+                  {visibleFeatures.map((feat, idx) => (
                     <button
                       key={feat.id}
                       type="button"
@@ -698,16 +706,17 @@ export default function ServicesSection() {
 
           {/* KOLOM KANAN (FITUR 4, 5, 6) */}
           <div className="lg:col-span-3 flex flex-col gap-6 xl:gap-8 order-3">
-            {features.slice(3, 6).map((feat) => {
+            {visibleFeatures.slice(3, 6).map((feat, offsetIdx) => {
+              const slideIdx = offsetIdx + 3;
               const IconComp = feat.icon;
-              const isActive = activeSlide === feat.id;
+              const isActive = activeSlide === slideIdx;
 
               return (
                 <div
                   key={feat.id}
-                  onClick={() => setActiveSlide(feat.id)}
+                  onClick={() => setActiveSlide(slideIdx)}
                   onMouseEnter={() => {
-                    setActiveSlide(feat.id);
+                    setActiveSlide(slideIdx);
                     setIsHovered(true);
                   }}
                   onMouseLeave={() => setIsHovered(false)}

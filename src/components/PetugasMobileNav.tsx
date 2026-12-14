@@ -44,14 +44,7 @@ const MINI_ITEMS: MobileNavItem[] = [
  */
 export default function PetugasMobileNav() {
   const pathname = usePathname();
-  const { user } = useAuthStore();
-  const role = (user?.role || '').toLowerCase();
-  const isMiniPetugas =
-    role === 'petugas_mini_airport' ||
-    role === 'petugas lapangan mini airport' ||
-    Boolean(user?.mini_airport_id);
-
-  const items = isMiniPetugas ? MINI_ITEMS : MOZES_ITEMS;
+  const items = MOZES_ITEMS;
 
   return (
     <nav

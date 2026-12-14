@@ -166,12 +166,9 @@ export const AdminReviewActionPanel: React.FC<AdminReviewActionPanelProps> = ({
       if (currentUser?.mini_airport_id) {
         isAuthorizedForAirport = false;
         unauthorizedReason = `Permohonan sewa ini berada di bawah pengelolaan Bandara Mozes Kilangin Timika dan tidak dapat divalidasi oleh Administrator Mini Airport.`;
-      } else if (effectiveRole === 'admin_hanggar' && !isHangar) {
+      } else if (effectiveRole === 'admin_hanggar_apron' && !isHangar && !isApron) {
         isAuthorizedForAirport = false;
-        unauthorizedReason = 'Akun Anda adalah Administrator Hanggar Mozes Kilangin. Permohonan ini berada di luar lingkup pengelolaan Hanggar.';
-      } else if (effectiveRole === 'admin_apron' && !isApron) {
-        isAuthorizedForAirport = false;
-        unauthorizedReason = 'Akun Anda adalah Administrator Apron Mozes Kilangin. Permohonan ini berada di luar lingkup pengelolaan Apron.';
+        unauthorizedReason = 'Akun Anda adalah Administrator Hanggar & Apron Mozes Kilangin. Permohonan ini berada di luar lingkup pengelolaan Hanggar & Apron.';
       } else if (effectiveRole === 'admin_ruangan' && !isRuangan) {
         isAuthorizedForAirport = false;
         unauthorizedReason = 'Akun Anda adalah Administrator Ruangan/Lahan Mozes Kilangin. Permohonan ini berada di luar lingkup pengelolaan Ruangan/Lahan.';

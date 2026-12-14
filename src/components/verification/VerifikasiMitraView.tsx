@@ -111,7 +111,7 @@ export default function VerifikasiMitraView({
   const defaultSubtitle =
     portalType === 'dinas'
       ? 'Dinas Perhubungan Kab. Mimika'
-      : 'Unit Penyelenggara Bandar Udara (UPBU) Mozes Kilangin';
+      : 'Bandara Mozes Kilangin Mozes Kilangin';
 
   const defaultPortalLabel = portalType === 'dinas' ? 'Dinas' : 'Admin';
 

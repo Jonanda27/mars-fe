@@ -107,7 +107,7 @@ export default function PembayaranDaruratPublicPage({ params }: PageProps) {
       <div className="min-h-screen bg-[#ecf0f5] flex flex-col items-center justify-center p-4">
         <Loader2 className="w-10 h-10 animate-spin text-[#3c8dbc] mb-3" />
         <h2 className="text-base font-bold text-slate-700">Memuat Tagihan Retribusi Daerah...</h2>
-        <p className="text-xs text-slate-500 mt-1">UPBU Mozes Kilangin Timika</p>
+        <p className="text-xs text-slate-500 mt-1">Bandara Mozes Kilangin Timika</p>
       </div>
     );
   }
@@ -152,7 +152,7 @@ export default function PembayaranDaruratPublicPage({ params }: PageProps) {
               Portal Pembayaran e-SKRD Pendaratan Darurat
             </h1>
             <p className="text-xs text-slate-600 mt-0.5">
-              Unit Penyelenggara Bandar Udara (UPBU) Mozes Kilangin Timika
+              Bandara Mozes Kilangin Timika
             </p>
           </div>
           <div className="flex-shrink-0">
@@ -174,7 +174,7 @@ export default function PembayaranDaruratPublicPage({ params }: PageProps) {
             <Clock className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
             <div>
               <strong className="font-bold text-amber-950 block mb-0.5">Bukti Transfer Berhasil Dikirimkan:</strong>
-              Bukti pembayaran Anda saat ini sedang dalam proses verifikasi dan pencocokan mutasi kas daerah oleh Admin UPBU Mozes Kilangin. Halaman ini akan otomatis diperbarui menjadi <em>Lunas</em> setelah disahkan.
+              Bukti pembayaran Anda saat ini sedang dalam proses verifikasi dan pencocokan mutasi kas daerah oleh Admin Bandara Mozes Kilangin. Halaman ini akan otomatis diperbarui menjadi <em>Lunas</em> setelah disahkan.
             </div>
           </div>
         )}
@@ -443,7 +443,7 @@ export default function PembayaranDaruratPublicPage({ params }: PageProps) {
 
         {/* Footer */}
         <div className="text-center text-xs text-slate-400 py-4">
-          &copy; {new Date().getFullYear()} UPBU Mozes Kilangin Timika &bull; Dinas Perhubungan Kabupaten Mimika
+          &copy; {new Date().getFullYear()} Bandara Mozes Kilangin Timika &bull; Dinas Perhubungan Kabupaten Mimika
         </div>
 
       </div>

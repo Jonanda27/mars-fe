@@ -32,7 +32,7 @@ export function TutorialStep2View() {
               Tahap 2: Verifikasi & Disposisi Kepala Dinas
             </h2>
             <p className="text-xs text-slate-500 mt-1 max-w-2xl leading-relaxed">
-              Surat permohonan resmi Anda telah masuk ke meja pimpinan UPBU Bandara Mozes Kilangin. Kepala Dinas meninjau aspek kelayakan teknis, ketersediaan fasilitas, serta kesesuaian operasional sebelum memberikan disposisi persetujuan resmi.
+              Surat permohonan resmi Anda telah masuk ke meja pimpinan Bandara Mozes Kilangin. Kepala Dinas meninjau aspek kelayakan teknis, ketersediaan fasilitas, serta kesesuaian operasional sebelum memberikan disposisi persetujuan resmi.
             </p>
           </div>
         </div>
@@ -144,7 +144,7 @@ export function TutorialStep3View() {
             </div>
             <div>
               <h4 className="text-sm font-bold text-slate-800">Draf PKS Payung Induk Bandara Mozes Kilangin</h4>
-              <p className="text-xs text-slate-500 font-mono">Nomor: 553/PKS-PAYUNG/UPBU-TIMIKA/2026</p>
+              <p className="text-xs text-slate-500 font-mono">Nomor: 553/PKS-PAYUNG/Bandara-TIMIKA/2026</p>
               <div className="flex items-center gap-2 mt-1">
                 <span className="text-[10px] bg-slate-200 text-slate-700 px-2 py-0.5 rounded font-semibold">12 Halaman</span>
                 <span className="text-[10px] text-emerald-600 font-bold">✓ Terverifikasi Bagian Hukum</span>
@@ -293,7 +293,7 @@ export function TutorialStep5View() {
               Tahap 5: Draf Kontrak Sewa & Surat Tanda Setoran (STS)
             </h2>
             <p className="text-xs text-slate-500 mt-1 max-w-2xl leading-relaxed">
-              Admin UPBU menerbitkan Draf Kontrak Sewa definitif dan Surat Tanda Setoran (STS) retribusi. Mitra melakukan pembayaran ke rekening kas penerimaan negara/daerah via bank, lalu mengunggah bukti transfer untuk divalidasi oleh Bendahara.
+              Admin Bandara menerbitkan Draf Kontrak Sewa definitif dan Surat Tanda Setoran (STS) retribusi. Mitra melakukan pembayaran ke rekening kas penerimaan negara/daerah via bank, lalu mengunggah bukti transfer untuk divalidasi oleh Bendahara.
             </p>
           </div>
         </div>
@@ -323,7 +323,7 @@ export function TutorialStep5View() {
               </div>
               <div className="flex justify-between">
                 <span>Atas Nama:</span>
-                <span className="font-semibold text-slate-800">BPP UPBU MOZES KILANGIN</span>
+                <span className="font-semibold text-slate-800">BPP Bandara MOZES KILANGIN</span>
               </div>
             </div>
             <button type="button" className="w-full mt-2 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 shadow-2xs">
@@ -394,7 +394,7 @@ export function TutorialStep6View() {
 
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center pb-4 border-b border-slate-700/80 gap-3">
             <div>
-              <span className="text-[10px] tracking-widest uppercase font-bold text-emerald-400">UPBU BANDARA MOZES KILANGIN TIMIKA</span>
+              <span className="text-[10px] tracking-widest uppercase font-bold text-emerald-400">Bandara BANDARA MOZES KILANGIN TIMIKA</span>
               <h3 className="text-lg font-black tracking-tight text-white mt-0.5">TIKET IZIN OPERASIONAL MASUK HANGGAR</h3>
             </div>
             <div className="flex items-center gap-2 bg-emerald-950/80 border border-emerald-500/40 px-3 py-1.5 rounded-lg text-emerald-300 text-xs font-bold font-mono">

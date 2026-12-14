@@ -265,7 +265,7 @@ export default function RiwayatPembayaranPage() {
                             {inv.invoice_type || inv.contracts?.assets?.nama_aset || 'Sewa Fasilitas'}
                           </span>
                           <div className="text-[11px] text-slate-400">
-                            {inv.contracts?.assets?.lokasi || 'UPBU Mozes Kilangin'}
+                            {inv.contracts?.assets?.lokasi || 'Bandara Mozes Kilangin'}
                           </div>
                         </td>
                         <td className="py-3.5 px-4 lg:px-5 text-[#555]">

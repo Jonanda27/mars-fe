@@ -50,7 +50,7 @@ export const heroVideoSlides: HeroVideoSlide[] = [
 export const airportSlides: AirportSlide[] = [
   {
     id: 1,
-    imageSrc: '/images/bandara/mozes-kilangin-terminal.jpg',
+    imageSrc: '/images/mozeskilangin/Terminal Mozes Kilangin.jpeg',
     category: 'Objek Retribusi Ruangan',
     title: 'Terminal Penumpang & Garbarata',
     description: 'Tata kelola sewa gerai komersial, counter tiket maskapai, ruang VIP, serta jembatan garbarata.',
@@ -58,7 +58,7 @@ export const airportSlides: AirportSlide[] = [
   },
   {
     id: 2,
-    imageSrc: '/images/bandara/mozes-kilangin-apron.jpg',
+    imageSrc: '/images/mozeskilangin/WhatsApp Image 2026-12-13 at 09.49.34.jpeg',
     category: 'Objek Retribusi Jasa Pelayanan',
     title: 'Area Parkir Apron Pesawat',
     description: 'Penghitungan tarif pendaratan dan penempatan armada pesawat komersial, perintis, serta helikopter.',
@@ -66,7 +66,7 @@ export const airportSlides: AirportSlide[] = [
   },
   {
     id: 3,
-    imageSrc: '/images/bandara/mozes-kilangin-gedung.jpg',
+    imageSrc: '/images/mozeskilangin/WhatsApp Image 2026-12-13 at 09.49.35 (1).jpeg',
     category: 'Objek Retribusi Bangunan',
     title: 'Gedung Utama & Bengkel Hanggar',
     description: 'Penyewaan hanggar perawatan armada (MRO) dan fasilitas perkantoran operasional penerbangan.',
@@ -74,7 +74,7 @@ export const airportSlides: AirportSlide[] = [
   },
   {
     id: 4,
-    imageSrc: '/images/bandara/mozes-kilangin-aerial.jpg',
+    imageSrc: '/images/mozeskilangin/2. Jita.jpg.jpeg',
     category: 'Kawasan Operasional Bandara',
     title: 'Kawasan Keselamatan Operasi (KKOP)',
     description: 'Integrasi tata kelola aset dan pengawasan retribusi di 14 pos lapangan terbang pedalaman Mimika.',
@@ -89,7 +89,7 @@ export const newsData: NewsItem[] = [
     date: '30 September 2026',
     title: 'Implementasi Penuh e-SKRD & Setoran Bank Papua Tingkatkan Akuntabilitas PAD Mimika',
     summary: 'Sistem penerbitan SKRD elektronik terintegrasi Bank Papua beroperasi penuh memangkas waktu verifikasi pembayaran mitra penerbangan.',
-    content: 'Dinas Perhubungan Kabupaten Mimika resmi mengimplementasikan integrasi menyeluruh layanan digital MARS (Mimika Airport Revenue System) di UPBU Mozes Kilangin. Seluruh Wajib Retribusi kini dapat menerbitkan invoice elektronik dan melakukan penyetoran nontunai ke Rekening Penampungan Retribusi DISHUB Bank Papua (1040201222333) serta verifikasi e-SSRD.',
+    content: 'Dinas Perhubungan Kabupaten Mimika resmi mengimplementasikan integrasi menyeluruh layanan digital MARS (Mimika Airport Revenue System) di Bandara Mozes Kilangin. Seluruh Wajib Retribusi kini dapat menerbitkan invoice elektronik dan melakukan penyetoran nontunai ke Rekening Penampungan Retribusi DISHUB Bank Papua (1040201222333) serta verifikasi e-SSRD.',
     imageSrc: '/images/news/news-1.jpg',
     readTime: '3 min read',
     author: 'Tim Humas Dishub Mimika'
@@ -98,7 +98,7 @@ export const newsData: NewsItem[] = [
     id: 2,
     category: 'Prestasi & Layanan',
     date: '19 September 2026',
-    title: 'Standar Pelayanan Prima UPBU Mozes Kilangin Raih Apresiasi Ditjen Hubud RI',
+    title: 'Standar Pelayanan Prima Bandara Mozes Kilangin Raih Apresiasi Ditjen Hubud RI',
     summary: 'Peningkatan fasilitas customer service, ketepatan data apron, dan kenyamanan terminal keberangkatan mendapatkan pengakuan nasional.',
     content: 'Kementerian Perhubungan Republik Indonesia melalui Ditjen Perhubungan Udara memberikan apresiasi atas peningkatan mutu layanan di Bandara Mozes Kilangin Timika. Fasilitas customer care dan integrasi data penerbangan digital dinilai berhasil meningkatkan kepuasan penumpang serta mitra maskapai.',
     imageSrc: '/images/news/news-2.jpg',

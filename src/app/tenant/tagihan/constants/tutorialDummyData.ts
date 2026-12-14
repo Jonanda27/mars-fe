@@ -20,7 +20,7 @@ export const DUMMY_TUTORIAL_INVOICES: Invoice[] = [
     created_at: '2026-10-01T08:00:00.000Z',
     contracts: {
       id: 881,
-      contract_number: 'PKS-HN/UPBU/2026/045',
+      contract_number: 'PKS-HN/Bandara/2026/045',
       application_id: 501,
       tenant_id: 1,
       asset_id: 12,
@@ -70,7 +70,7 @@ export const DUMMY_TUTORIAL_INVOICES: Invoice[] = [
     created_at: '2026-09-25T08:00:00.000Z',
     contracts: {
       id: 882,
-      contract_number: 'PKS-RG/UPBU/2026/019',
+      contract_number: 'PKS-RG/Bandara/2026/019',
       application_id: 502,
       tenant_id: 1,
       asset_id: 25,

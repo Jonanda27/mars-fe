@@ -288,7 +288,7 @@ function DetailAsetPanel({ asset }: { readonly asset: Asset }) {
                     </>
                 )}
                 
-                {(['admin', 'superadmin', 'admin hanggar', 'admin apron', 'admin ruangan', 'admin_hanggar', 'admin_apron', 'admin_ruangan'].includes((useAuthStore.getState().user?.role || '').toLowerCase())) && (
+                {(['admin', 'superadmin', 'admin hanggar', 'admin apron', 'admin hanggar apron', 'admin ruangan', 'admin_hanggar_apron', 'admin_hanggar', 'admin_apron', 'admin_ruangan'].includes((useAuthStore.getState().user?.role || '').toLowerCase())) && (
                   <Link 
                       href={`/admin/aset`}
                       className="mt-4 flex items-center justify-center gap-2 w-full py-2.5 bg-[#3c8dbc] hover:bg-[#357ca5] text-white text-xs font-bold rounded-lg transition-colors shadow-lg shadow-[#3c8dbc]/20"

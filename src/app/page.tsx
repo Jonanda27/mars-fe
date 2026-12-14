@@ -30,7 +30,7 @@ export default function LandingPage() {
         <NewsSection />
       </main>
 
-      {/* 7. Footer Resmi Dishub & UPBU Mozes Kilangin */}
+      {/* 7. Footer Resmi Dishub & Bandara Mozes Kilangin */}
       <LandingFooter />
 
       {/* 8. Floating Live Chat Widget Customer Service */}

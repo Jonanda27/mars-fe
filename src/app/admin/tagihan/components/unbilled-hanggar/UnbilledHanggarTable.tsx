@@ -89,7 +89,7 @@ export const UnbilledHanggarTable: React.FC<UnbilledHanggarTableProps> = ({
                   <td className="py-3 px-3 text-center">
                     {isDinas ? (
                       isNonBillableZero ? (
-                        <span className="text-slate-300 text-xs" title="Gratis (keluar sebelum 17:00 WIT)">—</span>
+                        <span className="text-slate-300 text-xs" title="Gratis (durasi < 1 jam)">—</span>
                       ) : (
                         <button
                           type="button"
@@ -204,9 +204,9 @@ export const UnbilledHanggarTable: React.FC<UnbilledHanggarTableProps> = ({
                     {isNonBillableZero ? (
                       <span
                         className="inline-flex items-center px-2.5 py-1 text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded whitespace-nowrap"
-                        title="Pesawat keluar di hari yang sama sebelum pukul 17:00 WIT (0 malam / Rp 0), tidak perlu diterbitkan SKRD"
+                        title="Pesawat keluar di hari yang sama dengan durasi < 1 jam (0 malam / Rp 0), tidak perlu diterbitkan SKRD"
                       >
-                        Bebas Biaya (&lt; 17:00 WIT)
+                        Bebas Biaya (&lt; 1 Jam)
                       </span>
                     ) : isDinas ? (
                       <button

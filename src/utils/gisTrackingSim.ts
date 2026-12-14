@@ -41,7 +41,7 @@ export const AVIATION_CATEGORY_META: Record<
 };
 
 export const SIMULATED_ADSB_UNITS: AdsbTrackUnit[] = [
-  // === LOCAL TIMIKA (UPBU MOZES KILANGIN) ===
+  // === LOCAL TIMIKA (Bandara MOZES KILANGIN) ===
   {
     id: 'adsb-pk-mks',
     callsign: 'GIA654',

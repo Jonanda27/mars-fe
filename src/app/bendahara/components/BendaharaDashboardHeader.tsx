@@ -71,9 +71,9 @@ export const BendaharaDashboardHeader: React.FC<BendaharaDashboardHeaderProps> =
     <header className="relative w-full overflow-hidden bg-[#061325] border-b border-slate-300/60 select-none">
       {/* Background Photo: Terminal & Kawasan Kebandarudaraan - Bendahara Kas Daerah */}
       <img
-        src="/images/bandara/bendahara-hero-banner.jpg"
+        src="/images/mozeskilangin/WhatsApp Image 2026-12-13 at 09.45.16.jpeg"
         alt="Bendahara Penerima Kas Daerah Kabupaten Mimika"
-        className="absolute inset-0 w-full h-full object-cover object-[center_58%]"
+        className="absolute inset-0 w-full h-full object-cover object-[center_45%]"
       />
 
       {/* Smooth Left-to-Right Gradient: Kiri Gelap Bersih untuk Teks, Kanan Terbuka untuk Visual */}
