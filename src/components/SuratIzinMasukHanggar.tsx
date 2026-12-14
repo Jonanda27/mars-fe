@@ -259,7 +259,7 @@ export const SuratIzinMasukHanggar = forwardRef<HTMLDivElement, SuratIzinMasukHa
                       Keterangan Validitas Dokumen:
                     </p>
                     <p className="mb-1" style={{ color: '#333333' }}>
-                      Dokumen izin ini diterbitkan secara sah melalui sistem <strong>MARS</strong> atas wewenang Unit Penyelenggara Bandar Udara (UPBU) Kelas I Mozes Kilangin Timika.
+                      Dokumen izin ini diterbitkan secara sah melalui sistem <strong>MARS</strong> atas wewenang Bandara Mozes Kilangin Timika.
                     </p>
                     <p className="font-mono text-[7pt]" style={{ color: '#666666' }}>
                       Dokumen Elektronik Sah &bull; Verifikasi melalui QR Code
@@ -270,7 +270,7 @@ export const SuratIzinMasukHanggar = forwardRef<HTMLDivElement, SuratIzinMasukHa
                   <p className="mb-0.5 text-[9.5pt]" style={{ color: '#000000' }}>Timika, {tanggalHariIni}</p>
                   <p className="font-bold leading-tight text-[9.5pt]" style={{ color: '#000000' }}>
                     Petugas Lapangan Hanggar &amp; Apron<br />
-                    UPBU Kelas I Mozes Kilangin Timika
+                    Bandara Mozes Kilangin Timika
                   </p>
                   {/* Stempel / Segel Pengesahan Resmi Elektronik */}
                   <div className="h-16 flex items-center justify-center my-1">
@@ -282,7 +282,7 @@ export const SuratIzinMasukHanggar = forwardRef<HTMLDivElement, SuratIzinMasukHa
                         className="text-[7pt] font-bold tracking-wider uppercase pb-0.5"
                         style={{ borderBottom: '1px solid #000000', color: '#222222' }}
                       >
-                        UPBU KELAS I MOZES KILANGIN
+                        Bandara KELAS I MOZES KILANGIN
                       </div>
                       <div className="text-[8pt] font-bold uppercase py-0.5" style={{ color: '#000000' }}>
                         TERTANDATANGANI ELEKTRONIK
@@ -294,7 +294,7 @@ export const SuratIzinMasukHanggar = forwardRef<HTMLDivElement, SuratIzinMasukHa
                   </div>
                   <p className="font-bold underline text-[10pt] uppercase" style={{ color: '#000000' }}>{officerName}</p>
                   <p className="text-[8.5pt]" style={{ color: '#333333' }}>
-                    {schedule.verified_by_officer_id ? `Petugas Lapangan (ID: #${schedule.verified_by_officer_id})` : 'Petugas Lapangan UPBU Mozes Kilangin'}
+                    {schedule.verified_by_officer_id ? `Petugas Lapangan (ID: #${schedule.verified_by_officer_id})` : 'Petugas Lapangan Bandara Mozes Kilangin'}
                   </p>
                 </td>
               </tr>

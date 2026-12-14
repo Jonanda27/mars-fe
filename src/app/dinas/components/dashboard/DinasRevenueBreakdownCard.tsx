@@ -118,7 +118,7 @@ export const DinasRevenueBreakdownCard: React.FC<DinasRevenueBreakdownCardProps>
           <h3 className="text-[14px] text-[#333] font-bold flex items-center">
             <ShieldCheck className="w-4 h-4 mr-2 text-[#3c8dbc]" /> SOP Pelayanan Dinas
           </h3>
-          <span className="text-[10px] font-mono text-slate-400">UPBU</span>
+          <span className="text-[10px] font-mono text-slate-400">Bandara</span>
         </div>
         
         <div className="p-4 space-y-2.5 text-xs text-slate-600">

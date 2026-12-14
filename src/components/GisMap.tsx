@@ -1141,7 +1141,8 @@ export default function GisMap({ assets, onAssetsUpdated }: GisMapProps) {
     const map = mapRef.current;
     if (!map || !mapReady) return;
 
-    const vis = showFlightRoutes ? 'visible' : 'none';
+    const effectiveShowRoutes = false;
+    const vis = 'none';
     ['flight-arcs-glow', 'flight-arcs-line', 'flight-planes-layer'].forEach((layerId) => {
       if (map.getLayer(layerId)) {
         map.setLayoutProperty(layerId, 'visibility', vis);
@@ -1155,7 +1156,7 @@ export default function GisMap({ assets, onAssetsUpdated }: GisMapProps) {
       flightAnimFrameRef.current = null;
     }
 
-    if (!showFlightRoutes) return;
+    if (!effectiveShowRoutes) return;
 
     const allAirports = [
       { ...TIMIKA_HUB, isHub: true },
@@ -1230,7 +1231,7 @@ export default function GisMap({ assets, onAssetsUpdated }: GisMapProps) {
       routeAirportMarkersRef.current.forEach((m) => m.remove());
       routeAirportMarkersRef.current = [];
     };
-  }, [showFlightRoutes, isGlobe, mapReady]);
+  }, [isGlobe, mapReady]);
 
   // Simulasi Real-Time Radar Pesawat ADS-B (Lokal + Global Koridor + Flight Trails)
   useEffect(() => {

@@ -78,7 +78,7 @@ const TOUR_STEPS_HANGAR: TourStep[] = [
     selector: '[data-tour="tour-step4-btn-simpan"]',
     badge: 'Langkah 6 dari 6',
     title: 'Simpan & Ajukan Detail Layanan',
-    description: 'Setelah seluruh data hanggar, jadwal, dan armada pesawat terisi dengan benar, klik tombol "Simpan Detail Layanan" untuk mengajukan plotting fasilitas ke Admin UPBU Bandara.',
+    description: 'Setelah seluruh data hanggar, jadwal, dan armada pesawat terisi dengan benar, klik tombol "Simpan Detail Layanan" untuk mengajukan plotting fasilitas ke Admin Bandara Bandara.',
     tip: 'Tutorial pengisian Langkah 4 selesai. Klik tombol "Selesai Tutorial" di bawah untuk menutup panduan dan mulai mengisi formulir.',
     icon: Save,
   },
@@ -204,10 +204,10 @@ const GUIDE_STEPS_HANGAR: GuideStepDetail[] = [
   {
     number: 6,
     title: 'Pengiriman Data Detail Layanan',
-    actor: 'Mitra & Admin UPBU',
+    actor: 'Mitra & Admin Bandara',
     status: 'Selesai Langkah 4',
     icon: Save,
-    description: 'Menyimpan formulir detail layanan agar diteruskan ke meja Admin UPBU Bandara untuk validasi slot teknis.',
+    description: 'Menyimpan formulir detail layanan agar diteruskan ke meja Admin Bandara Bandara untuk validasi slot teknis.',
     details: [
       'Pastikan unit aset, jadwal sewa, dan armada pesawat sudah sesuai.',
       'Klik tombol "Simpan Detail Layanan" di sudut kanan bawah.',

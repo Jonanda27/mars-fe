@@ -48,7 +48,7 @@ const LaporanRealisasiPDF = forwardRef<HTMLDivElement, LaporanRealisasiPDFProps>
           DINAS PERHUBUNGAN
         </h2>
         <h4 className="font-bold text-xs uppercase text-slate-800">
-          UNIT PENYELENGGARA BANDAR UDARA (UPBU) MOZES KILANGIN TIMIKA
+          UNIT PENYELENGGARA BANDAR UDARA (Bandara) MOZES KILANGIN TIMIKA
         </h4>
         <p className="text-[10px] text-slate-600 mt-0.5">
           Jl. Bandara Mozes Kilangin, Timika - Papua Tengah | Telp: (0901) 321888 | Email: dishub@mimikakab.go.id
@@ -223,7 +223,7 @@ const LaporanRealisasiPDF = forwardRef<HTMLDivElement, LaporanRealisasiPDFProps>
               <p className="font-bold uppercase">
                 {bendahara?.jabatan || 'BENDAHARA PENERIMAAN'}
               </p>
-              {!bendahara?.jabatan && <p className="font-bold uppercase">UPBU MOZES KILANGIN TIMIKA</p>}
+              {!bendahara?.jabatan && <p className="font-bold uppercase">BANDARA MOZES KILANGIN TIMIKA</p>}
             </div>
             {bendahara?.signature_url && (
               <div className="h-14 flex items-center justify-center my-1">

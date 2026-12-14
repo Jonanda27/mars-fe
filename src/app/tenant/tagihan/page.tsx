@@ -154,7 +154,8 @@ export default function TenantTagihanPage() {
 
   // Mode data simulasi dummy jika data invoice kosong dan tutorial sedang aktif
   const isDummyMode = tutorialOpen && invoices.length === 0;
-  const activeInvoices = isDummyMode ? DUMMY_TUTORIAL_INVOICES : invoices;
+  const rawActiveInvoices = isDummyMode ? DUMMY_TUTORIAL_INVOICES : invoices;
+  const activeInvoices = rawActiveInvoices.filter(inv => !isInvoiceMiniAirport(inv));
 
   // Counts for tabs
   const dendaCount = activeInvoices.filter(inv => isInvoiceDenda(inv)).length;
@@ -447,7 +448,7 @@ export default function TenantTagihanPage() {
             Menampilkan {filteredInvoices.length} dari total {activeInvoices.length} SKRD
             {isDummyMode && ' (Data Simulasi Tutorial)'}
           </span>
-          <span>UPBU Bandara Mozes Kilangin Timika</span>
+          <span>Bandara Mozes Kilangin Timika</span>
         </div>
       </div>
 

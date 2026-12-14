@@ -17,7 +17,6 @@ import { useConfirmDialog } from '@/components/ConfirmModal';
 // Subcomponents
 import { TenantProfileCard } from './components/TenantProfileCard';
 import { RentalPlanCard } from './components/RentalPlanCard';
-import { MiniAirportPlanCard } from './components/MiniAirportPlanCard';
 import { AdminReviewActionPanel } from './components/AdminReviewActionPanel';
 
 export default function ReviewPermohonanPage() {
@@ -321,11 +320,7 @@ export default function ReviewPermohonanPage() {
         {/* Kolom Kiri: Informasi Rinci */}
         <div className="lg:col-span-2 space-y-6">
           <TenantProfileCard tenant={app.tenants} />
-          {isMini ? (
-            <MiniAirportPlanCard app={app} currentStep={currentStep} />
-          ) : (
-            <RentalPlanCard app={app} currentStep={currentStep} />
-          )}
+          <RentalPlanCard app={app} currentStep={currentStep} />
         </div>
 
         {/* Kolom Kanan: Action Panel (Sticky) */}

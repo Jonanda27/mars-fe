@@ -77,9 +77,9 @@ export const TenantDashboardHeader: React.FC<TenantDashboardHeaderProps> = ({
     <header className="relative w-full overflow-hidden bg-[#061325] border-b border-slate-300/60 select-none">
       {/* Background Photo: Bandara Mozes Kilangin */}
       <img
-        src="/images/bandara/tenant-hero-banner.jpg"
-        alt="UPBU Mozes Kilangin Timika"
-        className="absolute inset-0 w-full h-full object-cover object-[center_64%]"
+        src="/images/mozeskilangin/WhatsApp Image 2026-12-13 at 09.43.36.jpeg"
+        alt="Bandara Mozes Kilangin Timika"
+        className="absolute inset-0 w-full h-full object-cover object-[center_58%]"
       />
 
       {/* Smooth Left-to-Right Gradient: Kiri Gelap Bersih untuk Teks, Kanan Terbuka untuk Pesawat */}

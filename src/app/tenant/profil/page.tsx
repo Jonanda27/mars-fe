@@ -9,6 +9,7 @@ import { ProfileStatusAlert } from './components/ProfileStatusAlert';
 import { CompanyProfileCard } from './components/CompanyProfileCard';
 import { LegalDocumentsCard } from './components/LegalDocumentsCard';
 import { EditProfileModal, EditProfileFormData } from './components/EditProfileModal';
+import ChangePasswordCard from '@/components/profile/ChangePasswordCard';
 
 export default function ProfilLegalitasPage() {
   const { user, syncUser } = useAuthStore();
@@ -164,6 +165,7 @@ export default function ProfilLegalitasPage() {
             userTenantIdStr={user?.tenant_id_str}
             onOpenEditModal={() => setIsEditModalOpen(true)}
           />
+          <ChangePasswordCard />
         </div>
 
         {/* Kolom Kanan: Dokumen Legalitas */}

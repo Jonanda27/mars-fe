@@ -16,6 +16,7 @@ import {
   FileSignature,
   Loader2
 } from 'lucide-react';
+import ChangePasswordCard from './ChangePasswordCard';
 
 interface OfficialProfileSettingsProps {
   readonly roleTitle: string;
@@ -374,6 +375,8 @@ export default function OfficialProfileSettings({
           </button>
         </div>
       </form>
+
+      <ChangePasswordCard />
     </div>
   );
 }

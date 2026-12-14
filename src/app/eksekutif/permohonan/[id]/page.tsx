@@ -194,7 +194,7 @@ export default function EksekutifPermohonanDetailPage() {
                 </h3>
               </div>
               <p className="text-[13px] text-slate-600 leading-relaxed max-w-3xl">
-                Detail teknis fasilitas dan draf kontrak telah divalidasi oleh Admin UPBU. Silakan berikan pengesahan akhir agar tagihan e-SKRD dapat diterbitkan.
+                Detail teknis fasilitas dan draf kontrak telah divalidasi oleh Admin Bandara. Silakan berikan pengesahan akhir agar tagihan e-SKRD dapat diterbitkan.
               </p>
             </div>
             <button 
@@ -220,7 +220,7 @@ export default function EksekutifPermohonanDetailPage() {
                 Surat Permohonan Telah Disetujui oleh Kepala Dinas
               </p>
               <p className="text-[12px] text-slate-500 mt-0.5">
-                Tahap saat ini: Tenant sedang melengkapi spesifikasi armada/ruangan untuk divalidasi ketersediaannya oleh Admin UPBU.
+                Tahap saat ini: Tenant sedang melengkapi spesifikasi armada/ruangan untuk divalidasi ketersediaannya oleh Admin Bandara.
               </p>
             </div>
           </div>

@@ -309,7 +309,7 @@ export const SuratPemberitahuan = forwardRef<HTMLDivElement, SuratPemberitahuanP
                 Sesuai <strong>Pasal 21 ayat (7) dan ayat (8)</strong>, apabila Surat Teguran tidak dipenuhi, akan diterbitkan <strong>Surat Tagihan Retribusi Daerah (STRD)</strong> disertai sanksi bunga administrasi sebesar <strong>1% (satu persen) per bulan</strong>.
               </li>
               <li>
-                Apabila Saudara telah menyelesaikan pembayaran retribusi tersebut sebelum menerima surat ini, mohon untuk mengabaikan pemberitahuan ini dan menyampaikan bukti validasi SSRD ke loket Dinas Perhubungan / UPBU Mozes Kilangin.
+                Apabila Saudara telah menyelesaikan pembayaran retribusi tersebut sebelum menerima surat ini, mohon untuk mengabaikan pemberitahuan ini dan menyampaikan bukti validasi SSRD ke loket Dinas Perhubungan / Bandara Mozes Kilangin.
               </li>
             </ul>
           </div>

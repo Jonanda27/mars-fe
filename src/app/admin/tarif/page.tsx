@@ -19,7 +19,7 @@ export default function MasterTarifPage() {
   const { user } = useAuthStore();
   const normalizedRole = normalizeRole(user?.role);
   const isMiniAdmin = normalizedRole === 'admin_mini_airport' || Boolean(user?.mini_airport_id);
-  const isMozesAdmin = (normalizedRole === 'admin' || ['admin_hanggar', 'admin_apron', 'admin_ruangan'].includes(normalizedRole)) && !isMiniAdmin;
+  const isMozesAdmin = (normalizedRole === 'admin' || ['admin_hanggar_apron', 'admin_ruangan'].includes(normalizedRole)) && !isMiniAdmin;
 
   const [activeTab, setActiveTab] = useState<'tariff' | 'tax'>(isMiniAdmin ? 'tax' : 'tariff');
   const [tariffs, setTariffs] = useState<MasterTariff[]>([]);
@@ -103,42 +103,7 @@ export default function MasterTarifPage() {
         </div>
       </header>
 
-      {/* Tabs Switcher: Mozes Kilangin vs Mini Airport (hanya untuk pengawas global) */}
-      {!isMiniAdmin && !isMozesAdmin && (
-        <div className="flex border-b border-[#d2d6de] mb-4 bg-white px-2 pt-2 rounded-t-xs shadow-2xs">
-          <button
-            type="button"
-            onClick={() => { setActiveTab('tariff'); setSearchTerm(''); }}
-            className={`py-2 px-4 text-xs font-bold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
-              activeTab === 'tariff'
-                ? 'border-[#3c8dbc] text-[#3c8dbc]'
-                : 'border-transparent text-slate-500 hover:text-slate-700'
-            }`}
-          >
-            <Database className="w-4 h-4" />
-            Master Tarif Sewa Mozes Kilangin (m²)
-            <span className="ml-1 text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-bold">
-              {tariffs.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => { setActiveTab('tax'); setSearchTerm(''); }}
-            className={`py-2 px-4 text-xs font-bold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
-              activeTab === 'tax'
-                ? 'border-[#3c8dbc] text-[#3c8dbc]'
-                : 'border-transparent text-slate-500 hover:text-slate-700'
-            }`}
-          >
-            <ShieldCheck className="w-4 h-4" />
-            Master Tax Retribusi Mini Airport (PKS Payung)
-            <span className="ml-1 text-[10px] bg-blue-100 text-[#3c8dbc] font-bold px-1.5 py-0.5 rounded font-bold">
-              {taxes.length}
-            </span>
-          </button>
-        </div>
-      )}
+      {/* Master Tarif Bandara Mozes Kilangin */}
 
       {/* TAB 1: MASTER TARIF MOZES KILANGIN */}
       {activeTab === 'tariff' && (

@@ -28,8 +28,6 @@ export const LaporanRealisasiView: React.FC<LaporanRealisasiViewProps> = ({
 
   // Tentukan default jenis retribusi sesuai akun admin spesifik
   const defaultServiceType = useMemo<'ALL' | 'HANGGAR' | 'APRON' | 'RUANGAN' | 'DENDA'>(() => {
-    if (userRole === 'admin_hanggar') return 'HANGGAR';
-    if (userRole === 'admin_apron') return 'APRON';
     if (userRole === 'admin_ruangan') return 'RUANGAN';
     return 'ALL';
   }, [userRole]);
@@ -205,16 +203,14 @@ export const LaporanRealisasiView: React.FC<LaporanRealisasiViewProps> = ({
 
   const getSubTitle = () => {
     if (roleLabel === 'Dinas') return 'Dinas Perhubungan Kab. Mimika';
-    if (userRole === 'admin_hanggar') return 'Sewa Hanggar Pesawat (Mozes Kilangin)';
-    if (userRole === 'admin_apron') return 'Sewa Apron Pesawat (Mozes Kilangin)';
+    if (userRole === 'admin_hanggar_apron') return 'Sewa Hanggar & Apron (Mozes Kilangin)';
     if (userRole === 'admin_ruangan') return 'Sewa Ruangan & Fasilitas (Mozes Kilangin)';
     if (userRole === 'admin_mini_airport') return user?.airport_name ? `Mini Airport ${user.airport_name}` : 'Jaringan Mini Airport';
     return 'Bandara Mozes Kilangin';
   };
 
   const getDisplayRole = () => {
-    if (userRole === 'admin_hanggar') return 'Admin Hanggar';
-    if (userRole === 'admin_apron') return 'Admin Apron';
+    if (userRole === 'admin_hanggar_apron') return 'Admin Hanggar & Apron';
     if (userRole === 'admin_ruangan') return 'Admin Ruangan';
     if (userRole === 'admin_mini_airport') return 'Admin Mini Airport';
     return roleLabel;
@@ -291,7 +287,7 @@ export const LaporanRealisasiView: React.FC<LaporanRealisasiViewProps> = ({
                   Cetak Dokumen Resmi Laporan Realisasi Retribusi Daerah
                 </h4>
                 <p className="text-[11px] text-blue-100 mt-0.5">
-                  Format dokumen siap cetak A4 sesuai format pelaporan kedinasan UPBU Mozes Kilangin.
+                  Format dokumen siap cetak A4 sesuai format pelaporan kedinasan Bandara Mozes Kilangin.
                 </p>
               </div>
               <button

@@ -85,9 +85,9 @@ export const PetugasDashboardHeader: React.FC<PetugasDashboardHeaderProps> = ({
     <header className="relative w-full overflow-hidden bg-[#061325] border-b border-slate-300/60 select-none">
       {/* Background Photo: Ground Operations & Apron Marshaller */}
       <img
-        src="/images/bandara/petugas-hero-banner.jpg"
+        src="/images/mozeskilangin/WhatsApp Image 2026-12-13 at 09.49.34 (1).jpeg"
         alt={airportName}
-        className="absolute inset-0 w-full h-full object-cover object-[center_58%]"
+        className="absolute inset-0 w-full h-full object-cover object-[center_75%]"
       />
 
       {/* Smooth Left-to-Right Gradient: Kiri Gelap Bersih untuk Teks, Kanan Terbuka untuk Visual Apron */}

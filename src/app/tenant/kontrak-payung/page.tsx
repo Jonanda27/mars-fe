@@ -117,27 +117,16 @@ export default function PengajuanKontrakPayungPage() {
     };
   };
 
-  // Kumpulan seluruh Kontrak Payung milik tenant (Mozes Kilangin + Seluruh Mini Airport)
+  // Kumpulan seluruh Kontrak Payung milik tenant (Bandara Mozes Kilangin)
   const allPayungContracts = useMemo(() => {
     return contracts
       .filter((c) => {
         const type = (c.contract_type || '').toLowerCase();
         const num = (c.contract_number || '').toUpperCase();
-        let fas = c.fasilitas;
-        if (typeof fas === 'string') {
-          try { fas = JSON.parse(fas); } catch (e) { fas = {}; }
-        }
-        return (
-          type.includes('payung') ||
-          type.includes('mini') ||
-          num.includes('PAYUNG') ||
-          num.includes('PKS/ILA') ||
-          num.includes('PKS/EWI') ||
-          num.includes('PKS/UGU') ||
-          Boolean(fas?.mini_airport_id)
-        );
+        return type.includes('payung') || num.includes('PAYUNG');
       })
-      .map(formatPayungContract);
+      .map(formatPayungContract)
+      .filter((c) => c.airport_type !== 'MINI_AIRPORT');
   }, [contracts]);
 
   // Set default selected contract saat data selesai dimuat
@@ -458,7 +447,7 @@ export default function PengajuanKontrakPayungPage() {
                       Verifikasi Berkas PKS Payung {currentActiveContract.airport_name}
                     </h3>
                     <p className="text-blue-800 text-xs mt-0.5 leading-relaxed">
-                      Dokumen PKS tertanda tangan telah berhasil diunggah dan sedang dalam proses verifikasi akhir oleh Admin UPBU.
+                      Dokumen PKS tertanda tangan telah berhasil diunggah dan sedang dalam proses verifikasi akhir oleh Admin Bandara.
                     </p>
                   </div>
                   <div className="shrink-0 self-start sm:self-center">

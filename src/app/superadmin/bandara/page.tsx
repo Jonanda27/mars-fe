@@ -28,7 +28,7 @@ interface MiniAirportItem {
   lokasi?: string | null;
 }
 
-type ActiveTab = 'airports' | 'zones' | 'mini';
+type ActiveTab = 'airports' | 'zones';
 
 const TIPE_ZONA_OPTIONS = [
   'Airside',
@@ -44,7 +44,6 @@ export default function SuperAdminBandaraPage() {
   const { askConfirm, confirmDialog } = useConfirmDialog();
   const [activeTab, setActiveTab] = useState<ActiveTab>('airports');
   const [airports, setAirports] = useState<Airport[]>([]);
-  const [miniAirports, setMiniAirports] = useState<MiniAirportItem[]>([]);
   const [zones, setZones] = useState<Zone[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -76,13 +75,11 @@ export default function SuperAdminBandaraPage() {
   const loadData = useCallback(async () => {
     setIsLoading(true);
     try {
-      const [airportsRes, miniRes, zonesRes] = await Promise.all([
+      const [airportsRes, zonesRes] = await Promise.all([
         airportService.getAll(),
-        airportService.getMiniAirports(),
         zoneService.getAll()
       ]);
       setAirports(airportsRes?.data || airportsRes || []);
-      setMiniAirports(Array.isArray(miniRes) ? miniRes : []);
       setZones(zonesRes?.data || zonesRes || []);
     } catch (error) {
       console.error('Failed to load airports/zones:', error);
@@ -106,17 +103,6 @@ export default function SuperAdminBandaraPage() {
         (a.lokasi || '').toLowerCase().includes(q)
     );
   }, [airports, searchQuery]);
-
-  const filteredMiniAirports = useMemo(() => {
-    const q = searchQuery.toLowerCase().trim();
-    if (!q) return miniAirports;
-    return miniAirports.filter(
-      (m) =>
-        m.kode_bandara.toLowerCase().includes(q) ||
-        m.nama_bandara.toLowerCase().includes(q) ||
-        (m.lokasi || '').toLowerCase().includes(q)
-    );
-  }, [miniAirports, searchQuery]);
 
   const filteredZones = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
@@ -319,7 +305,7 @@ export default function SuperAdminBandaraPage() {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="bg-white border border-slate-200 shadow-sm p-4 flex items-center justify-between">
           <div>
             <span className="text-xs font-bold text-slate-500 uppercase">Bandara Induk</span>
@@ -327,15 +313,6 @@ export default function SuperAdminBandaraPage() {
           </div>
           <div className="w-10 h-10 bg-sky-50 text-[#3c8dbc] flex items-center justify-center">
             <Building2 className="w-5 h-5" />
-          </div>
-        </div>
-        <div className="bg-white border border-slate-200 shadow-sm p-4 flex items-center justify-between">
-          <div>
-            <span className="text-xs font-bold text-slate-500 uppercase">Mini Airport Perintis</span>
-            <p className="text-2xl font-bold text-slate-800 mt-1">{miniAirports.length}</p>
-          </div>
-          <div className="w-10 h-10 bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <PlaneLanding className="w-5 h-5" />
           </div>
         </div>
         <div className="bg-white border border-slate-200 shadow-sm p-4 flex items-center justify-between">
@@ -374,17 +351,6 @@ export default function SuperAdminBandaraPage() {
               }`}
             >
               Zona Bandara ({zones.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('mini')}
-              className={`px-4 py-2 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
-                activeTab === 'mini'
-                  ? 'border-[#3c8dbc] text-[#3c8dbc]'
-                  : 'border-transparent text-slate-500 hover:text-slate-700'
-              }`}
-            >
-              Mini Airport ({miniAirports.length})
             </button>
           </div>
 
@@ -541,36 +507,6 @@ export default function SuperAdminBandaraPage() {
               </table>
             )}
 
-            {activeTab === 'mini' && (
-              <table className="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
-                    <th className="p-3">ID</th>
-                    <th className="p-3">Kode ICAO / Bandara</th>
-                    <th className="p-3">Nama Mini Airport</th>
-                    <th className="p-3">Lokasi / Wilayah</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredMiniAirports.length === 0 ? (
-                    <tr>
-                      <td colSpan={4} className="p-8 text-center text-slate-400">
-                        Tidak ada data Mini Airport.
-                      </td>
-                    </tr>
-                  ) : (
-                    filteredMiniAirports.map((m) => (
-                      <tr key={m.id} className="border-b border-slate-100 hover:bg-slate-50">
-                        <td className="p-3 font-mono text-slate-500">#{m.id}</td>
-                        <td className="p-3 font-mono font-bold text-emerald-700">{m.kode_bandara}</td>
-                        <td className="p-3 font-bold text-slate-800">{m.nama_bandara}</td>
-                        <td className="p-3 text-slate-600">{m.lokasi || '-'}</td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            )}
           </div>
         )}
       </div>

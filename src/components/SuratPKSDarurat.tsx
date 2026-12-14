@@ -83,7 +83,7 @@ const SuratPKSDarurat = forwardRef<HTMLDivElement, SuratPKSDaruratProps>(({ cont
           {/* PEMBUKAAN & KOMPARISI */}
           <div className="text-justify mb-3">
             <p className="mb-2">
-              Pada hari ini, <strong>{tanggalHariIni}</strong>, bertempat di Kantor Unit Penyelenggara Bandar Udara (UPBU) Mozes Kilangin Timika, kami yang bertanda tangan di bawah ini:
+              Pada hari ini, <strong>{tanggalHariIni}</strong>, bertempat di Kantor Bandara Mozes Kilangin Timika, kami yang bertanda tangan di bawah ini:
             </p>
 
             {/* PIHAK PERTAMA */}
@@ -272,7 +272,7 @@ const SuratPKSDarurat = forwardRef<HTMLDivElement, SuratPKSDaruratProps>(({ cont
                       {isImageSignature(adminSig) ? (
                         <img 
                           src={adminSig} 
-                          alt="TTE UPBU" 
+                          alt="TTE Bandara" 
                           className="h-20 object-contain" 
                         />
                       ) : adminSig ? (
@@ -281,7 +281,7 @@ const SuratPKSDarurat = forwardRef<HTMLDivElement, SuratPKSDaruratProps>(({ cont
                         </div>
                       ) : (
                         <div className="border border-dashed border-neutral-300 px-4 py-2 text-[9pt] text-neutral-400 italic">
-                          [TTE Otoritas UPBU Mozes Kilangin]
+                          [TTE Otoritas Bandara Mozes Kilangin]
                         </div>
                       )}
                     </div>
@@ -328,7 +328,7 @@ const SuratPKSDarurat = forwardRef<HTMLDivElement, SuratPKSDaruratProps>(({ cont
             Sah tanpa memerlukan stempel basah tambahan berdasarkan UU ITE No. 11 Tahun 2008 &bull; ID Ref: {contract.contract_number}
           </div>
           <div className="flex justify-between items-center text-[8pt] text-neutral-400 font-sans mt-1">
-            <span>UPBU Mozes Kilangin Timika</span>
+            <span>Bandara Mozes Kilangin Timika</span>
             <span className="font-bold text-neutral-700">Halaman 2 dari 2</span>
           </div>
         </div>

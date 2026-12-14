@@ -71,9 +71,9 @@ export const DinasDashboardHeader: React.FC<DinasDashboardHeaderProps> = ({
     <header className="relative w-full overflow-hidden bg-[#061325] border-b border-slate-300/60 select-none">
       {/* Background Photo: Terminal & Kawasan Kebandarudaraan Dinas Perhubungan */}
       <img
-        src="/images/bandara/dinas-hero-banner.jpg"
+        src="/images/mozeskilangin/WhatsApp Image 2026-12-13 at 09.44.37.jpeg"
         alt="Dinas Perhubungan Kabupaten Mimika"
-        className="absolute inset-0 w-full h-full object-cover object-[center_58%]"
+        className="absolute inset-0 w-full h-full object-cover object-[center_55%]"
       />
 
       {/* Smooth Left-to-Right Gradient: Kiri Gelap Bersih untuk Teks, Kanan Terbuka untuk Arsitektur Terminal */}
@@ -131,7 +131,7 @@ export const DinasDashboardHeader: React.FC<DinasDashboardHeaderProps> = ({
 
             <span className="inline-flex items-center gap-1.5 text-slate-200/90 font-medium">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-300/90 shrink-0" />
-              UPBU Mozes Kilangin &amp; Mini Airport
+              Bandara Mozes Kilangin
             </span>
 
             {user?.username && (

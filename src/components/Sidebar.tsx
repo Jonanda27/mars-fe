@@ -35,20 +35,8 @@ export default function Sidebar({
   const { user } = useAuthStore();
 
   const userRole = normalizeRole(user?.role);
-  const isMiniAdmin = userRole === 'admin_mini_airport' || Boolean(user?.mini_airport_id);
 
-  const miniAdminNavItems: NavItem[] = [
-    { section: "Utama", href: "/admin", label: "Dashboard Operasional", icon: <BarChart3 /> },
-    { section: "Layanan & Kontrak", href: "/admin/permohonan", label: `Izin Pendaratan ${user?.airport_code ? `(${user.airport_code})` : 'Mini Airport'}`, icon: <ClipboardCheck /> },
-    { section: "Layanan & Kontrak", href: "/admin/kontrak", label: "PKS Payung Mini Airport", icon: <FileText /> },
-    { section: "Layanan & Kontrak", href: "/admin/verifikasi", label: "Verifikasi Mitra", icon: <Users /> },
-    { section: "Keuangan & Pelaporan", href: "/admin/tagihan", label: "Monitoring e-SKRD Dinas", icon: <Receipt /> },
-    { section: "Keuangan & Pelaporan", href: "/admin/laporan", label: "Laporan Realisasi PAD", icon: <FileSpreadsheet /> },
-    { section: "Operasional & Master", href: "/admin/pemakaian", label: "Log Realisasi Lapangan", icon: <Activity /> },
-    { section: "Operasional & Master", href: "/admin/tarif", label: "Master Tax Retribusi Daerah", icon: <Database /> },
-  ];
-
-  const mozesAdminNavItems: NavItem[] = [
+  const navItems: NavItem[] = [
     { section: "Utama", href: "/admin", label: "Dashboard Operasional", icon: <BarChart3 /> },
     { section: "Utama", href: "/admin/dashboard", label: "Peta Spasial GIS", icon: <MapIcon /> },
     { section: "Utama", href: "/admin/jadwal", label: "Kalender Jadwal Aset", icon: <Calendar /> },
@@ -61,23 +49,17 @@ export default function Sidebar({
     { section: "Operasional & Master", href: "/admin/aset", label: "Aset & Fasilitas (m²)", icon: <Building2 /> },
     { section: "Operasional & Master", href: "/admin/tarif", label: "Master Tarif Sewa", icon: <Database /> },
     { section: "Operasional & Master", href: "/admin/berita", label: "Berita & Informasi", icon: <Newspaper /> },
-    ...(userRole === 'admin' ? [{ section: "Operasional & Master", href: "/admin/profil", label: "Pengaturan Akun", icon: <User /> }] : []),
+    { section: "Operasional & Master", href: "/admin/profil", label: "Pengaturan Akun", icon: <User /> },
   ];
 
-  const navItems: NavItem[] = isMiniAdmin ? miniAdminNavItems : mozesAdminNavItems;
-
   const getAdminTitle = () => {
-    if (isMiniAdmin) return 'Admin Mini Airport';
-    if (userRole === 'admin_hanggar') return 'Admin Hanggar Mozes';
-    if (userRole === 'admin_apron') return 'Admin Apron Mozes';
+    if (userRole === 'admin_hanggar_apron') return 'Admin Hanggar & Apron';
     if (userRole === 'admin_ruangan') return 'Admin Ruangan Mozes';
     return 'Admin Mozes Kilangin';
   };
 
   const getStatusText = () => {
-    if (isMiniAdmin) return 'Admin Mini Airport Online';
-    if (userRole === 'admin_hanggar') return 'Admin Hanggar Online';
-    if (userRole === 'admin_apron') return 'Admin Apron Online';
+    if (userRole === 'admin_hanggar_apron') return 'Admin Hanggar & Apron Online';
     if (userRole === 'admin_ruangan') return 'Admin Ruangan Online';
     return 'Admin Mozes Online';
   };

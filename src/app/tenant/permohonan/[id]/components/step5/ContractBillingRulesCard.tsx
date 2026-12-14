@@ -131,7 +131,7 @@ export const ContractBillingRulesCard: React.FC<ContractBillingRulesCardProps> =
             </div>
 
             <p className="text-[11px] text-slate-500 leading-relaxed">
-              Invoice tagihan resmi akan diterbitkan oleh <strong>Bagian Keuangan / Bendahara UPBU</strong> setelah masa sewa berjalan atau melalui pencatatan rekap operasional penempatan armada secara berkala.
+              Invoice tagihan resmi akan diterbitkan oleh <strong>Bagian Keuangan / Bendahara Bandara</strong> setelah masa sewa berjalan atau melalui pencatatan rekap operasional penempatan armada secara berkala.
             </p>
 
             <div className="pt-2 border-t border-slate-100 flex items-center justify-between">

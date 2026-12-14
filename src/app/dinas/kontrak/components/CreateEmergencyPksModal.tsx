@@ -120,7 +120,7 @@ export const CreateEmergencyPksModal: React.FC<CreateEmergencyPksModalProps> = (
                 Penerbitan Surat PKS Pendaratan Darurat
               </h3>
               <p className="text-red-100 text-xs mt-0.5">
-                Dinas Perhubungan Kab. Mimika &bull; UPBU Mozes Kilangin
+                Dinas Perhubungan Kab. Mimika &bull; Bandara Mozes Kilangin
               </p>
             </div>
           </div>

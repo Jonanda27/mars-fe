@@ -441,10 +441,10 @@ export default function ContractPDFViewer({ contract, tenant, onClose, isInline 
                               )}
                             </div>
                             <p className="font-bold inline-block min-w-[150px]" style={{ borderBottom: '1px solid #000000' }}>
-                              {official?.nama_lengkap || (isMini ? 'Kepala Dinas Perhubungan' : 'Kepala UPBU Mozes Kilangin')}
+                              {official?.nama_lengkap || (isMini ? 'Kepala Dinas Perhubungan' : 'Kepala Bandara Mozes Kilangin')}
                             </p>
                             <p className="mt-1 text-[11px]">
-                              {official?.jabatan || (isMini ? 'Pemerintah Provinsi Papua Tengah' : 'UPBU Mozes Kilangin Timika')}
+                              {official?.jabatan || (isMini ? 'Pemerintah Provinsi Papua Tengah' : 'Bandara Mozes Kilangin Timika')}
                             </p>
                             {official?.nip && (
                               <p className="text-[10px] text-gray-700">NIP. {official.nip}</p>

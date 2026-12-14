@@ -572,7 +572,7 @@ export default function TambahAsetPage() {
                     value={formData.dokumen_kepemilikan} 
                     onChange={handleChange} 
                     className="w-full border border-[#d2d6de] px-3.5 py-2 text-[13.5px] outline-none focus:border-[#3c8dbc] bg-slate-50/50 focus:bg-white" 
-                    placeholder="Contoh: SHM-UPBU-MZK-2023 atau Sertifikat Hak Pakai No. 12" 
+                    placeholder="Contoh: SHM-MZK-2023 atau Sertifikat Hak Pakai No. 12" 
                   />
                 </div>
               </div>

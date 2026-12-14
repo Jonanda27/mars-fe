@@ -217,10 +217,12 @@ export const LaporanFilterBar: React.FC<LaporanFilterBarProps> = ({
             onChange={(e) => setServiceType(e.target.value as any)}
             className="w-full border border-slate-300 p-2 font-medium focus:border-[#3c8dbc] focus:outline-none bg-white"
           >
-            {userRole === 'admin_hanggar' ? (
-              <option value="HANGGAR">Sewa Hanggar (4.1.2.02.02)</option>
-            ) : userRole === 'admin_apron' ? (
-              <option value="APRON">Sewa Apron (4.1.2.02.03)</option>
+            {userRole === 'admin_hanggar_apron' ? (
+              <>
+                <option value="ALL">Semua Layanan Hanggar &amp; Apron</option>
+                <option value="HANGGAR">Sewa Hanggar (4.1.2.02.02)</option>
+                <option value="APRON">Sewa Apron (4.1.2.02.03)</option>
+              </>
             ) : userRole === 'admin_ruangan' ? (
               <option value="RUANGAN">Sewa Ruangan (4.1.2.02.01)</option>
             ) : (

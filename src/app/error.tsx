@@ -28,7 +28,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
                 MARS Aviation System
               </div>
               <div className="text-[11px] text-[#777]">
-                UPBU Kelas I Mozes Kilangin Timika
+                Bandara Mozes Kilangin Timika
               </div>
             </div>
           </div>

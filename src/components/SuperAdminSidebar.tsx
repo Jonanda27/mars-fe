@@ -10,7 +10,8 @@ import {
   Building2,
   Users,
   Database,
-  Layers
+  Layers,
+  User
 } from 'lucide-react';
 
 export default function SuperAdminSidebar({ 
@@ -32,6 +33,7 @@ export default function SuperAdminSidebar({
     { href: "/admin/aset", label: "Master Aset & Fasilitas", icon: <Layers /> },
     { href: "/admin/tarif", label: "Master Tarif & Tax", icon: <Database /> },
     { href: "/admin/penyewa", label: "Manajemen Mitra", icon: <Users /> },
+    { href: "/superadmin/profil", label: "Pengaturan Akun", icon: <User /> },
   ];
 
   return (

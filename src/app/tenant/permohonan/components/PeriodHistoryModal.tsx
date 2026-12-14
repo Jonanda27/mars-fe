@@ -243,7 +243,7 @@ export const PeriodHistoryModal: React.FC<PeriodHistoryModalProps> = ({
         {/* Footer Modal */}
         <div className="bg-slate-50 px-6 py-3.5 border-t border-slate-200 flex justify-between items-center flex-shrink-0">
           <span className="text-[11px] text-slate-500 font-medium">
-            * Seluruh perubahan masa sewa telah diverifikasi &amp; disahkan oleh Admin UPBU Mozes Kilangin.
+            * Seluruh perubahan masa sewa telah diverifikasi &amp; disahkan oleh Admin Bandara Mozes Kilangin.
           </span>
           <button
             type="button"

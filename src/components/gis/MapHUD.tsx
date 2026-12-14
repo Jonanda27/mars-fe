@@ -240,7 +240,7 @@ export default function MapHUD() {
             </span>
           </span>
           <span className="hidden sm:inline text-sky-400 truncate">
-            UPBU MOZES KILANGIN TIMIKA (WAYY/TIM)
+            BANDARA MOZES KILANGIN TIMIKA (WAYY/TIM)
           </span>
           <span>
             <span className="text-slate-400">ZOOM </span>

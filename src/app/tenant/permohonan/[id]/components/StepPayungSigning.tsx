@@ -370,7 +370,7 @@ export const StepPayungSigning: React.FC<StepPayungSigningProps> = ({ app, onSuc
                   </h4>
                   <p className="text-[11px] text-emerald-600 mt-0.5 flex items-center gap-1 font-medium">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                    Berkas tersimpan di sistem UPBU &bull; Siap diverifikasi Kadis
+                    Berkas tersimpan di sistem Bandara &bull; Siap diverifikasi Kadis
                   </p>
                 </div>
               </div>
@@ -490,7 +490,7 @@ export const StepPayungSigning: React.FC<StepPayungSigningProps> = ({ app, onSuc
                 Persetujuan & Tanda Tangan Kontrak Payung (PKS Induk)
               </h3>
               <p className="text-xs text-slate-600 mt-1 max-w-3xl leading-relaxed">
-                Surat Permohonan Anda <strong>telah disetujui oleh Kepala Dinas</strong>. Sesuai regulasi UPBU Mozes Kilangin, 
+                Surat Permohonan Anda <strong>telah disetujui oleh Kepala Dinas</strong>. Sesuai regulasi Bandara Mozes Kilangin, 
                 sebelum dapat memilih jadwal dan unit hanggar, Anda wajib menandatangani <strong>Perjanjian Kerja Sama (PKS) Kontrak Payung</strong> sebagai 
                 perjanjian induk operasional maskapai.
               </p>

@@ -112,9 +112,9 @@ export const LaporanKPICards: React.FC<LaporanKPICardsProps> = ({ reportData, us
       </div>
 
       {/* RINCIAN PENDAPATAN PER KODE REKENING RETRIBUSI */}
-      <div className={`grid grid-cols-1 sm:grid-cols-2 ${['admin_hanggar', 'admin_apron', 'admin_ruangan'].includes(userRole || '') ? 'lg:grid-cols-1' : 'lg:grid-cols-4'} gap-4`}>
+      <div className={`grid grid-cols-1 sm:grid-cols-2 ${userRole === 'admin_ruangan' ? 'lg:grid-cols-1' : userRole === 'admin_hanggar_apron' ? 'lg:grid-cols-2' : 'lg:grid-cols-4'} gap-4`}>
         {/* Rekening 1: Ruang Kantor/Komersil (4.1.2.02.01) */}
-        {(!userRole || (!['admin_hanggar', 'admin_apron'].includes(userRole))) && (
+        {(!userRole || userRole !== 'admin_hanggar_apron') && (
           <div className="bg-white border border-slate-200 p-3 flex items-center justify-between shadow-xs">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-blue-50 text-[#3c8dbc]">
@@ -135,7 +135,7 @@ export const LaporanKPICards: React.FC<LaporanKPICardsProps> = ({ reportData, us
         )}
 
         {/* Rekening 2: Hanggar Pesawat (4.1.2.02.02) */}
-        {(!userRole || (!['admin_apron', 'admin_ruangan'].includes(userRole))) && (
+        {(!userRole || userRole !== 'admin_ruangan') && (
           <div className="bg-white border border-slate-200 p-3 flex items-center justify-between shadow-xs">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-blue-50 text-[#3c8dbc]">
@@ -156,7 +156,7 @@ export const LaporanKPICards: React.FC<LaporanKPICardsProps> = ({ reportData, us
         )}
 
         {/* Rekening 3: Apron Pesawat (4.1.2.02.03) */}
-        {(!userRole || (!['admin_hanggar', 'admin_ruangan'].includes(userRole))) && (
+        {(!userRole || userRole !== 'admin_ruangan') && (
           <div className="bg-white border border-slate-200 p-3 flex items-center justify-between shadow-xs">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-blue-50 text-[#3c8dbc]">
@@ -177,7 +177,7 @@ export const LaporanKPICards: React.FC<LaporanKPICardsProps> = ({ reportData, us
         )}
 
         {/* Rekening 4: Denda Retribusi (4.1.4.01.01) */}
-        {(!userRole || (!['admin_hanggar', 'admin_apron', 'admin_ruangan'].includes(userRole))) && (
+        {(!userRole || (!['admin_hanggar_apron', 'admin_ruangan'].includes(userRole))) && (
           <div className="bg-white border border-slate-200 p-3 flex items-center justify-between shadow-xs">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-blue-50 text-[#3c8dbc]">

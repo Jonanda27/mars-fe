@@ -15,7 +15,6 @@ import dayjs from 'dayjs';
 
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/useAuthStore';
-import { MiniAirportDashboardView } from './components/MiniAirportDashboardView';
 import { AdminDashboardHeader } from './components/AdminDashboardHeader';
 
 export default function AdminExecutiveDashboard() {
@@ -23,8 +22,6 @@ export default function AdminExecutiveDashboard() {
   const [isLoading, setIsLoading] = useState(true);
   const { user } = useAuthStore();
   const router = useRouter();
-
-  const isMiniAdmin = (user?.role || '').toLowerCase() === 'admin_mini_airport' || Boolean(user?.mini_airport_id);
 
   useEffect(() => {
     const r = (user?.role || '').toLowerCase();
@@ -34,10 +31,8 @@ export default function AdminExecutiveDashboard() {
   }, [user, router]);
 
   useEffect(() => {
-    if (!isMiniAdmin) {
-      fetchDashboardData();
-    }
-  }, [isMiniAdmin]);
+    fetchDashboardData();
+  }, []);
 
   const fetchDashboardData = async () => {
     try {
@@ -50,10 +45,6 @@ export default function AdminExecutiveDashboard() {
       setIsLoading(false);
     }
   };
-
-  if (isMiniAdmin) {
-    return <MiniAirportDashboardView user={user} />;
-  }
 
   if (isLoading || !data) {
     return (

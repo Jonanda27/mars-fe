@@ -43,31 +43,21 @@ function getAdminRoleConfig(
       title: airportName || 'Mini Airport Papua Tengah',
       badgeLabel: 'Pengelola Bandara Perintis',
       unitLabel: 'Slot Pendaratan, Stand Apron & Retribusi',
-      imageSrc: '/images/bandara/admin-mini-airport-hero-banner.jpg',
-      imagePosition: 'object-[center_72%]',
+      imageSrc: '/images/mozeskilangin/2. Jita.jpg.jpeg',
+      imagePosition: 'object-[center_55%]',
     };
   }
 
   switch (normalized) {
-    case 'admin_hanggar':
+    case 'admin_hanggar_apron':
       return {
-        breadcrumbParent: 'Admin Hanggar',
-        greetingRole: 'Admin Sewa Hanggar',
-        title: 'Divisi Hanggar Mozes Kilangin',
-        badgeLabel: 'Pengelola Hanggar',
-        unitLabel: 'Kapasitas Hanggar, Kontrak & e-SKRD',
-        imageSrc: '/images/bandara/admin-hanggar-hero-banner.jpg',
-        imagePosition: 'object-[center_60%]',
-      };
-    case 'admin_apron':
-      return {
-        breadcrumbParent: 'Admin Apron',
-        greetingRole: 'Admin Sewa Apron',
-        title: 'Divisi Apron Mozes Kilangin',
-        badgeLabel: 'Pengelola Apron',
-        unitLabel: 'Stand Parkir, Pergerakan Armada & e-SKRD',
-        imageSrc: '/images/bandara/admin-apron-hero-banner.jpg',
-        imagePosition: 'object-[center_60%]',
+        breadcrumbParent: 'Admin Hanggar & Apron',
+        greetingRole: 'Admin Sewa Hanggar & Apron',
+        title: 'Divisi Hanggar & Apron Mozes Kilangin',
+        badgeLabel: 'Pengelola Hanggar & Apron',
+        unitLabel: 'Kapasitas Hanggar, Stand Apron, Kontrak & e-SKRD',
+        imageSrc: '/images/mozeskilangin/WhatsApp Image 2026-12-13 at 09.49.34.jpeg',
+        imagePosition: 'object-[center_78%]',
       };
     case 'admin_ruangan':
       return {
@@ -76,8 +66,8 @@ function getAdminRoleConfig(
         title: 'Divisi Ruangan & Komersial',
         badgeLabel: 'Pengelola Ruangan',
         unitLabel: 'Ruang Terminal, Konter, Gudang & e-SKRD',
-        imageSrc: '/images/bandara/admin-ruangan-hero-banner.jpg',
-        imagePosition: 'object-[center_55%]',
+        imageSrc: '/images/mozeskilangin/WhatsApp Image 2026-12-13 at 09.49.35 (1).jpeg',
+        imagePosition: 'object-[center_52%]',
       };
     default:
       return {
@@ -86,9 +76,9 @@ function getAdminRoleConfig(
         title: airport,
         badgeLabel: 'Admin Operasional',
         unitLabel: 'Seluruh Divisi • Hanggar, Apron & Ruangan',
-        imageSrc: '/images/bandara/mozes-kilangin-terminal.jpg',
-        imagePosition: 'object-[center_35%]',
-        imageFilter: 'brightness-[0.82] contrast-[1.08] saturate-[0.9]',
+        imageSrc: '/images/mozeskilangin/Terminal Mozes Kilangin.jpeg',
+        imagePosition: 'object-[center_45%]',
+        imageFilter: 'brightness-[0.86] contrast-[1.06] saturate-[0.95]',
       };
   }
 }
@@ -149,7 +139,7 @@ export const AdminDashboardHeader: React.FC<AdminDashboardHeaderProps> = ({
   const normalizedRole = normalizeRole(user?.role);
   const isMiniAirport = normalizedRole === 'admin_mini_airport' || Boolean(user?.mini_airport_id);
   const config = getAdminRoleConfig(user?.role, user?.airport_name, isMiniAirport);
-  const isHanggarOrApron = ['admin_hanggar', 'admin_apron'].includes(normalizedRole);
+  const isHanggarOrApron = normalizedRole === 'admin_hanggar_apron';
 
   return (
     <header className="relative w-full overflow-hidden bg-[#061325] border-b border-slate-300/60 select-none">

@@ -73,7 +73,7 @@ const TOUR_STEPS: TourStep[] = [
     selector: '[data-tour="tour-btn-kirim"]',
     badge: 'Langkah 6 dari 6',
     title: 'Kirim Permohonan Resmi',
-    description: 'Setelah seluruh data terisi lengkap dan berkas scan surat terunggah, klik tombol "Kirim Permohonan" untuk mendaftarkan permohonan resmi Anda ke UPBU Bandara Mozes Kilangin dan memperoleh Nomor Registrasi Tiket unik.',
+    description: 'Setelah seluruh data terisi lengkap dan berkas scan surat terunggah, klik tombol "Kirim Permohonan" untuk mendaftarkan permohonan resmi Anda ke Bandara Mozes Kilangin dan memperoleh Nomor Registrasi Tiket unik.',
     tip: 'Dengan mengklik tombol ini, tutorial pengisian Langkah 1 telah selesai. Klik "Selesai Tutorial" di bawah untuk menutup panduan.',
     icon: Send,
   },
@@ -112,7 +112,7 @@ const FORM_STEPS_DATA = [
     actor: 'Mitra Tenant',
     status: 'Input Formulir',
     icon: FileText,
-    description: 'Ketik perihal permohonan yang spesifik dan formal sebagai rujukan administrasi bagi pimpinan UPBU Bandara Mozes Kilangin.',
+    description: 'Ketik perihal permohonan yang spesifik dan formal sebagai rujukan administrasi bagi pimpinan Bandara Mozes Kilangin.',
     details: [
       'Gunakan format perihal yang baku dan jelas (cth: "Permohonan Sewa Hanggar Bandara Mozes Kilangin...").',
       'Cantumkan fasilitas dan periode sewa yang diinginkan.',
@@ -142,7 +142,7 @@ const FORM_STEPS_DATA = [
     details: [
       'Format dokumen wajib PDF dengan ukuran maksimal 5 MB.',
       'Pastikan hasil scan tajam, jernih, dan cap stempel terlihat sempurna.',
-      'Dokumen ini menjadi dasar legalitas evaluasi persetujuan oleh Kepala Kantor UPBU.'
+      'Dokumen ini menjadi dasar legalitas evaluasi persetujuan oleh Kepala Kantor Bandara.'
     ]
   },
   {

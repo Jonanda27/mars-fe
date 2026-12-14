@@ -52,7 +52,7 @@ export default function LoginPage() {
 
         <div className="absolute bottom-10 left-10 right-10 text-white z-10">
           <h2 className="text-2xl xl:text-3xl font-bold tracking-tight">Bandara Mozes Kilangin</h2>
-          <p className="text-white/80 text-sm mt-1">UPBU Mozes Kilangin • Dinas Perhubungan Kabupaten Mimika</p>
+          <p className="text-white/80 text-sm mt-1">Bandara Mozes Kilangin • Dinas Perhubungan Kabupaten Mimika</p>
         </div>
       </div>
 

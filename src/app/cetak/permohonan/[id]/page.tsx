@@ -65,7 +65,7 @@ export default function CetakPermohonan() {
         <div className="text-center border-b-2 border-black pb-4 mb-6">
           <h1 className="text-2xl font-bold uppercase tracking-wider">Pemerintah Kabupaten Mimika</h1>
           <h2 className="text-xl font-bold uppercase">Dinas Perhubungan</h2>
-          <p className="text-sm">UPBU Bandara Moses Kilangin, Timika - Papua Tengah</p>
+          <p className="text-sm">Bandara Mozes Kilangin, Timika - Papua Tengah</p>
         </div>
 
         {/* Title */}

@@ -111,7 +111,7 @@ export default function PublicTiketIzinPage() {
       <div className="min-h-screen bg-slate-100 flex flex-col items-center justify-center p-4">
         <Loader2 className="w-8 h-8 text-[#3c8dbc] animate-spin mb-3" />
         <h2 className="text-sm font-bold text-slate-800">Memuat Tiket Izin Masuk Resmi...</h2>
-        <p className="text-xs text-slate-500 mt-1">Unit Penyelenggara Bandar Udara (UPBU) Kelas I Mozes Kilangin Timika</p>
+        <p className="text-xs text-slate-500 mt-1">Bandara Mozes Kilangin Timika</p>
       </div>
     );
   }
@@ -147,7 +147,7 @@ export default function PublicTiketIzinPage() {
           <ShieldCheck className="w-5 h-5 text-emerald-400" />
           <div>
             <h1 className="font-bold text-xs sm:text-sm text-white leading-tight">
-              E-Gate Pass &bull; UPBU Kelas I Mozes Kilangin Timika
+              E-Gate Pass &bull; Bandara Mozes Kilangin Timika
             </h1>
             <p className="text-[11px] text-slate-300">
               No: <strong>{schedule.schedule_number}</strong> &bull; Armada: <strong>{schedule.registration_number}</strong>

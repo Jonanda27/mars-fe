@@ -35,7 +35,6 @@ export default function TenantSidebar({
   const isUmum = user?.jenis_tenant === 'Umum';
 
   const aviationOnlyHrefs = new Set([
-    '/tenant/mini-airport',
     '/tenant/jadwal-hanggar',
     '/tenant/kontrak-payung',
     '/tenant/pesawat',
@@ -44,7 +43,6 @@ export default function TenantSidebar({
   const navItems: NavItem[] = [
     { section: "Layanan & Sewa", href: "/tenant", label: "Dashboard", icon: <LayoutDashboard /> },
     { section: "Layanan & Sewa", href: "/tenant/permohonan", label: "Permohonan Sewa", icon: <Building2 /> },
-    { section: "Layanan & Sewa", href: "/tenant/mini-airport", label: "Permohonan Mini Airport", icon: <TowerControl /> },
     { section: "Layanan & Sewa", href: "/tenant/jadwal-hanggar", label: "Jadwal Pemakaian", icon: <Calendar /> },
     { section: "Kontrak & Armada", href: "/tenant/kontrak-payung", label: "Kontrak Payung", icon: <FileSignature /> },
     { section: "Kontrak & Armada", href: "/tenant/kontrak-sewa", label: "Kontrak Sewa", icon: <Building2 /> },

@@ -9,7 +9,6 @@ import dayjs from 'dayjs';
 import toast from 'react-hot-toast';
 
 import UnbilledHanggarTab from '@/app/admin/tagihan/components/UnbilledHanggarTab';
-import UnbilledMiniAirportTab from '@/app/admin/tagihan/components/UnbilledMiniAirportTab';
 import { TagihanTable } from './TagihanTable';
 import { VerifyPaymentModal } from './modals/VerifyPaymentModal';
 import { GeneratePenaltyModal } from './modals/GeneratePenaltyModal';
@@ -24,7 +23,7 @@ interface TagihanSKRDViewProps {
 }
 
 export const TagihanSKRDView: React.FC<TagihanSKRDViewProps> = ({ role = 'admin' }) => {
-  const [activeTab, setActiveTab] = useState<'terbit' | 'penetapan-hanggar' | 'penetapan-mini-airport'>('terbit');
+  const [activeTab, setActiveTab] = useState<'terbit' | 'penetapan-hanggar'>('terbit');
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [currentUser, setCurrentUser] = useState<any>(null);
@@ -98,15 +97,9 @@ export const TagihanSKRDView: React.FC<TagihanSKRDViewProps> = ({ role = 'admin'
   }, [fetchUserData, fetchInvoices]);
 
   const userRole = normalizeRole(currentUser?.role);
-  const isMiniAdmin = userRole === 'admin_mini_airport' || Boolean(currentUser?.mini_airport_id);
-  const isMozesAdmin = (userRole === 'admin' || ['admin_hanggar', 'admin_apron', 'admin_ruangan'].includes(userRole)) && !isMiniAdmin;
+  const isMiniAdmin = false;
+  const isMozesAdmin = userRole === 'admin' || ['admin_hanggar_apron', 'admin_ruangan'].includes(userRole);
   const isDinas = role === 'dinas' || ['dinas', 'kepala dinas'].includes(userRole);
-
-  useEffect(() => {
-    if (isMiniAdmin && activeTab === 'penetapan-hanggar') {
-      setActiveTab('penetapan-mini-airport');
-    }
-  }, [isMiniAdmin, activeTab]);
 
   const handleVerify = async (id: number, payload?: { amount_paid?: number; notes?: string }) => {
     try {
@@ -277,21 +270,6 @@ export const TagihanSKRDView: React.FC<TagihanSKRDViewProps> = ({ role = 'admin'
             {isDinas ? 'Penetapan SKRD Hanggar (Unbilled Roster)' : 'Antrean SKRD Dinas (Roster Hanggar)'}
           </button>
         )}
-
-        {!isMozesAdmin && (
-          <button
-            type="button"
-            onClick={() => setActiveTab('penetapan-mini-airport')}
-            className={`py-2.5 px-5 font-bold text-xs uppercase tracking-wider transition-all border-b-2 cursor-pointer flex items-center gap-2 ${
-              activeTab === 'penetapan-mini-airport'
-                ? 'border-[#00a65a] text-[#00a65a] bg-emerald-50/50'
-                : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-            }`}
-          >
-            <TowerControl className="w-4 h-4 text-[#00a65a]" />
-            {isDinas ? 'Penetapan SKRD Mini Airport' : 'Antrean SKRD Dinas (Pasca-Checkout)'}
-          </button>
-        )}
       </div>
 
       {activeTab === 'penetapan-hanggar' ? (
@@ -302,11 +280,6 @@ export const TagihanSKRDView: React.FC<TagihanSKRDViewProps> = ({ role = 'admin'
             setSelectedInvoice(inv);
             setShowSkrdModal(true);
           }}
-        />
-      ) : activeTab === 'penetapan-mini-airport' ? (
-        <UnbilledMiniAirportTab 
-          onInvoiceGenerated={fetchInvoices}
-          isDinas={isDinas}
         />
       ) : (
         <TagihanTable

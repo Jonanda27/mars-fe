@@ -562,10 +562,10 @@ export const ReviewExtensionModal: React.FC<ReviewExtensionModalProps> = ({
             </div>
           )}
 
-          {/* Catatan Admin UPBU */}
+          {/* Catatan Admin Bandara */}
           <div>
             <label className="block text-[11px] font-bold text-slate-800 uppercase tracking-wider mb-1">
-              Catatan Verifikasi Admin UPBU{' '}
+              Catatan Verifikasi Admin Bandara{' '}
               {selectedAssetId !== application.asset_id && (
                 <span className="text-blue-600 font-normal">
                   ({isAviation ? 'Informasikan jika dipindah ke Apron/Hanggar lain' : 'Informasikan jika dialokasikan ke ruangan alternatif'})

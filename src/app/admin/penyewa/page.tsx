@@ -7,7 +7,7 @@ export default function AdminPenyewaPage() {
   return (
     <VerifikasiMitraView
       portalType="admin"
-      portalSubtitle="UPBU Mozes Kilangin Mimika"
+      portalSubtitle="Bandara Mozes Kilangin Mimika"
       breadcrumbTitle="Verifikasi Mitra"
     />
   );

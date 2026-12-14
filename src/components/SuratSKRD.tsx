@@ -187,7 +187,7 @@ const SuratSKRD = forwardRef<HTMLDivElement, SuratSKRDProps>(({ invoice }, ref) 
                   <>
                     PEMERINTAH KABUPATEN MIMIKA<br/>
                     DINAS PERHUBUNGAN<br/>
-                    UPBU MOZES KILANGIN TIMIKA
+                    BANDARA MOZES KILANGIN TIMIKA
                   </>
                 )}
               </td>
@@ -510,7 +510,7 @@ const SuratSKRD = forwardRef<HTMLDivElement, SuratSKRDProps>(({ invoice }, ref) 
                                 ) : (
                                   <>
                                     <div className="underline font-bold">
-                                      {official?.nama_lengkap || 'Kepala UPBU Mozes Kilangin'}
+                                      {official?.nama_lengkap || 'Kepala Bandara Mozes Kilangin'}
                                     </div>
                                     {official?.jabatan && (
                                       <div className="text-xs text-slate-700">{official.jabatan}</div>
