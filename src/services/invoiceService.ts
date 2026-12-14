@@ -94,10 +94,5 @@ export const invoiceService = {
       headers: { 'Content-Type': 'multipart/form-data' }
     });
     return response.data;
-  },
-
-  generateMiniAirportSkrd: async (logId: number): Promise<Invoice> => {
-    const response = await api.post(`/invoices/generate-mini-airport-skrd/${logId}`);
-    return response.data.data;
   }
 };

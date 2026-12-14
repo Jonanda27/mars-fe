@@ -95,13 +95,6 @@ export const rentalService = {
   reviewExtension: async (id: number, data: { action: 'APPROVE' | 'REJECT'; target_asset_id?: number; admin_notes?: string }): Promise<RentalApplication> => {
     const response = await api.post(`/rentals/${id}/review-extension`, data);
     return response.data.data;
-  },
-
-  getMiniAirportStandAvailability: async (airportId: number, date?: string, excludeId?: number): Promise<StandAvailability[]> => {
-    const response = await api.get('/rentals/mini-airport/stand-availability', {
-      params: { airport_id: airportId, date, exclude_id: excludeId }
-    });
-    return response.data.data;
   }
 };
 

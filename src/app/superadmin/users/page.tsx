@@ -492,12 +492,12 @@ export default function SuperAdminUsersPage() {
             <Building2 className="w-8 h-8" />
           </div>
           <div className="p-3.5 flex flex-col justify-center flex-1 min-w-0">
-            <span className="uppercase text-[11px] text-[#777] font-bold tracking-wider truncate">Admin Bandara (Mozes &amp; Mini)</span>
+            <span className="uppercase text-[11px] text-[#777] font-bold tracking-wider truncate">Admin Bandara Mozes Kilangin</span>
             <span className="text-[20px] font-bold text-[#333] font-mono leading-tight mt-0.5">
-              {users.filter(u => ['admin', 'admin_mini_airport', 'admin_hanggar_apron', 'admin_hanggar', 'admin_apron', 'admin_ruangan'].includes(u.role)).length} Akun
+              {users.filter(u => ['admin', 'admin_hanggar_apron', 'admin_hanggar', 'admin_apron', 'admin_ruangan'].includes(u.role)).length} Akun
             </span>
             <span className="text-[11px] text-[#3c8dbc] font-bold mt-1 truncate">
-              Mozes: {users.filter(u => ['admin', 'admin_hanggar_apron', 'admin_hanggar', 'admin_apron', 'admin_ruangan'].includes(u.role)).length} • Mini: {users.filter(u => u.role === 'admin_mini_airport').length}
+              Mozes Kilangin (Umum, Hanggar &amp; Apron, Ruangan)
             </span>
           </div>
         </div>

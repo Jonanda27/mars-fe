@@ -57,20 +57,6 @@ export default function TenantPermohonanDetailPage() {
     app?.contracts?.contract_type === 'PKS Payung Mozes Kilangin'
   ), [app?.application_type, app?.assets?.kategori, app?.contracts?.contract_type]);
 
-  useEffect(() => {
-    if (app) {
-      const type = (app.application_type || '').toLowerCase();
-      let spec: any = app.specific_needs;
-      if (typeof spec === 'string') {
-        try { spec = JSON.parse(spec); } catch (e) {}
-      }
-      const isMini = type.includes('mini') || type.includes('perintis') || spec?.service_type === 'Mini Airport' || Boolean(spec?.airport_id && spec?.airport_code);
-      if (isMini) {
-        router.replace(`/tenant/mini-airport/${app.id}`);
-      }
-    }
-  }, [app, router]);
-
   if (loading || !app) {
     return (
       <div className="p-10 text-center flex justify-center min-h-screen items-center">

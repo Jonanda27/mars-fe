@@ -65,53 +65,10 @@ export const AdminReviewActionPanel: React.FC<AdminReviewActionPanelProps> = ({
   const [standsAvailability, setStandsAvailability] = useState<StandAvailability[]>([]);
   const [fetchingStands, setFetchingStands] = useState<boolean>(false);
 
-  const isMini = Boolean(
-    app.application_type?.toLowerCase().includes('mini') ||
-    spec?.service_type === 'Mini Airport' ||
-    Boolean(spec?.airport_id || spec?.mini_airport_id || spec?.airport_name)
-  );
-
-  const targetMiniId = spec?.airport_id || spec?.mini_airport_id;
-  const targetMiniName = spec?.airport_name || 'Lapangan Terbang Perintis';
-  const targetMiniCode = spec?.airport_code || '';
-
-  // Fetch real-time stand availability for Mini Airport
-  useEffect(() => {
-    if (isMini && targetMiniId) {
-      const fetchStands = async () => {
-        setFetchingStands(true);
-        try {
-          const standsData = await rentalService.getMiniAirportStandAvailability(
-            Number(targetMiniId),
-            spec?.landing_date,
-            app.id
-          );
-          setStandsAvailability(standsData);
-
-          // Cek apakah stand yang tersimpan sebelumnya masih kosong
-          const currentlyAllocated = spec?.allocated_stand;
-          const matchAllocated = standsData.find(s => s.stand === currentlyAllocated);
-
-          if (matchAllocated && !matchAllocated.is_occupied) {
-            setSelectedStand(currentlyAllocated);
-          } else {
-            // Pilih stand kosong pertama yang tersedia
-            const firstAvailable = standsData.find(s => !s.is_occupied);
-            if (firstAvailable) {
-              setSelectedStand(firstAvailable.stand);
-            } else {
-              setSelectedStand('');
-            }
-          }
-        } catch (err) {
-          console.error('Error fetching stand availability:', err);
-        } finally {
-          setFetchingStands(false);
-        }
-      };
-      fetchStands();
-    }
-  }, [isMini, targetMiniId, spec?.landing_date, app.id]);
+  const isMini = false;
+  const targetMiniId = null;
+  const targetMiniName = '';
+  const targetMiniCode = '';
 
   const selectedStandInfo = standsAvailability.find(s => s.stand === selectedStand);
   const isSelectedStandOccupied = selectedStandInfo?.is_occupied || false;

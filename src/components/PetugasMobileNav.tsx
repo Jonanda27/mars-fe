@@ -33,12 +33,6 @@ const MOZES_ITEMS: MobileNavItem[] = [
   },
 ];
 
-const MINI_ITEMS: MobileNavItem[] = [
-  { href: '/petugas/mini-airport', label: 'Beranda', icon: <TowerControl className="w-4 h-4" /> },
-  { href: '/petugas/mini-airport/rencana-masuk', label: 'Kedatangan', icon: <ShieldCheck className="w-4 h-4" /> },
-  { href: '/petugas/mini-airport/rekap-harian', label: 'Tutup Hari', icon: <Clock className="w-4 h-4" /> },
-];
-
 /**
  * Navigasi bawah mobile-first untuk Petugas Lapangan agar perpindahan menu cepat dengan satu sentuhan.
  */
@@ -54,7 +48,7 @@ export default function PetugasMobileNav() {
       <div className="flex items-stretch justify-around">
         {items.map((item) => {
           const isActive =
-            item.href === '/petugas' || item.href === '/petugas/mini-airport'
+            item.href === '/petugas'
               ? pathname === item.href
               : pathname.startsWith(item.href);
 
