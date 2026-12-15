@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { formatRupiah } from '@/utils/formatCurrency';
-import { getAircraftTariff, calculateHybridRentalTotal } from '@/utils/aircraftTariff';
+import { getAircraftTariff, getApronTariff, calculateHybridRentalTotal } from '@/utils/aircraftTariff';
 import { assetService } from '@/services/assetService';
 import { Asset } from '@/types/asset';
 import { 
@@ -33,7 +33,11 @@ export const HangarFormSection: React.FC<HangarFormSectionProps> = ({
     : tenantAircrafts;
 
   const selectedAircraftObjects = displayedAircrafts.filter(a => specificNeeds.aircraft_ids.includes(a.id.toString()));
-  const totalTarifPerMalam = selectedAircraftObjects.reduce((sum, a) => sum + getAircraftTariff(a), 0);
+  const isSingleApron = !formData.application_type.toLowerCase().includes('hybrid') &&
+    (formData.application_type.toLowerCase().includes('apron') || (selectedAsset?.jenis_aset || '').toLowerCase().includes('apron'));
+  const totalTarifPerMalam = isSingleApron
+    ? selectedAircraftObjects.length * getApronTariff(selectedAsset)
+    : selectedAircraftObjects.reduce((sum, a) => sum + getAircraftTariff(a), 0);
   const totalEstimasiHanggar = totalTarifPerMalam * totalMalam;
 
   const isHybridApp = formData.application_type.toLowerCase().includes('hybrid');
@@ -211,7 +215,7 @@ export const HangarFormSection: React.FC<HangarFormSectionProps> = ({
     const total = Number(cap?.totalArea ?? assetObj.luas ?? 0);
     const used = Number(cap?.usedArea ?? 0);
     const remaining = Number(cap?.remainingArea ?? Math.max(0, total - used));
-    const overCap = total > 0 && requiredArea > remaining;
+    const overCap = !isApron && total > 0 && requiredArea > remaining;
     const usedPct = total > 0 ? Math.min(100, (used / total) * 100) : 0;
     const reqPct = total > 0 ? Math.min(100 - usedPct, (requiredArea / total) * 100) : 0;
 

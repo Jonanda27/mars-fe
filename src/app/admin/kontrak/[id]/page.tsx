@@ -116,7 +116,7 @@ export default function AdminContractDetailPage() {
         
         <div className="flex gap-2">
           {/* Verify Document Button */}
-          {contract.status === 'Menunggu Verifikasi Admin' && (
+          {['Menunggu Verifikasi Admin', 'Menunggu Pengesahan Kadis'].includes(contract.status || '') && (
             <>
               {contract.signed_document_url && (
                 <a

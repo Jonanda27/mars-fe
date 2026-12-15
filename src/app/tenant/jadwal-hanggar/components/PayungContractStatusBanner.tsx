@@ -270,6 +270,7 @@ export const PayungContractStatusBanner: React.FC<PayungContractStatusBannerProp
                       <th className="py-2.5 px-3">Jumlah Armada</th>
                       <th className="py-2.5 px-3 text-center">Status</th>
                       <th className="py-2.5 px-3 text-center">Masa Berlaku</th>
+                      {onRequestExtension && <th className="py-2.5 px-3 text-center">Aksi</th>}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -310,6 +311,23 @@ export const PayungContractStatusBanner: React.FC<PayungContractStatusBannerProp
                               </div>
                             )}
                           </td>
+                          {onRequestExtension && (
+                            <td className="py-2.5 px-3 text-center">
+                              {!hasPendingExt && app.end_date ? (
+                                <button
+                                  type="button"
+                                  onClick={() => onRequestExtension(app)}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-bold rounded-none transition-colors cursor-pointer"
+                                >
+                                  Perpanjang
+                                </button>
+                              ) : (
+                                <span className="text-[10px] text-slate-400">
+                                  {hasPendingExt ? 'Menunggu Verifikasi' : '-'}
+                                </span>
+                              )}
+                            </td>
+                          )}
                         </tr>
                       );
                     })}

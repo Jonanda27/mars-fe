@@ -137,11 +137,14 @@ export const StepPayungSigning: React.FC<StepPayungSigningProps> = ({ app, onSuc
   }
 
   const isContractActive = contract.status === 'Aktif' || contract.status === 'Active';
-  const isPendingKadis = (contract.status || '').toLowerCase().includes('menunggu pengesahan') ||
-                         (contract.status || '').toLowerCase().includes('menunggu verifikasi') ||
-                         (app.status || '').toLowerCase().includes('menunggu pengesahan') ||
-                         (app.status === 'Menunggu Persetujuan Kadis' && Boolean(contract.signed_document_url)) ||
-                         Boolean(contract.signed_document_url && !isContractActive);
+  const needsRevision = ['Perlu Revisi', 'Revisi'].includes(contract.status || '') || ['Perlu Revisi', 'Revisi'].includes(app.status || '');
+  const isPendingKadis = !needsRevision && (
+    (contract.status || '').toLowerCase().includes('menunggu pengesahan') ||
+    (contract.status || '').toLowerCase().includes('menunggu verifikasi') ||
+    (app.status || '').toLowerCase().includes('menunggu pengesahan') ||
+    (app.status === 'Menunggu Persetujuan Kadis' && Boolean(contract.signed_document_url)) ||
+    Boolean(contract.signed_document_url && !isContractActive)
+  );
 
   const renderUploadModal = () => {
     if (!isUploadModalOpen) return null;

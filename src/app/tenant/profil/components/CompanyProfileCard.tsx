@@ -63,7 +63,7 @@ export const CompanyProfileCard: React.FC<CompanyProfileCardProps> = ({
             <div>
               <span className="font-bold text-[#333] block mb-1">Rekening Pembayaran Utama</span>
               {tenantData?.informasi_bank ? (
-                `${tenantData.informasi_bank.nama_bank || ''} - ${tenantData.informasi_bank.nomor_rekening || ''} (a.n ${tenantData.informasi_bank.atas_nama || ''})`
+                `${tenantData.informasi_bank.nama_bank || tenantData.informasi_bank.bank || ''} - ${tenantData.informasi_bank.nomor_rekening || ''} (a.n ${tenantData.informasi_bank.atas_nama || tenantData.informasi_bank.nama_rekening || ''})`
               ) : (
                 'Belum diatur'
               )}
@@ -73,10 +73,11 @@ export const CompanyProfileCard: React.FC<CompanyProfileCardProps> = ({
 
         <div className="mt-6 flex justify-end">
           <button
+            type="button"
             onClick={onOpenEditModal}
             className="bg-[#f4f4f4] border border-[#d2d6de] text-[#444] text-[13px] px-4 py-2 hover:bg-[#e0e0e0] transition-colors shadow-sm"
           >
-            Ajukan Perubahan Data
+            Ubah Data Profil
           </button>
         </div>
       </div>

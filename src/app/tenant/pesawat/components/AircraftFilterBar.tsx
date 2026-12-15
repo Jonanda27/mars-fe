@@ -50,7 +50,12 @@ export const AircraftFilterBar: React.FC<AircraftFilterBarProps> = ({
             onChange={(e) => setSearchQuery(e.target.value)}
             className="border border-[#d2d6de] border-r-0 px-3 py-1.5 text-[13px] focus:outline-none focus:border-[#3c8dbc] min-w-[200px]" 
           />
-          <button className="bg-[#f4f4f4] border border-[#d2d6de] px-3 py-1.5 hover:bg-[#e0e0e0] transition-colors">
+          <button
+            type="button"
+            onClick={() => setSearchQuery(searchQuery.trim())}
+            aria-label="Cari armada"
+            className="bg-[#f4f4f4] border border-[#d2d6de] px-3 py-1.5 hover:bg-[#e0e0e0] transition-colors"
+          >
             <Search className="w-4 h-4 text-[#777]" />
           </button>
         </div>

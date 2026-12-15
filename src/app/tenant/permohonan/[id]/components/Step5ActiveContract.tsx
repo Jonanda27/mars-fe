@@ -24,19 +24,31 @@ export const Step5ActiveContract: React.FC<Step5ActiveContractProps> = ({
 }) => {
   const [showSkrdModal, setShowSkrdModal] = useState(false);
 
-  const isHangar = useMemo(() => Boolean(
+  const isRuangan = useMemo(() => Boolean(
+    app.application_type?.toLowerCase().includes('ruang') ||
+    (app.assets?.jenis_aset?.toLowerCase().includes('ruang') && !app.application_type?.toLowerCase().includes('hanggar') && !app.application_type?.toLowerCase().includes('apron'))
+  ), [app.application_type, app.assets?.jenis_aset]);
+
+  const isHangar = useMemo(() => !isRuangan && Boolean(
     app.application_type?.toLowerCase().includes('hanggar') ||
+    app.application_type?.toLowerCase().includes('apron') ||
+    app.application_type?.toLowerCase().includes('hybrid') ||
     app.assets?.kategori?.toLowerCase().includes('hanggar') ||
+    app.assets?.kategori?.toLowerCase().includes('apron') ||
     app.contracts?.contract_type === 'Payung' ||
     app.contracts?.contract_type === 'PKS Payung Mozes Kilangin' ||
     Boolean(app.contracts?.contract_type?.toLowerCase().includes('payung'))
-  ), [app.application_type, app.assets?.kategori, app.contracts?.contract_type]);
+  ), [isRuangan, app.application_type, app.assets?.kategori, app.contracts?.contract_type]);
 
   const skrdInvoice = useMemo(() => {
-    return app.contracts?.invoices && app.contracts.invoices.length > 0 
-      ? app.contracts.invoices[0] 
-      : null;
-  }, [app.contracts?.invoices]);
+    const invs = app.contracts?.invoices || [];
+    if (invs.length === 0) return null;
+    const matched = invs.find((inv: any) => {
+      const det = typeof inv.details === 'string' ? (() => { try { return JSON.parse(inv.details); } catch { return {}; } })() : (inv.details || {});
+      return det?.application_id && Number(det.application_id) === Number(app.id);
+    });
+    return matched || invs[0];
+  }, [app.contracts?.invoices, app.id]);
 
   // Ambil daftar pesawat yang disetujui
   const approvedAircrafts = useMemo(() => {
@@ -72,10 +84,26 @@ export const Step5ActiveContract: React.FC<Step5ActiveContractProps> = ({
     return Math.max(1, dayjs(end).diff(dayjs(start), 'day'));
   }, [app.start_date, app.end_date, app.contracts?.start_date, app.contracts?.end_date]);
 
-  // Kalkulasi tarif sewa hanggar per unit pesawat per malam dari master tarif
+  // Kalkulasi tarif sewa hanggar/apron per unit pesawat per malam dari master tarif
+  const isSingleApron = !app.application_type?.toLowerCase().includes('hybrid') &&
+    (app.application_type?.toLowerCase().includes('apron') || (app.assets?.jenis_aset || '').toLowerCase().includes('apron'));
   const hangarRentalCalc = useMemo(() => {
+    if (isSingleApron) {
+      const rate = Number(app.assets?.master_tariffs?.tarif || 2000000);
+      const count = Math.max(1, approvedAircrafts.length);
+      const totalPerMalam = rate * count;
+      return {
+        totalTarifPerMalam: totalPerMalam,
+        totalBiaya: totalPerMalam * totalMalam,
+        breakdown: approvedAircrafts.map((ac: any) => ({
+          aircraft: ac,
+          tarif: rate,
+          subtotal: rate * totalMalam
+        }))
+      };
+    }
     return calculateHangarRentalTotal(approvedAircrafts, totalMalam);
-  }, [approvedAircrafts, totalMalam]);
+  }, [isSingleApron, app.assets?.master_tariffs?.tarif, approvedAircrafts, totalMalam]);
 
   return (
     <div className="space-y-6 mb-8">

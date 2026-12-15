@@ -62,18 +62,19 @@ export default function TenantKontrakSewaPage() {
     c.contract_type === 'Perpanjangan'
   );
 
-  const expiringContracts = contracts.filter(c => {
-    if (!['Aktif', 'Active'].includes(c.status || '') || !c.end_date) return false;
+  const expiringContracts = sewaContracts.filter(c => {
+    if (!['Aktif', 'Active', 'Expiring', 'Signed'].includes(c.status || '') || !c.end_date) return false;
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const end = new Date(c.end_date);
     end.setHours(0, 0, 0, 0);
     const diffDays = Math.ceil((end.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-    return diffDays > 0 && diffDays <= 7;
+    return diffDays >= 0 && diffDays <= 7;
   });
 
-  const expiredContracts = contracts.filter(c => {
-    if (!['Aktif', 'Active'].includes(c.status || '') || !c.end_date) return false;
+  const expiredContracts = sewaContracts.filter(c => {
+    if (c.status === 'Expired') return true;
+    if (!['Aktif', 'Active', 'Expiring'].includes(c.status || '') || !c.end_date) return false;
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const end = new Date(c.end_date);
@@ -305,7 +306,7 @@ export default function TenantKontrakSewaPage() {
 
               {/* Action Buttons */}
               <div className="flex flex-col sm:flex-row lg:flex-col gap-2 min-w-[170px] flex-shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100">
-                {(contract.status === 'Menunggu TTD Tenant' || contract.status === 'Draft') && (
+                {['Menunggu TTD Tenant', 'Draft', 'Review', 'Perlu Revisi', 'Revisi'].includes(contract.status || '') && (
                   <>
                     <button 
                       type="button"
@@ -319,12 +320,12 @@ export default function TenantKontrakSewaPage() {
                       onClick={() => handleOpenUploadModal(contract)}
                       className="w-full flex items-center justify-center px-4 py-2 bg-[#3c8dbc] text-white rounded-none text-xs font-bold hover:bg-[#367fa9] transition cursor-pointer shadow-xs"
                     >
-                      <Upload className="w-3.5 h-3.5 mr-1.5" /> Upload TTD Basah
+                      <Upload className="w-3.5 h-3.5 mr-1.5" /> {['Perlu Revisi', 'Revisi'].includes(contract.status || '') ? 'Unggah Ulang TTD' : 'Upload TTD Basah'}
                     </button>
                   </>
                 )}
 
-                {contract.status === 'Menunggu Verifikasi Admin' && (
+                {['Menunggu Verifikasi Admin', 'Menunggu Pengesahan Kadis', 'Waiting Payment'].includes(contract.status || '') && (
                   <>
                     <button 
                       type="button"
@@ -335,12 +336,12 @@ export default function TenantKontrakSewaPage() {
                     </button>
                     <div className="text-center p-2 border border-blue-200 bg-blue-50 rounded-none text-xs text-blue-700 flex flex-col items-center font-bold">
                       <CheckCircle className="w-4 h-4 mb-1 text-blue-600" />
-                      Sedang Diverifikasi Admin
+                      {contract.status === 'Menunggu Pengesahan Kadis' ? 'Menunggu Pengesahan Kadis' : 'Sedang Diverifikasi Admin'}
                     </div>
                   </>
                 )}
 
-                {(contract.status === 'Aktif' || contract.status === 'Active') && (
+                {['Aktif', 'Active', 'Expiring', 'Expired', 'Selesai', 'Terminated', 'Ditolak', 'Rejected'].includes(contract.status || '') && (
                   <button 
                     type="button"
                     onClick={() => setSelectedContract(contract)}

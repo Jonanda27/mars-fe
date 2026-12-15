@@ -9,7 +9,7 @@ import { invoiceService } from '@/services/invoiceService';
 import { Invoice } from '@/types/invoice';
 import { formatRupiah } from '@/utils/formatCurrency';
 import StatusBadge from '@/components/StatusBadge';
-import { SkrdPreviewModal } from '@/app/tenant/permohonan/[id]/components/step5/SkrdPreviewModal';
+import { SSRDPreviewModal } from '@/components/tagihan/modals/SSRDPreviewModal';
 import dayjs from 'dayjs';
 import toast from 'react-hot-toast';
 
@@ -42,11 +42,10 @@ export default function RiwayatPembayaranPage() {
   // Filter paid & verified transactions
   const paidTransactions = useMemo(() => {
     return invoices.filter((inv) => {
-      const isPaidStatus = 
-        inv.status === 'Paid' || 
-        inv.status === 'Lunas' || 
-        inv.status === 'Pending Verification' ||
-        Boolean(inv.payment_date);
+      const isPaidStatus =
+        inv.status === 'Paid' ||
+        inv.status === 'Lunas' ||
+        inv.status === 'Partially Paid';
 
       if (!isPaidStatus) return false;
 
@@ -127,7 +126,9 @@ export default function RiwayatPembayaranPage() {
               />
               <button 
                 type="button"
-                className="bg-[#f4f4f4] border border-[#d2d6de] px-3 py-1.5 hover:bg-[#e0e0e0] transition-colors shrink-0"
+                onClick={fetchInvoices}
+                title="Cari / Segarkan"
+                className="bg-[#f4f4f4] border border-[#d2d6de] px-3 py-1.5 hover:bg-[#e0e0e0] transition-colors shrink-0 cursor-pointer"
               >
                 <Search className="w-4 h-4 text-[#777]" />
               </button>
@@ -165,7 +166,9 @@ export default function RiwayatPembayaranPage() {
             {/* VIEW 1: Mobile Card View (tampil pada screen < md / HP) */}
             <div className="block md:hidden divide-y divide-slate-200">
               {paidTransactions.map((inv) => {
-                const total = Number(inv.amount) + Number(inv.penalty_amount || 0);
+                const total = Number(inv.paid_amount ?? 0) > 0
+                  ? Number(inv.paid_amount)
+                  : (['Paid', 'Lunas'].includes(inv.status) ? Number(inv.amount) + Number(inv.penalty_amount || 0) : 0);
                 const payDate = inv.payment_date || inv.created_at;
 
                 return (
@@ -237,7 +240,9 @@ export default function RiwayatPembayaranPage() {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {paidTransactions.map((inv) => {
-                    const total = Number(inv.amount) + Number(inv.penalty_amount || 0);
+                    const total = Number(inv.paid_amount ?? 0) > 0
+                      ? Number(inv.paid_amount)
+                      : (['Paid', 'Lunas'].includes(inv.status) ? Number(inv.amount) + Number(inv.penalty_amount || 0) : 0);
                     const payDate = inv.payment_date || inv.created_at;
 
                     return (
@@ -303,19 +308,17 @@ export default function RiwayatPembayaranPage() {
           <span>
             Menampilkan {paidTransactions.length} transaksi pembayaran
           </span>
-          <div className="flex gap-1">
-            <span className="px-2.5 sm:px-3 py-1 border border-[#3c8dbc] bg-[#3c8dbc] text-white font-bold text-xs">
-              Halaman 1
-            </span>
-          </div>
+          <span className="text-[11px] text-slate-500 font-medium">
+            Data tersinkronisasi otomatis
+          </span>
         </div>
       </div>
 
-      {/* Modal Cetak Kwitansi / SKRD Preview */}
+      {/* Modal Cetak Kwitansi / e-SSRD Preview */}
       {selectedSkrd && (
-        <SkrdPreviewModal
+        <SSRDPreviewModal
           isOpen={Boolean(selectedSkrd)}
-          skrdInvoice={selectedSkrd}
+          invoice={selectedSkrd}
           onClose={() => setSelectedSkrd(null)}
         />
       )}

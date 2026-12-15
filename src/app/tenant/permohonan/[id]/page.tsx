@@ -48,14 +48,19 @@ export default function TenantPermohonanDetailPage() {
     handleSubmitDetails,
   } = useApplicationDetailState(id);
 
-  const isHangar = useMemo(() => Boolean(
+  const isRuangan = useMemo(() => Boolean(
+    app?.application_type?.toLowerCase().includes('ruang') ||
+    (app?.assets?.jenis_aset?.toLowerCase().includes('ruang') && !app?.application_type?.toLowerCase().includes('hanggar'))
+  ), [app?.application_type, app?.assets?.jenis_aset]);
+
+  const isHangar = useMemo(() => !isRuangan && Boolean(
     app?.application_type?.toLowerCase().includes('hanggar') ||
     app?.application_type?.toLowerCase().includes('apron') ||
     app?.assets?.kategori?.toLowerCase().includes('hanggar') ||
     app?.assets?.kategori?.toLowerCase().includes('apron') ||
     app?.contracts?.contract_type === 'Payung' ||
     app?.contracts?.contract_type === 'PKS Payung Mozes Kilangin'
-  ), [app?.application_type, app?.assets?.kategori, app?.contracts?.contract_type]);
+  ), [isRuangan, app?.application_type, app?.assets?.kategori, app?.contracts?.contract_type]);
 
   if (loading || !app) {
     return (
@@ -136,6 +141,8 @@ export default function TenantPermohonanDetailPage() {
           return isPayungPhase ? 3 : 2;
         case 'Menunggu TTD Kontrak Payung':
         case 'Menunggu Pengesahan Kadis':
+        case 'Perlu Revisi':
+        case 'Revisi':
           return 3;
         case 'Surat Disetujui':
           return 4;
@@ -162,12 +169,15 @@ export default function TenantPermohonanDetailPage() {
         return 3;
       case 'Menunggu Validasi Admin':
       case 'Validasi Aset':
+        return 4;
       case 'Draft Kontrak':
       case 'Disetujui':
-        return 4;
+      case 'Perlu Revisi':
+      case 'Revisi':
+        return isHangar ? 4 : 5;
       case 'Signed':
       case 'Aktif':
-        return 5;
+        return isHangar ? 5 : 6;
       default:
         return 1;
     }

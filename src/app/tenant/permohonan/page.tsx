@@ -220,7 +220,9 @@ export default function PermohonanTenantPage() {
                           {app.application_type || 'Sewa Baru'}
                         </div>
                         <div className="font-bold text-slate-800 leading-tight text-xs sm:text-sm truncate">
-                          {app.assets.nama_aset}
+                          {(app as any).rental_application_assets && (app as any).rental_application_assets.length > 1
+                            ? `${app.assets.nama_aset} (+${(app as any).rental_application_assets.length - 1} Ruangan Lainnya)`
+                            : app.assets.nama_aset}
                         </div>
                         <div className="text-[11px] sm:text-[12px] text-slate-500 mt-0.5 font-medium truncate">
                           {app.assets.kode_aset} • {app.assets.jenis_aset}
@@ -378,7 +380,7 @@ export default function PermohonanTenantPage() {
           <div>
             <h4 className="font-bold text-xs sm:text-sm">Fitur Terkunci (Akun Belum Diverifikasi)</h4>
             <p className="text-xs sm:text-sm mt-1 leading-relaxed">
-              Anda tidak dapat mengajukan permohonan sewa baru. Silakan lengkapi Dokumen Legalitas (NIB, NPWP, Akta) di menu Profil & Dokumen, lalu tunggu persetujuan dari Admin Bandara.
+              Anda tidak dapat mengajukan permohonan sewa baru. Silakan lengkapi Dokumen Legalitas ({isUmum ? 'NIB, NPWP, Akta' : 'NIB, NPWP, Akta, SIUAU/AOC'}) di menu Profil &amp; Dokumen, lalu tunggu persetujuan dari Admin Bandara.
             </p>
           </div>
         </div>

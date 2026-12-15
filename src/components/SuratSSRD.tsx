@@ -96,7 +96,7 @@ export const convertInvoiceToSsrdData = (invoice: Invoice): SsrdData => {
 
   const paidAmount = Number(invoice.paid_amount || latestPayment?.amount || 0);
   const penaltyAmount = Number(invoice.penalty_amount || 0);
-  const principalPaid = Math.max(0, paidAmount - penaltyAmount);
+  const principalPaid = Math.min(Number(invoice.amount || 0), paidAmount);
 
   // Items untuk tabel rincian tahun
   const items: SsrdRowItem[] = [
@@ -121,7 +121,7 @@ export const convertInvoiceToSsrdData = (invoice: Invoice): SsrdData => {
   return {
     ssrd_year: currentYear,
     tenant_name: tenant?.nama_perusahaan || '-',
-    phone_fax_email: tenant?.kontak || tenant?.email || '-',
+    phone_fax_email: `${tenant?.nomor_telepon || tenant?.kontak || '-'} / ${tenant?.email || '-'}`,
     address: tenant?.alamat || 'Bandara Mozes Kilangin, Timika',
     npwdr: tenant?.npwp || '-',
     dasar_setoran: dasarSetoran,
@@ -132,7 +132,7 @@ export const convertInvoiceToSsrdData = (invoice: Invoice): SsrdData => {
     payment_date: dayjs(invoice.payment_date || new Date()).format('YYYY-MM-DD'),
     bank_name: latestPayment?.payment_method || invoice.payment_method || 'Bank Papua Kasda Mimika',
     petugas_penerima_name: 'BENDAHARA KHUSUS PENERIMA (BKP)',
-    penyetor_name: tenant?.penanggung_jawab || tenant?.nama_perusahaan || 'Penyetor Wajib Retribusi',
+    penyetor_name: tenant?.pic || tenant?.penanggung_jawab || tenant?.nama_perusahaan || 'Penyetor Wajib Retribusi',
     city: 'Timika',
     register_no: registerNo,
     ntpn_no: ntpnNo

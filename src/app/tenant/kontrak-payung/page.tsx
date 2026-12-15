@@ -173,9 +173,21 @@ export default function PengajuanKontrakPayungPage() {
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files?.[0]) {
-      setSelectedFile(e.target.files[0]);
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const allowed = ['application/pdf', 'image/jpeg', 'image/png', 'image/jpg'];
+    const validExt = /\.(pdf|png|jpe?g)$/i.test(file.name);
+    if (!allowed.includes(file.type) && !validExt) {
+      toast.error('Format file harus PDF, JPG, atau PNG.');
+      e.target.value = '';
+      return;
     }
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error('Ukuran file maksimal 10 MB.');
+      e.target.value = '';
+      return;
+    }
+    setSelectedFile(file);
   };
 
   const handleUploadSubmit = async () => {
@@ -354,7 +366,11 @@ export default function PengajuanKontrakPayungPage() {
                         </div>
                         <div className="flex justify-between items-center gap-2">
                           <span className="text-slate-500 shrink-0">Durasi Induk:</span>
-                          <span className="font-bold text-emerald-700">1 Tahun Penuh</span>
+                          <span className="font-bold text-emerald-700">
+                            {c.start_date && c.end_date
+                              ? `${Math.max(1, dayjs(c.end_date).diff(dayjs(c.start_date), 'day'))} Hari`
+                              : '1 Tahun Penuh'}
+                          </span>
                         </div>
                         <div className="flex justify-between items-center gap-2">
                           <span className="text-slate-500 shrink-0">Lampiran:</span>
@@ -439,20 +455,46 @@ export default function PengajuanKontrakPayungPage() {
                 </div>
               )}
 
-              {currentActiveContract.status === 'Menunggu Verifikasi Admin' && (
+              {['Menunggu Verifikasi Admin', 'Menunggu Pengesahan Kadis', 'Waiting Payment'].includes(currentActiveContract.status || '') && (
                 <div className="bg-blue-50 border-l-4 border-blue-400 p-3 sm:p-3.5 flex flex-col sm:flex-row justify-between items-start sm:items-center rounded-r gap-2 sm:gap-3 shadow-xs">
                   <div>
                     <h3 className="font-bold text-blue-900 text-sm flex items-center gap-2">
                       <Clock className="w-4 h-4 text-blue-600 shrink-0" />
-                      Verifikasi Berkas PKS Payung {currentActiveContract.airport_name}
+                      {currentActiveContract.status === 'Menunggu Pengesahan Kadis'
+                        ? `Menunggu Pengesahan Kadis — PKS Payung ${currentActiveContract.airport_name}`
+                        : `Verifikasi Berkas PKS Payung ${currentActiveContract.airport_name}`}
                     </h3>
                     <p className="text-blue-800 text-xs mt-0.5 leading-relaxed">
-                      Dokumen PKS tertanda tangan telah berhasil diunggah dan sedang dalam proses verifikasi akhir oleh Admin Bandara.
+                      Dokumen PKS tertanda tangan telah berhasil diunggah dan sedang dalam proses verifikasi / pengesahan sebelum kontrak aktif secara resmi.
                     </p>
                   </div>
                   <div className="shrink-0 self-start sm:self-center">
-                    <StatusBadge status="Menunggu Verifikasi" label="Sedang Diverifikasi" />
+                    <StatusBadge
+                      status={currentActiveContract.status || 'Menunggu Pengesahan Kadis'}
+                      label={currentActiveContract.status === 'Menunggu Pengesahan Kadis' ? 'Menunggu Pengesahan Kadis' : 'Sedang Diverifikasi'}
+                    />
                   </div>
+                </div>
+              )}
+
+              {['Perlu Revisi', 'Revisi'].includes(currentActiveContract.status || '') && (
+                <div className="bg-rose-50 border-l-4 border-rose-500 p-3 sm:p-3.5 flex flex-col md:flex-row justify-between items-start md:items-center rounded-r gap-3 shadow-xs">
+                  <div>
+                    <h3 className="font-bold text-rose-900 text-sm">
+                      Berkas PKS Payung Perlu Revisi
+                    </h3>
+                    <p className="text-rose-800 text-xs mt-0.5 leading-relaxed">
+                      {currentActiveContract.admin_signature || 'Silakan unggah ulang dokumen PKS Payung yang telah ditandatangani dengan benar.'}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenUploadModal(currentActiveContract)}
+                    className="bg-rose-600 text-white font-bold px-3.5 py-2 text-xs hover:bg-rose-700 transition flex items-center shadow-xs cursor-pointer shrink-0"
+                  >
+                    <Upload className="w-4 h-4 mr-1.5" />
+                    Unggah Ulang TTD Basah
+                  </button>
                 </div>
               )}
 

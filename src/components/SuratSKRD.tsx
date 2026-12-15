@@ -135,7 +135,9 @@ const SuratSKRD = forwardRef<HTMLDivElement, SuratSKRDProps>(({ invoice }, ref) 
     return dayjs(invoice.created_at).format('DD-MM-YYYY');
   };
 
-  const invoiceItemsList = Array.isArray(invoice.details) ? invoice.details : [];
+  const invoiceItemsList = Array.isArray(invoice.details)
+    ? invoice.details
+    : (Array.isArray(detailsObj?.items) ? detailsObj.items : []);
 
   return (
     <div ref={ref} style={{ fontFamily: 'Arial, sans-serif', color: '#000000', lineHeight: 1.3, position: 'relative' }}>

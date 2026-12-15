@@ -262,16 +262,16 @@ export default function TenantJadwalHanggarPage() {
           ? segments.find((s: any) => s.start_date && s.end_date && arrivalDate >= s.start_date && arrivalDate <= s.end_date)
           : null;
         if (matchedSeg) {
-          const segLabel = matchedSeg.asset_name || matchedSeg.location_type || 'Hanggar/Apron';
-          return `${segLabel} (Hybrid: Hanggar & Apron)`;
+          const segLabel = (matchedSeg.asset_name || matchedSeg.location_type || 'Hanggar/Apron').slice(0, 38);
+          return `${segLabel} (Hybrid)`.slice(0, 50);
         }
         return 'Hanggar & Apron (Hybrid)';
       }
       if (app.assets?.nama_aset) {
-        return app.assets.nama_aset;
+        return app.assets.nama_aset.slice(0, 50);
       }
     }
-    return activeHanggarApps[0]?.assets?.nama_aset || activePayung?.assets?.nama_aset || 'Hanggar Mozes Kilangin';
+    return (activeHanggarApps[0]?.assets?.nama_aset || activePayung?.assets?.nama_aset || 'Hanggar Mozes Kilangin').slice(0, 50);
   }, [selectedAircraft, arrivalDate, activeHanggarApps, activePayung]);
 
   const handleOpenModal = () => {
@@ -323,7 +323,7 @@ export default function TenantJadwalHanggarPage() {
       return;
     }
 
-    const estimatedArrival = `${arrivalDate}T${arrivalTime || '08:00'}:00.000Z`;
+    const estimatedArrival = `${arrivalDate}T${arrivalTime || '08:00'}:00+09:00`;
 
     try {
       setIsSubmitting(true);

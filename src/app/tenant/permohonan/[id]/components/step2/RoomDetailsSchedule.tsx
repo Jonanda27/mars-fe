@@ -83,6 +83,7 @@ export const RoomDetailsSchedule: React.FC<RoomDetailsScheduleProps> = ({
               name="start_date" 
               value={formData.start_date} 
               onChange={handleChange} 
+              min={new Date().toISOString().split('T')[0]}
               required
               disabled={isExtension}
               className="w-full border border-slate-300 px-3 py-2 rounded-md text-[13px] outline-none focus:border-[#3c8dbc] bg-white disabled:bg-slate-100"
@@ -96,7 +97,9 @@ export const RoomDetailsSchedule: React.FC<RoomDetailsScheduleProps> = ({
               name="end_date" 
               value={formData.end_date} 
               onChange={handleChange} 
-              min={formData.start_date}
+              min={formData.start_date
+                ? new Date(new Date(formData.start_date).getTime() + 86400000).toISOString().split('T')[0]
+                : new Date(Date.now() + 86400000).toISOString().split('T')[0]}
               required
               className="w-full border border-slate-300 px-3 py-2 rounded-md text-[13px] outline-none focus:border-[#3c8dbc] bg-white"
             />

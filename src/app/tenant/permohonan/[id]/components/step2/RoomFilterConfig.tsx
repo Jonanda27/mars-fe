@@ -37,7 +37,7 @@ export const RoomFilterConfig: React.FC<RoomFilterConfigProps> = ({
           <button
             type="button"
             disabled={isExtension}
-            onClick={() => { setRoomZone('dalam'); setFormData(p => ({...p, asset_id: ''})); }}
+            onClick={() => { setRoomZone('dalam'); setFormData(p => ({...p, asset_id: '', asset_ids: []})); }}
             className={`p-3 rounded-lg border text-left transition-all flex flex-col justify-between min-h-[96px] ${
               roomZone === 'dalam'
                 ? 'border-[#3c8dbc] bg-blue-50/80 shadow-xs ring-2 ring-[#3c8dbc]/20'
@@ -59,7 +59,7 @@ export const RoomFilterConfig: React.FC<RoomFilterConfigProps> = ({
           <button
             type="button"
             disabled={isExtension}
-            onClick={() => { setRoomZone('luar'); setFormData(p => ({...p, asset_id: ''})); }}
+            onClick={() => { setRoomZone('luar'); setFormData(p => ({...p, asset_id: '', asset_ids: []})); }}
             className={`p-3 rounded-lg border text-left transition-all flex flex-col justify-between min-h-[96px] ${
               roomZone === 'luar'
                 ? 'border-[#3c8dbc] bg-blue-50/80 shadow-xs ring-2 ring-[#3c8dbc]/20'
@@ -90,7 +90,7 @@ export const RoomFilterConfig: React.FC<RoomFilterConfigProps> = ({
           <button
             type="button"
             disabled={isExtension}
-            onClick={() => { setRoomType('Terbuka'); setFormData(p => ({...p, asset_id: ''})); }}
+            onClick={() => { setRoomType('Terbuka'); setFormData(p => ({...p, asset_id: '', asset_ids: []})); }}
             className={`p-3 rounded-lg border text-left transition-all flex flex-col justify-between min-h-[96px] ${
               roomType === 'Terbuka'
                 ? 'border-[#3c8dbc] bg-blue-50/80 shadow-xs ring-2 ring-[#3c8dbc]/20'
@@ -112,7 +112,7 @@ export const RoomFilterConfig: React.FC<RoomFilterConfigProps> = ({
           <button
             type="button"
             disabled={isExtension}
-            onClick={() => { setRoomType('Tertutup'); setFormData(p => ({...p, asset_id: ''})); }}
+            onClick={() => { setRoomType('Tertutup'); setFormData(p => ({...p, asset_id: '', asset_ids: []})); }}
             className={`p-3 rounded-lg border text-left transition-all flex flex-col justify-between min-h-[96px] ${
               roomType === 'Tertutup'
                 ? 'border-[#3c8dbc] bg-blue-50/80 shadow-xs ring-2 ring-[#3c8dbc]/20'
@@ -143,7 +143,7 @@ export const RoomFilterConfig: React.FC<RoomFilterConfigProps> = ({
           <button
             type="button"
             disabled={isExtension}
-            onClick={() => { setRoomAC('tanpa'); setFormData(p => ({...p, asset_id: ''})); }}
+            onClick={() => { setRoomAC('tanpa'); setFormData(p => ({...p, asset_id: '', asset_ids: []})); }}
             className={`p-3 rounded-lg border text-left transition-all flex flex-col justify-between min-h-[96px] ${
               roomAC === 'tanpa'
                 ? 'border-[#3c8dbc] bg-blue-50/80 shadow-xs ring-2 ring-[#3c8dbc]/20'
@@ -165,7 +165,7 @@ export const RoomFilterConfig: React.FC<RoomFilterConfigProps> = ({
           <button
             type="button"
             disabled={isExtension}
-            onClick={() => { setRoomAC('dengan'); setFormData(p => ({...p, asset_id: ''})); }}
+            onClick={() => { setRoomAC('dengan'); setFormData(p => ({...p, asset_id: '', asset_ids: []})); }}
             className={`p-3 rounded-lg border text-left transition-all flex flex-col justify-between min-h-[96px] ${
               roomAC === 'dengan'
                 ? 'border-[#3c8dbc] bg-blue-50/80 shadow-xs ring-2 ring-[#3c8dbc]/20'

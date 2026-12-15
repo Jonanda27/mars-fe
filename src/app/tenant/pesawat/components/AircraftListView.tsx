@@ -54,7 +54,16 @@ export const AircraftListView: React.FC<AircraftListViewProps> = ({
                       <MapPin className="w-3 h-3 mr-1" /> Ditempatkan di {item.assets?.nama_aset || 'Hangar'}
                     </span>
                   ) : (
-                    <StatusBadge status={item.status === 'aktif' ? 'Aktif' : 'Maintenance'} />
+                    <StatusBadge
+                      status={
+                        ['aktif', 'active'].includes((item.status || '').toLowerCase())
+                          ? 'Aktif'
+                          : (item.status || '').toLowerCase() === 'in use'
+                            ? 'Aktif'
+                            : 'Maintenance'
+                      }
+                      label={(item.status || '').toLowerCase() === 'in use' ? 'Sedang Digunakan' : undefined}
+                    />
                   )}
                 </td>
                 <td className="py-3 px-5 text-center">

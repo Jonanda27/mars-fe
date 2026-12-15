@@ -227,15 +227,20 @@ export const SuratSKRDPerda = forwardRef<HTMLDivElement, SuratSKRDPerdaProps>(({
                       Objek: {contract.assets.nama_aset} ({contract.assets.kode_aset || 'Kawasan Mozes Kilangin'})
                     </div>
                   )}
-                  {Array.isArray(invoice.details) && invoice.details.length > 0 && (
-                    <div className="mt-1 pl-3 space-y-0.5 text-[7.5pt] text-slate-700">
-                      {invoice.details.map((seg: any, sIdx: number) => (
-                        <div key={seg.log_id || sIdx}>
-                          &bull; {seg.registration_number || '-'} ({seg.parking_location || 'Hanggar'} &bull; {seg.total_nights || 1} Malam) = Rp {Number(seg.subtotal || 0).toLocaleString('id-ID')}
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                  {(() => {
+                    const itemsList = Array.isArray(invoice.details)
+                      ? invoice.details
+                      : (Array.isArray((invoice.details as any)?.items) ? (invoice.details as any).items : []);
+                    return itemsList.length > 0 ? (
+                      <div className="mt-1 pl-3 space-y-0.5 text-[7.5pt] text-slate-700">
+                        {itemsList.map((seg: any, sIdx: number) => (
+                          <div key={seg.log_id || sIdx}>
+                            &bull; {seg.registration_number || '-'} ({seg.parking_location || 'Hanggar'} &bull; {seg.total_nights || 1} Malam) = Rp {Number(seg.subtotal || 0).toLocaleString('id-ID')}
+                          </div>
+                        ))}
+                      </div>
+                    ) : null;
+                  })()}
                 </td>
                 <td className="p-2 border-r-[1.5px] border-black text-right font-mono align-top">
                   {formatRupiah(baseAmount).replace('Rp', '').trim()}

@@ -14,7 +14,7 @@ export interface Aircraft {
   tenant_id?: number;
   asset_id?: number;
   capacity?: number;
-  foto?: string;
+  foto?: string | null;
   custom_type_name?: string;
   custom_type_area?: string;
   assets?: {

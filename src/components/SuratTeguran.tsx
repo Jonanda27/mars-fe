@@ -229,7 +229,7 @@ export const SuratTeguran = forwardRef<HTMLDivElement, SuratTeguranProps>(
 
           {/* Uraian Keterlambatan H+7 */}
           <p className="m-0 indent-8">
-            Menindaklanjuti SKRD Nomor <strong>{d.skrd_number}</strong> ({tglSkrdFormatted}) dan Surat Pemberitahuan Nomor <strong>{d.pemberitahuan_ref_number}</strong> ({tglPemberitahuanFormatted}), disampaikan bahwa batas waktu pembayaran retribusi pada tanggal <strong>{tglJatuhTempoFormatted}</strong> telah terlampaui selama <strong>{d.overdue_days} (tujuh) hari kalender</strong>, dan sampai saat ini Saudara <strong>belum melunasi</strong> retribusi terutang sebagai berikut:
+            Menindaklanjuti SKRD Nomor <strong>{d.skrd_number}</strong> ({tglSkrdFormatted}) dan Surat Pemberitahuan Nomor <strong>{d.pemberitahuan_ref_number}</strong> ({tglPemberitahuanFormatted}), disampaikan bahwa batas waktu pembayaran retribusi pada tanggal <strong>{tglJatuhTempoFormatted}</strong> telah terlampaui selama <strong>{d.overdue_days} hari kalender</strong>, dan sampai saat ini Saudara <strong>belum melunasi</strong> retribusi terutang sebagai berikut:
           </p>
 
           {/* ======================================================== */}

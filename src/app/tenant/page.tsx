@@ -23,6 +23,7 @@ import { RecentApplicationsTable } from './components/dashboard/RecentApplicatio
 import { TenantSidebarCards } from './components/dashboard/TenantSidebarCards';
 import { FileText, Calendar } from 'lucide-react';
 import RupiahIcon from '@/components/icons/RupiahIcon';
+import toast from 'react-hot-toast';
 
 export default function TenantDashboard() {
   const { user, syncUser } = useAuthStore();
@@ -41,6 +42,13 @@ export default function TenantDashboard() {
       setIsLoading(true);
       await syncUser();
 
+      const isUmumTenant = (useAuthStore.getState().user?.jenis_tenant || '').toLowerCase() === 'umum';
+      let failedCount = 0;
+      const trackFail = () => {
+        failedCount += 1;
+        return [];
+      };
+
       const [
         appsData, 
         contractsData, 
@@ -49,13 +57,17 @@ export default function TenantDashboard() {
         schedulesData,
         warningsData
       ] = await Promise.all([
-        rentalService.getTenantApplications().catch(() => []),
-        contractService.getTenantContracts().catch(() => []),
-        aircraftService.getTenantAircrafts().catch(() => []),
-        invoiceService.getTenantInvoices().catch(() => []),
-        flightScheduleService.getTenantSchedules().catch(() => []),
-        warningService.getTenantWarnings().catch(() => [])
+        rentalService.getTenantApplications().catch(trackFail),
+        contractService.getTenantContracts().catch(trackFail),
+        isUmumTenant ? Promise.resolve([]) : aircraftService.getTenantAircrafts().catch(trackFail),
+        invoiceService.getTenantInvoices().catch(trackFail),
+        isUmumTenant ? Promise.resolve([]) : flightScheduleService.getTenantSchedules().catch(trackFail),
+        warningService.getTenantWarnings().catch(trackFail)
       ]);
+
+      if (failedCount > 0) {
+        toast.error('Sebagian data dashboard gagal dimuat. Silakan muat ulang halaman.');
+      }
 
       setApplications(appsData || []);
       setContracts(contractsData || []);
@@ -80,7 +92,7 @@ export default function TenantDashboard() {
   }, [applications]);
 
   const activeContracts = useMemo(() => {
-    return contracts.filter(c => ['Aktif', 'Active'].includes(c.status || ''));
+    return contracts.filter(c => ['Aktif', 'Active', 'Expiring', 'Signed'].includes(c.status || ''));
   }, [contracts]);
 
   const unpaidInvoices = useMemo(() => {
@@ -101,7 +113,7 @@ export default function TenantDashboard() {
 
   const expiringContracts = useMemo(() => {
     return contracts.filter(c => {
-      if (!['Aktif', 'Active'].includes(c.status || '') || !c.end_date) return false;
+      if (!['Aktif', 'Active', 'Expiring', 'Signed'].includes(c.status || '') || !c.end_date) return false;
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       const end = new Date(c.end_date);
@@ -131,6 +143,7 @@ export default function TenantDashboard() {
         {/* Alert Banners */}
       <TenantAlertBanners
         userStatusVerifikasi={user.status_verifikasi}
+        userJenisTenant={user.jenis_tenant}
         activeWarnings={activeWarnings}
         expiringContracts={expiringContracts}
       />

@@ -60,8 +60,8 @@ export const TenantInvoiceCard: React.FC<TenantInvoiceCardProps> = ({
   const today = dayjs();
   const overdueDays = dueDate ? Math.max(0, today.diff(dueDate, 'day')) : 0;
 
-  // Hitung jumlah bulan kalender keterlambatan (1% per bulan kalender)
-  const monthsOverdue = overdueDays > 0 ? Math.max(1, Math.min(24, Math.ceil(overdueDays / 30))) : 0;
+  // Hitung jumlah bulan kalender keterlambatan (sanksi 1% per bulan baru berlaku mulai H+14 sesuai cron BE)
+  const monthsOverdue = overdueDays >= 14 ? Math.max(1, Math.min(24, Math.ceil(overdueDays / 30))) : 0;
   const penaltyRatePercent = monthsOverdue * 1;
 
   const baseAmount = Number(invoice.amount || 0);
@@ -331,14 +331,18 @@ export const TenantInvoiceCard: React.FC<TenantInvoiceCardProps> = ({
                 </div>
               ) : (
                 <div>
-                  {Array.isArray(invoice.details) && invoice.details.length > 0 ? (
+                  {(() => {
+                    const detailItems = Array.isArray(invoice.details)
+                      ? invoice.details
+                      : (Array.isArray(invoice.details?.items) ? invoice.details.items : []);
+                    return detailItems.length > 0 ? (
                     <div className="space-y-1.5">
                       <div className="font-bold text-slate-900 text-xs">
-                        {invoice.details.length} Armada Menginap
+                        {detailItems.length} Armada Menginap
                       </div>
                       
                       <div className="text-[11px] space-y-1.5 max-h-40 overflow-y-auto pr-1">
-                        {invoice.details.map((d: any, i: number) => (
+                        {detailItems.map((d: any, i: number) => (
                           <div key={i} className="bg-white p-2 border border-slate-200">
                             <div className="font-bold text-slate-800 font-mono text-[11px] flex justify-between">
                               <span>{d.registration_number}</span>
@@ -367,7 +371,8 @@ export const TenantInvoiceCard: React.FC<TenantInvoiceCardProps> = ({
                         </div>
                       )}
                     </div>
-                  )}
+                  );
+                  })()}
                 </div>
               )}
             </div>
