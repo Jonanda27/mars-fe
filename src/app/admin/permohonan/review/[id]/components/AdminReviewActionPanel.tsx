@@ -86,7 +86,12 @@ export const AdminReviewActionPanel: React.FC<AdminReviewActionPanelProps> = ({
   const assetKategori = (app.assets?.kategori || '').toLowerCase();
   const assetNama = (app.assets?.nama_aset || '').toLowerCase();
 
-  const isHangar = Boolean(
+  const isExplicitRuangan = Boolean(
+    appType.includes('ruang') ||
+    (assetJenis.includes('ruang') && !appType.includes('hanggar') && !appType.includes('apron'))
+  );
+
+  const isHangar = !isExplicitRuangan && Boolean(
     appType.includes('hanggar') ||
     assetJenis.includes('hanggar') ||
     assetKategori.includes('hanggar') ||
@@ -96,7 +101,7 @@ export const AdminReviewActionPanel: React.FC<AdminReviewActionPanelProps> = ({
     app.contracts?.contract_type === 'Payung'
   );
 
-  const isApron = Boolean(
+  const isApron = !isExplicitRuangan && Boolean(
     appType.includes('apron') ||
     assetJenis.includes('apron') ||
     assetKategori.includes('apron') ||
@@ -105,7 +110,7 @@ export const AdminReviewActionPanel: React.FC<AdminReviewActionPanelProps> = ({
     specStr.includes('trf-apron')
   );
 
-  const isRuangan = !isHangar && !isApron && !isMini;
+  const isRuangan = isExplicitRuangan || (!isHangar && !isApron && !isMini);
 
   const isGlobalRole = ['superadmin', 'kepala dinas', 'sekretaris', 'kepala_bidang', 'kasi_hanggar', 'dinas'].includes(effectiveRole);
   
@@ -162,7 +167,7 @@ export const AdminReviewActionPanel: React.FC<AdminReviewActionPanelProps> = ({
       const aId = seg.asset_id ? String(seg.asset_id) : '';
       if (!aId || hybridCapacities[aId]) return;
       assetService
-        .getAssetCapacity(Number(aId))
+        .getAssetCapacity(Number(aId), app.id)
         .then((cap) => {
           setHybridCapacities((prev) => ({
             ...prev,

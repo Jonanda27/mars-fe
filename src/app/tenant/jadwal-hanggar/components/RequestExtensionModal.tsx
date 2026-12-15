@@ -232,7 +232,7 @@ export const RequestExtensionModal: React.FC<RequestExtensionModalProps> = ({
                   2. Apabila hanggar saat ini telah penuh pada tanggal perpanjangan, Admin dapat mengalokasikan penempatan pesawat ke <strong>hanggar lain</strong> atau ke <strong>apron</strong>.
                 </p>
                 <p>
-                  3. Tarif untuk masa perpanjangan akan disesuaikan secara <strong>prorata</strong> berdasarkan penempatan aset saat realisasi checkout (Block-Out) pesawat.
+                  3. Setelah disetujui, sistem akan menerbitkan e-SKRD penyesuaian masa perpanjangan sesuai alokasi aset yang ditetapkan (dan disinkronkan dengan realisasi di lapangan).
                 </p>
               </div>
             ) : (

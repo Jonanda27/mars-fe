@@ -31,6 +31,10 @@ export const UploadSTSModal: React.FC<UploadSTSModalProps> = ({
   setPaymentMethod,
   receiptFile,
   setReceiptFile,
+  paymentAmount,
+  setPaymentAmount,
+  paymentNotes,
+  setPaymentNotes,
   isPaying,
   onClose,
   onSubmit,
@@ -85,6 +89,17 @@ export const UploadSTSModal: React.FC<UploadSTSModalProps> = ({
 
   const handleFormSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault();
+    if (setPaymentAmount) {
+      const parsedAmount = Number(paymentAmount);
+      if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+        toast.error('Nominal setoran harus lebih dari Rp 0.');
+        return;
+      }
+      if (parsedAmount > remainingDue) {
+        toast.error(`Nominal setoran tidak boleh melebihi sisa wajib setor (${formatRupiah(remainingDue)}).`);
+        return;
+      }
+    }
     if (!receiptFile) {
       toast.error('Silakan upload file bukti transfer/pembayaran terlebih dahulu!');
       fileInputRef.current?.click();
@@ -229,6 +244,46 @@ export const UploadSTSModal: React.FC<UploadSTSModalProps> = ({
                 <option value="Setoran Tunai di Loket">Setoran Tunai di Loket Kasda / Bendahara Penerima</option>
               </select>
             </div>
+
+            {setPaymentAmount && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label htmlFor="paymentAmountInput" className="block font-bold text-slate-700 mb-1">
+                    Nominal Disetor (Rp) <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    id="paymentAmountInput"
+                    type="number"
+                    min={1}
+                    max={remainingDue > 0 ? remainingDue : undefined}
+                    step={1}
+                    value={paymentAmount ?? ''}
+                    onChange={(e) => setPaymentAmount(e.target.value)}
+                    placeholder={String(remainingDue)}
+                    className="w-full border border-slate-300 p-2 text-xs font-mono font-bold text-slate-800 focus:border-[#3c8dbc] focus:ring-1 focus:ring-[#3c8dbc] outline-none bg-white rounded-none"
+                    required
+                  />
+                  <span className="text-[10px] text-slate-500 mt-0.5 block">
+                    Maksimal: {formatRupiah(remainingDue)} (bisa cicilan/parsial).
+                  </span>
+                </div>
+                {setPaymentNotes && (
+                  <div>
+                    <label htmlFor="paymentNotesInput" className="block font-bold text-slate-700 mb-1">
+                      Catatan Pembayaran (Opsional)
+                    </label>
+                    <input
+                      id="paymentNotesInput"
+                      type="text"
+                      value={paymentNotes ?? ''}
+                      onChange={(e) => setPaymentNotes(e.target.value)}
+                      placeholder="Contoh: Pelunasan tahap 1 / Bank Papua"
+                      className="w-full border border-slate-300 p-2 text-xs text-slate-800 focus:border-[#3c8dbc] focus:ring-1 focus:ring-[#3c8dbc] outline-none bg-white rounded-none"
+                    />
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Drag & Drop Upload Bukti Bayar */}
             <div>

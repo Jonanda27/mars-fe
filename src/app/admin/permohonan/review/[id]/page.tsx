@@ -67,7 +67,7 @@ export default function ReviewPermohonanPage() {
   const fetchCapacity = async (idStr: string) => {
     setFetchingCapacity(true);
     try {
-      const capacity = await assetService.getAssetCapacity(Number.parseInt(idStr, 10));
+      const capacity = await assetService.getAssetCapacity(Number.parseInt(idStr, 10), Number.parseInt(id, 10));
       setAssetCapacity(capacity);
     } catch (err) {
       console.error(err);
@@ -168,7 +168,12 @@ export default function ReviewPermohonanPage() {
         : JSON.stringify(app.specific_needs).toLowerCase();
     }
 
-    const isHangar = Boolean(
+    const isExplicitRuangan = Boolean(
+      appType.includes('ruang') ||
+      (assetJenis.includes('ruang') && !appType.includes('hanggar') && !appType.includes('apron'))
+    );
+
+    const isHangar = !isExplicitRuangan && Boolean(
       appType.includes('hanggar') ||
       assetJenis.includes('hanggar') ||
       assetKategori.includes('hanggar') ||
@@ -178,7 +183,7 @@ export default function ReviewPermohonanPage() {
       app?.contracts?.contract_type === 'Payung'
     );
 
-    const isApron = Boolean(
+    const isApron = !isExplicitRuangan && Boolean(
       appType.includes('apron') ||
       assetJenis.includes('apron') ||
       assetKategori.includes('apron') ||

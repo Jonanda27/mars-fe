@@ -65,13 +65,24 @@ export default function DataPesawatPage() {
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setFormData(prev => ({ ...prev, fotoPreview: reader.result as string }));
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+    const allowed = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
+    const validExt = /\.(png|jpe?g|webp)$/i.test(file.name);
+    if (!allowed.includes(file.type) && !validExt) {
+      toast.error('Foto armada harus berformat JPG atau PNG.');
+      e.target.value = '';
+      return;
     }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Ukuran foto maksimal 5 MB.');
+      e.target.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setFormData(prev => ({ ...prev, fotoPreview: reader.result as string }));
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -96,7 +107,7 @@ const buildAircraftPayload = (formData: {
     custom_type_area: isCustom ? formData.customLuas : undefined,
     mtow: Number(formData.mtow),
     capacity: Number(formData.kapasitasPenumpang),
-    foto: formData.fotoPreview || undefined
+    foto: formData.fotoPreview ? formData.fotoPreview : null
   };
 };
 
@@ -192,7 +203,13 @@ const buildAircraftPayload = (formData: {
     if (selectedCategory === 'hangar') {
       matchesCategory = !!item.asset_id;
     } else if (selectedCategory !== 'all') {
-      matchesCategory = !item.asset_id && item.status === selectedCategory;
+      const itemStatusLower = (item.status || '').toLowerCase();
+      const catLower = selectedCategory.toLowerCase();
+      if (catLower === 'aktif') {
+        matchesCategory = !item.asset_id && ['aktif', 'active'].includes(itemStatusLower);
+      } else {
+        matchesCategory = !item.asset_id && itemStatusLower === catLower;
+      }
     }
     
     return matchesSearch && matchesCategory;

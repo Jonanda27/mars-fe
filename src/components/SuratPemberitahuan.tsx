@@ -219,7 +219,7 @@ export const SuratPemberitahuan = forwardRef<HTMLDivElement, SuratPemberitahuanP
 
           {/* Pernyataan Inti H-7 */}
           <p className="m-0 indent-8">
-            Sehubungan dengan kewajiban retribusi daerah yang telah ditetapkan, bersama ini kami beritahukan bahwa <strong>Surat Ketetapan Retribusi Daerah (SKRD)</strong> atas pemanfaatan aset/layanan penerbangan Saudara akan jatuh tempo dalam jangka waktu <strong>{d.days_remaining} (tujuh) hari kalender</strong> mendatang, dengan rincian ketetapan sebagai berikut:
+            Sehubungan dengan kewajiban retribusi daerah yang telah ditetapkan, bersama ini kami beritahukan bahwa <strong>Surat Ketetapan Retribusi Daerah (SKRD)</strong> atas pemanfaatan aset/layanan penerbangan Saudara akan jatuh tempo dalam jangka waktu <strong>{d.days_remaining} hari kalender</strong> mendatang, dengan rincian ketetapan sebagai berikut:
           </p>
 
           {/* ======================================================== */}

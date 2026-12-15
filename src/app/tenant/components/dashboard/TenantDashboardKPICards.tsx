@@ -47,7 +47,7 @@ export const TenantDashboardKPICards: React.FC<TenantDashboardKPICardsProps> = (
             {activeApps.length} Berkas
           </span>
           <span className="text-[9.5px] sm:text-[11px] text-[#3c8dbc] font-bold mt-0.5 truncate">
-            {allApplications.length} Pengajuan &bull; {allApplications.filter(a => a.status === 'Approved' || a.status === 'Selesai').length} Sah
+            {allApplications.length} Pengajuan &bull; {allApplications.filter(a => ['Approved', 'Selesai', 'Aktif', 'Active', 'Disetujui', 'Signed'].includes(a.status)).length} Sah
           </span>
         </div>
       </div>

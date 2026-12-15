@@ -74,7 +74,7 @@ export const ApplicationStepRouter: React.FC<ApplicationStepRouterProps> = ({
       {isWaitingKadis && <Step1WaitingLetter app={app} onSuccess={onFetchData} />}
 
       {/* Step 3: TTD Kontrak Payung & Menunggu Pengesahan Kadis (Hanggar Mitra Baru) */}
-      {isHangar && (isPayungStep || app.status === 'Menunggu TTD Kontrak Payung' || app.status === 'Menunggu Pengesahan Kadis') && (
+      {isHangar && (isPayungStep || ['Menunggu TTD Kontrak Payung', 'Menunggu Pengesahan Kadis', 'Perlu Revisi', 'Revisi'].includes(app.status || '')) && (
         <StepPayungSigning app={app} onSuccess={onFetchData} />
       )}
 
@@ -115,7 +115,7 @@ export const ApplicationStepRouter: React.FC<ApplicationStepRouterProps> = ({
       )}
 
       {/* Step 5 (Sewa Ruangan) / Draft Kontrak: Penandatanganan Kontrak Sewa (Surat PKS) */}
-      {(app.status === 'Draft Kontrak' || app.status === 'Disetujui') && (
+      {(app.status === 'Draft Kontrak' || app.status === 'Disetujui' || (!isHangar && (app.status === 'Perlu Revisi' || app.status === 'Revisi'))) && (
         <Step3DraftSigning app={app} onSuccess={onFetchData} />
       )}
 
@@ -131,11 +131,12 @@ export const ApplicationStepRouter: React.FC<ApplicationStepRouterProps> = ({
 
       {/* Fallback / Status Lainnya (e.g. Ditolak) */}
       {!isWaitingKadis && 
-        !(isHangar && (isPayungStep || app.status === 'Menunggu Pengesahan Kadis' || app.status === 'Menunggu TTD Kontrak Payung')) &&
+        !(isHangar && (isPayungStep || app.status === 'Menunggu Pengesahan Kadis' || app.status === 'Menunggu TTD Kontrak Payung' || app.status === 'Perlu Revisi' || app.status === 'Revisi')) &&
         app.status !== 'Surat Disetujui' && 
         app.status !== 'Menunggu Validasi Admin' && 
         app.status !== 'Draft Kontrak' && 
         app.status !== 'Disetujui' && 
+        !(!isHangar && (app.status === 'Perlu Revisi' || app.status === 'Revisi')) && 
         app.status !== 'Signed' && 
         app.status !== 'Aktif' && (
           <FallbackStatusView app={app} />

@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { RentalApplication } from '@/types/rental';
 import { contractService } from '@/services/contractService';
+import { getErrorMessage } from '@/services/api';
 import { resolveUrl } from '@/utils/url';
 import SuratPKS from '@/components/SuratPKS';
 import { FileText, Loader2, CheckCircle2, ExternalLink, PenTool, Upload, AlertCircle, Download } from 'lucide-react';
@@ -30,7 +31,7 @@ export const Step3DraftSigning: React.FC<Step3DraftSigningProps> = ({ app, onSuc
         html2canvas: { scale: 2, useCORS: true },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' as const }
       };
-      html2pdf().set(opt).from(element).save();
+      await html2pdf().set(opt).from(element).save();
       toast.success('Draft Kontrak PKS berhasil diunduh');
     } catch (error) {
       console.error('Error generating PDF:', error);
@@ -46,6 +47,16 @@ export const Step3DraftSigning: React.FC<Step3DraftSigningProps> = ({ app, onSuc
       toast.error('Pilih file PDF yang sudah ditandatangani dan pastikan kontrak tersedia');
       return;
     }
+    const allowed = ['application/pdf', 'image/jpeg', 'image/png', 'image/jpg'];
+    const validExt = /\.(pdf|png|jpe?g)$/i.test(selectedPdf.name);
+    if (!allowed.includes(selectedPdf.type) && !validExt) {
+      toast.error('Format dokumen harus PDF, JPG, atau PNG.');
+      return;
+    }
+    if (selectedPdf.size > 10 * 1024 * 1024) {
+      toast.error('Ukuran file maksimal 10 MB.');
+      return;
+    }
     
     try {
       setUploadingPdf(true);
@@ -56,15 +67,17 @@ export const Step3DraftSigning: React.FC<Step3DraftSigningProps> = ({ app, onSuc
       toast.success('Dokumen kontrak yang sudah ditandatangani berhasil diunggah!');
       onSuccess();
     } catch (err: any) {
-      toast.error('Gagal mengunggah dokumen: ' + (err.message || 'Error'));
+      toast.error('Gagal mengunggah dokumen: ' + getErrorMessage(err));
     } finally {
       setUploadingPdf(false);
       setSelectedPdf(null);
     }
   };
 
-  if (app.contracts?.signed_document_url) {
-    /* === STATE: Sudah Upload — Menunggu Verifikasi Admin (Hero Banner konsisten dengan Step 2 & Step 4) === */
+  const needsRevision = ['Perlu Revisi', 'Revisi'].includes(app.contracts?.status || '') || ['Perlu Revisi', 'Revisi'].includes(app.status || '');
+
+  if (app.contracts?.signed_document_url && !needsRevision) {
+    /* === STATE: Sudah Upload — Menunggu Pengesahan Kadis === */
     return (
       <div className="bg-white border-t-[4px] border-[#3c8dbc] shadow-md rounded-lg mb-8 overflow-hidden">
         
@@ -165,7 +178,7 @@ export const Step3DraftSigning: React.FC<Step3DraftSigningProps> = ({ app, onSuc
                 <div className="border-2 border-dashed border-slate-300 bg-slate-50 rounded-lg px-6 py-8 flex flex-col items-center justify-center text-center hover:bg-slate-100 hover:border-blue-400 transition-all relative group cursor-pointer">
                   <input 
                     type="file" 
-                    accept="application/pdf"
+                    accept=".pdf,.png,.jpg,.jpeg"
                     onChange={(e) => setSelectedPdf(e.target.files ? e.target.files[0] : null)}
                     className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                     required
@@ -173,7 +186,7 @@ export const Step3DraftSigning: React.FC<Step3DraftSigningProps> = ({ app, onSuc
                   <div className="w-12 h-12 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
                     <FileText className="w-6 h-6" />
                   </div>
-                  <p className="text-[14px] font-bold text-slate-800 mb-1">Pilih File PDF PKS</p>
+                  <p className="text-[14px] font-bold text-slate-800 mb-1">Pilih File PKS (PDF / JPG / PNG)</p>
                   <p className="text-[12px] text-slate-500 mb-4">Pastikan file sudah ditandatangani dan dibubuhi materai yang berlaku.</p>
                   <div className="px-4 py-1.5 bg-blue-50 border border-blue-100 rounded-md text-[13px] font-semibold text-blue-700 shadow-sm pointer-events-none group-hover:bg-blue-100 transition-colors">
                     Cari File...

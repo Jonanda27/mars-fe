@@ -90,7 +90,14 @@ export const TenantSidebarCards: React.FC<TenantSidebarCardsProps> = ({
           <h3 className="text-[14px] text-[#333] font-bold flex items-center">
             <FileText className="w-4 h-4 mr-2 text-[#3c8dbc]" /> Kontrak &amp; PKS Aktif ({activeContracts.length})
           </h3>
-          <Link href={isUmum ? '/tenant/kontrak-sewa' : '/tenant/kontrak-payung'} className="text-xs font-bold text-[#3c8dbc] hover:underline">
+          <Link
+            href={
+              isUmum || (activeContracts[0] && !(activeContracts[0].contract_type || '').toLowerCase().includes('payung'))
+                ? '/tenant/kontrak-sewa'
+                : '/tenant/kontrak-payung'
+            }
+            className="text-xs font-bold text-[#3c8dbc] hover:underline"
+          >
             Detail &rarr;
           </Link>
         </div>
@@ -120,7 +127,7 @@ export const TenantSidebarCards: React.FC<TenantSidebarCardsProps> = ({
                   <div className="flex justify-between items-center text-[10px] text-slate-500 pt-1 border-t border-slate-200 mt-1">
                     <span>Berlaku s/d: {c.end_date ? dayjs(c.end_date).format('DD MMM YYYY') : '-'}</span>
                     <span className={`font-bold ${daysLeft <= 7 ? 'text-[#dd4b39]' : 'text-[#3c8dbc]'}`}>
-                      {daysLeft > 0 ? `Sisa ${daysLeft} Hari` : 'Aktif'}
+                      {daysLeft > 0 ? `Sisa ${daysLeft} Hari` : daysLeft === 0 ? 'Berakhir Hari Ini' : 'Kedaluwarsa'}
                     </span>
                   </div>
                 </div>

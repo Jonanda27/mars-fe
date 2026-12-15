@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { rentalService } from '@/services/rentalService';
+import { contractService } from '@/services/contractService';
 import { resolveUrl } from '@/utils/url';
 import { getErrorMessage } from '@/services/api';
 import { RentalApplication } from '@/types/rental';
@@ -59,7 +60,12 @@ export default function EksekutifPermohonanDetailPage() {
   const handleApproveContract = async () => {
     try {
       setProcessing(true);
-      await rentalService.approveKadis(Number(id));
+      const targetContractId = app?.contracts?.id ?? (app as any)?.contract_id;
+      if (targetContractId) {
+        await contractService.approveContractByKadis(targetContractId);
+      } else {
+        await rentalService.approveKadis(Number(id));
+      }
       toast.success('Kontrak PKS berhasil disahkan dan disetujui');
       fetchApplicationDetails();
     } catch (error: any) {

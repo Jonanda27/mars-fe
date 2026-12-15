@@ -15,7 +15,11 @@ interface SuratPKSProps {
 const SuratPKS = forwardRef<HTMLDivElement, SuratPKSProps>(({ contract }, ref) => {
   const { officials } = useOfficials();
   const upbuOfficial = officials?.kepala_upbu;
-  const adminSig = contract.admin_signature || upbuOfficial?.signature_url;
+  const isEndorsedByKadis = ['Aktif', 'Active', 'Expiring', 'Expired', 'Selesai', 'Terminated'].includes(contract.status || '');
+  const isRevisionNote = typeof contract.admin_signature === 'string' && contract.admin_signature.startsWith('Catatan Revisi:');
+  const adminSig = isEndorsedByKadis && !isRevisionNote
+    ? (contract.admin_signature || upbuOfficial?.signature_url)
+    : null;
   const tanggalHariIni = contract.created_at ? dayjs(contract.created_at).format('DD MMMM YYYY') : '-';
   
   return (
@@ -108,7 +112,15 @@ const SuratPKS = forwardRef<HTMLDivElement, SuratPKSProps>(({ contract }, ref) =
         <div style={{ textAlign: 'justify', marginBottom: '20px' }}>
           <h4 style={{ textAlign: 'center', marginBottom: '10px', fontWeight: 'bold' }}>PASAL 1</h4>
           <p>
-            Dalam kerjasama ini Pihak Pertama akan menyewakan aset berupa <strong>{contract.assets?.nama_aset} (Kode: {contract.assets?.kode_aset})</strong> seluas <strong>{contract.luas || contract.assets?.luas} m²</strong> kepada Pihak Kedua dengan tujuan untuk {contract.jenis_pemanfaatan || 'operasional penerbangan/bandara'}. Masa sewa berlaku selama periode yang dihitung mulai tanggal <strong>{contract.start_date ? dayjs(contract.start_date).format('DD MMMM YYYY') : '-'}</strong> sampai dengan tanggal <strong>{contract.end_date ? dayjs(contract.end_date).format('DD MMMM YYYY') : '-'}</strong>.
+            Dalam kerjasama ini Pihak Pertama akan menyewakan aset berupa{' '}
+            <strong>
+              {contract.contract_assets && contract.contract_assets.length > 1
+                ? contract.contract_assets
+                    .map((ca: any) => `${ca.assets?.nama_aset || 'Ruangan'} (${ca.assets?.kode_aset || '-'})`)
+                    .join(', ')
+                : `${contract.assets?.nama_aset || '-'} (Kode: ${contract.assets?.kode_aset || '-'})`}
+            </strong>{' '}
+            seluas <strong>{contract.luas || contract.assets?.luas} m²</strong> kepada Pihak Kedua dengan tujuan untuk {contract.jenis_pemanfaatan || 'operasional penerbangan/bandara'}. Masa sewa berlaku selama periode yang dihitung mulai tanggal <strong>{contract.start_date ? dayjs(contract.start_date).format('DD MMMM YYYY') : '-'}</strong> sampai dengan tanggal <strong>{contract.end_date ? dayjs(contract.end_date).format('DD MMMM YYYY') : '-'}</strong>.
           </p>
         </div>
 

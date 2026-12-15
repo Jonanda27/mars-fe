@@ -54,7 +54,7 @@ export const RecentInvoicesTable: React.FC<RecentInvoicesTableProps> = ({
             ) : (
               unpaidInvoices.slice(0, 5).map((inv, idx) => {
                 const totalAmount = Number(inv.amount || 0) + Number(inv.penalty_amount || 0);
-                const isOverdue = inv.status === 'Overdue' || (inv.due_date && dayjs().isAfter(dayjs(inv.due_date)));
+                const isOverdue = inv.status !== 'Pending Verification' && (inv.status === 'Overdue' || (inv.due_date && dayjs().isAfter(dayjs(inv.due_date), 'day')));
 
                 return (
                   <tr key={inv.id} className="hover:bg-slate-50 transition-colors">
@@ -121,7 +121,7 @@ export const RecentInvoicesTable: React.FC<RecentInvoicesTableProps> = ({
           <div className="p-3 space-y-2.5 bg-slate-50/50">
             {unpaidInvoices.slice(0, 5).map((inv) => {
               const totalAmount = Number(inv.amount || 0) + Number(inv.penalty_amount || 0);
-              const isOverdue = inv.status === 'Overdue' || (inv.due_date && dayjs().isAfter(dayjs(inv.due_date)));
+              const isOverdue = inv.status !== 'Pending Verification' && (inv.status === 'Overdue' || (inv.due_date && dayjs().isAfter(dayjs(inv.due_date), 'day')));
 
               return (
                 <div key={inv.id} className="bg-white p-3 rounded border border-slate-200 shadow-2xs space-y-2">

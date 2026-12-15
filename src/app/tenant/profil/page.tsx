@@ -107,13 +107,22 @@ export default function ProfilLegalitasPage() {
   };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, docType: string) => {
-    const file = e.target.files?.[0];
+    const inputEl = e.target;
+    const file = inputEl.files?.[0];
     if (!file || !user?.tenant_id) return;
+
+    const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/jpg'];
+    const hasValidExt = /\.(pdf|png|jpe?g)$/i.test(file.name);
+    if (!ALLOWED_TYPES.includes(file.type) && !hasValidExt) {
+      toast.error('Format dokumen harus PDF, JPG, atau PNG.');
+      inputEl.value = '';
+      return;
+    }
 
     const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
     if (file.size > MAX_FILE_SIZE) {
       toast.error('Ukuran file terlalu besar. Maksimal ukuran file adalah 5 MB.');
-      e.target.value = '';
+      inputEl.value = '';
       return;
     }
 
@@ -132,6 +141,7 @@ export default function ProfilLegalitasPage() {
     } catch (err: any) {
       toast.error('Gagal mengunggah dokumen: ' + getErrorMessage(err));
     } finally {
+      inputEl.value = '';
       setIsUploading(null);
     }
   };
@@ -163,7 +173,19 @@ export default function ProfilLegalitasPage() {
           <CompanyProfileCard
             tenantData={tenantData}
             userTenantIdStr={user?.tenant_id_str}
-            onOpenEditModal={() => setIsEditModalOpen(true)}
+            onOpenEditModal={() => {
+              if (tenantData) {
+                setEditForm({
+                  nib: tenantData.nib || '',
+                  npwp: tenantData.npwp || '',
+                  alamat: tenantData.alamat || '',
+                  pic: tenantData.pic || '',
+                  nomor_telepon: tenantData.nomor_telepon || '',
+                  email: tenantData.email || ''
+                });
+              }
+              setIsEditModalOpen(true);
+            }}
           />
           <ChangePasswordCard />
         </div>

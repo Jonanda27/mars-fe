@@ -210,8 +210,7 @@ const checkDinasArea = (pathname: string, isAdmin: boolean, user: UserData): Rou
 
 const checkTenantArea = (pathname: string, user: UserData): RouteAccessCheck => {
   const isTenant = isTenantRole(user.role);
-  const isSuperAdmin = isSuperAdminRole(user.role);
-  if (isTenant || isSuperAdmin) {
+  if (isTenant) {
     if (isTenant && (user.status_verifikasi === 'Pending' || user.status_verifikasi === 'Rejected') && pathname !== '/tenant/profil') {
       return {
         allowed: false,

@@ -28,8 +28,8 @@ export default function ChangePasswordCard() {
       setErrorMsg('Password lama wajib diisi.');
       return;
     }
-    if (newPassword.length < 6) {
-      setErrorMsg('Password baru minimal harus 6 karakter.');
+    if (newPassword.length < 8 || !/[a-zA-Z]/.test(newPassword) || !/\d/.test(newPassword)) {
+      setErrorMsg('Password baru minimal 8 karakter dan wajib mengandung huruf serta angka.');
       return;
     }
     if (newPassword === currentPassword) {
@@ -70,7 +70,7 @@ export default function ChangePasswordCard() {
           <KeyRound className="w-4 h-4 text-[#3c8dbc]" />
           <span>Keamanan Akun &mdash; Ubah Password</span>
         </h2>
-        <span className="text-[11px] text-slate-500 font-medium">Minimal 6 karakter</span>
+        <span className="text-[11px] text-slate-500 font-medium">Minimal 8 karakter (huruf &amp; angka)</span>
       </div>
 
       {errorMsg && (
@@ -123,11 +123,11 @@ export default function ChangePasswordCard() {
                 type={showNew ? 'text' : 'password'}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="Minimal 6 karakter"
+                placeholder="Minimal 8 karakter (huruf + angka)"
                 autoComplete="new-password"
                 className="w-full border border-slate-300 px-3 py-2 pr-9 text-sm text-slate-800 focus:outline-none focus:border-[#3c8dbc]"
                 required
-                minLength={6}
+                minLength={8}
               />
               <button
                 type="button"
@@ -153,7 +153,7 @@ export default function ChangePasswordCard() {
                 autoComplete="new-password"
                 className="w-full border border-slate-300 px-3 py-2 pr-9 text-sm text-slate-800 focus:outline-none focus:border-[#3c8dbc]"
                 required
-                minLength={6}
+                minLength={8}
               />
               <button
                 type="button"

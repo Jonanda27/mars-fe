@@ -11,7 +11,6 @@ import { formatRupiah } from '@/utils/formatCurrency';
 import SuratPKS from '@/components/SuratPKS';
 import SignaturePad from '@/components/SignaturePad';
 import StatusBadge from '@/components/StatusBadge';
-import html2pdf from 'html2pdf.js';
 import toast from 'react-hot-toast';
 
 export default function TenantKontrakDetailPage() {
@@ -52,12 +51,12 @@ export default function TenantKontrakDetailPage() {
       
       // Update contract with tenant signature and change status to Approved
       const payload = {
-        status: 'Waiting Payment',
+        status: 'Menunggu Pengesahan Kadis',
         tenant_signature: signatureDataUrl
       };
       
       await contractService.updateTenantContractStatus(contract.id as number, payload);
-      toast.success('Dokumen PKS berhasil ditandatangani! Silakan lunasi Tagihan SKRD untuk mengaktifkan kontrak.');
+      toast.success('Dokumen PKS berhasil ditandatangani! Menunggu pengesahan Kepala Dinas.');
       setShowSignaturePad(false);
       fetchContract(); // Reload data
     } catch (error) {
@@ -86,19 +85,21 @@ export default function TenantKontrakDetailPage() {
     }
   };
 
-  const handleDownloadPDF = () => {
+  const handleDownloadPDF = async () => {
     if (!pksRef.current || !contract) return;
     
+    const html2pdf = (await import('html2pdf.js')).default;
     const element = pksRef.current;
+    const safeNum = (contract.contract_number || String(contract.id || 'Dokumen')).replace(/[/\\:]/g, '_');
     const opt = {
       margin:       0,
-      filename:     `PKS_${contract.contract_number}.pdf`,
+      filename:     `PKS_${safeNum}.pdf`,
       image:        { type: 'jpeg' as const, quality: 0.98 },
       html2canvas:  { scale: 2, useCORS: true },
       jsPDF:        { unit: 'mm' as const, format: 'a4' as const, orientation: 'portrait' as const }
     };
 
-    html2pdf().set(opt).from(element).save();
+    await html2pdf().set(opt).from(element).save();
   };
 
   if (isLoading) {
@@ -155,7 +156,7 @@ export default function TenantKontrakDetailPage() {
           )}
 
           {/* Tenant TTE button - Available only in Review mode */}
-          {['review', 'menunggu ttd tenant', 'menunggu tanda tangan'].includes((contract.status || '').toLowerCase()) && (
+          {['review', 'menunggu ttd tenant', 'menunggu tanda tangan', 'draft', 'perlu revisi', 'revisi'].includes((contract.status || '').toLowerCase()) && (
             <button
               onClick={() => setShowSignaturePad(true)}
               className="bg-[#3c8dbc] hover:bg-[#367fa9] text-white px-4 py-2 rounded shadow-sm text-sm font-medium flex items-center"

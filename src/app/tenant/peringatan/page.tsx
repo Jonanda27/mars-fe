@@ -32,18 +32,24 @@ export default function TenantPeringatanPage() {
     if (!printRef.current || !selectedDoc) return;
     try {
       setIsDownloading(true);
-      const html2pdf = (await import('html2pdf.js')).default;
+      const html2canvas = (await import('html2canvas-pro')).default;
+      const { jsPDF } = await import('jspdf');
       const element = printRef.current;
-      const docType = (selectedDoc.type || '').replace(/\s+/g, '_');
-      const opt = {
-        margin: 0,
-        filename: `${docType}_${selectedDoc.warning_number?.replace(/\//g, '_')}.pdf`,
-        image: { type: 'jpeg' as const, quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', scrollY: 0, scrollX: 0 },
-        jsPDF: { unit: 'mm' as const, format: 'a4' as const, orientation: 'portrait' as const }
-      };
-
-      await html2pdf().set(opt).from(element).save();
+      const canvas = await html2canvas(element, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        scrollY: 0,
+        scrollX: 0,
+      });
+      const imgData = canvas.toDataURL('image/jpeg', 0.98);
+      const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+      pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+      const docType = (selectedDoc.type || 'Surat').replace(/\s+/g, '_');
+      const safeWarnNum = (selectedDoc.warning_number || 'Dokumen').replace(/[/\\:]/g, '_');
+      pdf.save(`${docType}_${safeWarnNum}.pdf`);
       toast.success('Dokumen PDF resmi berhasil diunduh!');
     } catch (err) {
       console.error(err);
@@ -65,7 +71,7 @@ export default function TenantPeringatanPage() {
       tanggal_surat: dayjs(warn.created_at || Date.now()).format('YYYY-MM-DD'),
       tenant_name: warn.tenants?.nama_perusahaan || 'Operator Armada / Wajib Retribusi',
       pic_name: warn.tenants?.pic || 'Pimpinan / Direktur Operasional',
-      phone_email: `${warn.tenants?.no_telepon || '(0901) 321778'} / ${warn.tenants?.email || 'operator@bandara.com'}`,
+      phone_email: `${warn.tenants?.nomor_telepon || warn.tenants?.no_telepon || '(0901) 321778'} / ${warn.tenants?.email || 'operator@bandara.com'}`,
       address: warn.tenants?.alamat || 'Kawasan Bandara Mozes Kilangin, Timika',
       npwdr: (warn.tenants as any)?.npwdr || warn.tenants?.npwp || '91.823.412.5-953.000',
       skrd_number: inv?.invoice_number || 'SKRD/2026/09/019',
@@ -97,7 +103,7 @@ export default function TenantPeringatanPage() {
       tanggal_surat: dayjs(warn.created_at || Date.now()).format('YYYY-MM-DD'),
       tenant_name: warn.tenants?.nama_perusahaan || 'Operator Armada / Wajib Retribusi',
       pic_name: warn.tenants?.pic || 'Pimpinan / Direktur Operasional',
-      phone_email: `${warn.tenants?.no_telepon || '(0901) 321778'} / ${warn.tenants?.email || 'operator@bandara.com'}`,
+      phone_email: `${warn.tenants?.nomor_telepon || warn.tenants?.no_telepon || '(0901) 321778'} / ${warn.tenants?.email || 'operator@bandara.com'}`,
       address: warn.tenants?.alamat || 'Kawasan Bandara Mozes Kilangin, Timika',
       npwdr: (warn.tenants as any)?.npwdr || warn.tenants?.npwp || '91.823.412.5-953.000',
       skrd_number: inv?.invoice_number || 'SKRD/2026/09/019',
@@ -124,20 +130,22 @@ export default function TenantPeringatanPage() {
   const getStrdData = (warn: any): StrdData => {
     const inv = warn.invoices;
     const amount = Number(inv?.amount) || 0;
-    const sanksiDenda = Math.round(amount * 0.01);
+    const paidAmount = Number(inv?.paid_amount || 0);
+    const sanksiDenda = inv?.penalty_amount != null ? Number(inv.penalty_amount) : Math.round(Math.max(0, amount - paidAmount) * 0.01);
+    const remainingPrincipal = Math.max(0, amount - paidAmount);
     return {
       strd_number: warn.warning_number || 'STRD/2026/10/001',
       retribution_type: inv?.invoice_type || 'Pemanfaatan Barang Milik Daerah (Hanggar & Apron)',
       tenant_name: warn.tenants?.nama_perusahaan || 'PT Wajib Retribusi',
-      phone_fax_email: `${warn.tenants?.no_telepon || '(0901) 321778'} / ${warn.tenants?.email || 'operator@bandara.com'}`,
+      phone_fax_email: `${warn.tenants?.nomor_telepon || warn.tenants?.no_telepon || '(0901) 321778'} / ${warn.tenants?.email || 'operator@bandara.com'}`,
       address: warn.tenants?.alamat || 'Bandara Mozes Kilangin, Timika',
       npwdr: (warn.tenants as any)?.npwdr || warn.tenants?.npwp || '91.823.412.5-953.000',
       items: [
         { 
           year: new Date().getFullYear().toString(), 
-          retribusi_terhutang: amount, 
+          retribusi_terhutang: remainingPrincipal, 
           sanksi_denda: sanksiDenda, 
-          jumlah_terhutang: amount + sanksiDenda 
+          jumlah_terhutang: remainingPrincipal + sanksiDenda 
         },
         { year: (new Date().getFullYear() - 1).toString(), retribusi_terhutang: 0, sanksi_denda: 0, jumlah_terhutang: 0 },
         { year: (new Date().getFullYear() - 2).toString(), retribusi_terhutang: 0, sanksi_denda: 0, jumlah_terhutang: 0 },
@@ -149,7 +157,18 @@ export default function TenantPeringatanPage() {
       official_title: OFFICIAL_DISHUB_SIGNATORIES.kepalaDinas.jabatan,
       official_name: OFFICIAL_DISHUB_SIGNATORIES.kepalaDinas.nama,
       official_nip: OFFICIAL_DISHUB_SIGNATORIES.kepalaDinas.nip,
-      bank_name: OFFICIAL_BANK_ACCOUNT.bankName
+      bank_name: OFFICIAL_BANK_ACCOUNT.bankName,
+      payments: (inv?.invoice_payments || [])
+        .filter((p: any) => p.status === 'Verified')
+        .map((p: any) => ({
+          id: p.id,
+          amount: Number(p.amount || 0),
+          payment_method: p.payment_method,
+          payment_date: p.verified_at || p.created_at,
+          notes: p.notes
+        })),
+      total_paid: paidAmount,
+      remaining_balance: remainingPrincipal + sanksiDenda
     };
   };
 
@@ -210,7 +229,13 @@ export default function TenantPeringatanPage() {
                           </Link>
                         </div>
                         <div className="text-xs text-slate-900 font-bold font-mono">{formatRupiah(Number(warn.invoices.amount))}</div>
-                        {diffDays > 0 ? (
+                        {(['Lunas', 'Resolved', 'Selesai'].includes(warn.status) || ['Paid', 'Lunas'].includes(warn.invoices?.status)) ? (
+                          <div className="mt-1">
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+                              Lunas / Selesai
+                            </span>
+                          </div>
+                        ) : diffDays > 0 ? (
                           <div className="mt-1 flex items-center gap-1.5 flex-wrap">
                             <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-red-50 text-red-700 border border-red-200 text-[10px] font-bold">
                               <Clock className="w-2.5 h-2.5 text-red-600" />
@@ -262,9 +287,9 @@ export default function TenantPeringatanPage() {
   };
 
   return (
-    <div className="p-4 bg-[#ecf0f5] min-h-full space-y-4 font-sans">
+    <div className="p-4 bg-[#ecf0f5] min-h-full space-y-4 font-sans print:p-0 print:bg-white">
       {/* Header Halaman */}
-      <header className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-2">
+      <header className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-2 print:hidden">
         <div>
           <h1 className="text-[24px] font-normal text-[#333] flex items-baseline">
             Surat Pemberitahuan &amp; Teguran Retribusi{' '}
@@ -276,8 +301,8 @@ export default function TenantPeringatanPage() {
         </div>
       </header>
 
-      {tenantWarnings.length > 0 && (
-        <div className="p-4 bg-amber-50 border-l-4 border-amber-500 text-amber-900 shadow-xs flex items-start">
+      {tenantWarnings.some(w => !['Lunas', 'Resolved', 'Selesai'].includes(w.status) && !['Paid', 'Lunas'].includes(w.invoices?.status || '')) && (
+        <div className="p-4 bg-amber-50 border-l-4 border-amber-500 text-amber-900 shadow-xs flex items-start print:hidden">
           <AlertTriangle className="w-5 h-5 mr-3 flex-shrink-0 mt-0.5 text-amber-600" />
           <div className="text-xs">
             <h4 className="font-bold text-sm">Pemberitahuan Kewajiban Pembayaran</h4>
@@ -288,7 +313,7 @@ export default function TenantPeringatanPage() {
         </div>
       )}
 
-      <div className="bg-white border-t-[3px] border-[#3c8dbc] shadow-sm">
+      <div className="bg-white border-t-[3px] border-[#3c8dbc] shadow-sm print:hidden">
         <div className="p-3 border-b border-[#f4f4f4] bg-slate-50 flex justify-between items-center">
           <h3 className="text-[15px] text-[#444] font-bold flex items-center">
             <FileText className="w-4 h-4 mr-2 text-[#3c8dbc]" /> Kotak Masuk Surat Penagihan Dinas
@@ -346,8 +371,8 @@ export default function TenantPeringatanPage() {
               </div>
             </div>
 
-            <div className="p-3 sm:p-6 overflow-y-auto flex justify-center bg-slate-300/80 print:p-0 print:bg-white">
-              <div className="bg-white shadow-xl print:shadow-none">
+            <div className="p-3 sm:p-6 overflow-auto flex justify-start sm:justify-center bg-slate-300/80 print:p-0 print:bg-white print:overflow-visible">
+              <div className="bg-white shadow-xl print:shadow-none min-w-fit">
                 {(() => {
                   const t = (selectedDoc.type || '').toLowerCase();
                   if (t.includes('pemberitahuan') || t === 'sp 1') {

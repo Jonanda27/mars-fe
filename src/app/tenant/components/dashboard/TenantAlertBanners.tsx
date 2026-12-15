@@ -7,15 +7,18 @@ import dayjs from 'dayjs';
 
 interface TenantAlertBannersProps {
   readonly userStatusVerifikasi?: string | null;
+  readonly userJenisTenant?: string | null;
   readonly activeWarnings: Warning[];
   readonly expiringContracts: Contract[];
 }
 
 export const TenantAlertBanners: React.FC<TenantAlertBannersProps> = ({
   userStatusVerifikasi,
+  userJenisTenant,
   activeWarnings,
   expiringContracts,
 }) => {
+  const isUmum = (userJenisTenant || '').toLowerCase() === 'umum';
   return (
     <>
       {/* 1. Alert: Akun Belum Diverifikasi */}
@@ -26,7 +29,7 @@ export const TenantAlertBanners: React.FC<TenantAlertBannersProps> = ({
             <div>
               <h4 className="font-bold text-sm">Akun Dalam Peninjauan / Belum Terverifikasi (Status: {userStatusVerifikasi || 'Pending'})</h4>
               <p className="text-xs text-amber-800 mt-0.5 leading-relaxed">
-                Lengkapi berkas legalitas perusahaan Anda (NIB, NPWP, Akta, SIUAU/AOC) agar dapat mengajukan permohonan sewa aset, booking slot hanggar, dan penerbitan PKS resmi.
+                Lengkapi berkas legalitas perusahaan Anda ({isUmum ? 'NIB, NPWP, Akta' : 'NIB, NPWP, Akta, SIUAU/AOC'}) agar dapat mengajukan permohonan sewa aset{isUmum ? '' : ', booking slot hanggar,'} dan penerbitan PKS resmi.
               </p>
             </div>
           </div>

@@ -33,7 +33,16 @@ export const AircraftGridView: React.FC<AircraftGridViewProps> = ({
                   <MapPin className="w-3 h-3 mr-1" /> Ditempatkan di {item.assets?.nama_aset || 'Hangar'}
                 </span>
               ) : (
-                <StatusBadge status={item.status === 'aktif' ? 'Aktif' : 'Maintenance'} />
+                <StatusBadge
+                  status={
+                    ['aktif', 'active'].includes((item.status || '').toLowerCase())
+                      ? 'Aktif'
+                      : (item.status || '').toLowerCase() === 'in use'
+                        ? 'Aktif'
+                        : 'Maintenance'
+                  }
+                  label={(item.status || '').toLowerCase() === 'in use' ? 'Sedang Digunakan' : undefined}
+                />
               )}
             </div>
             <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 to-transparent p-3 text-white">

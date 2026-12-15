@@ -10,6 +10,7 @@ import { LocationSegment } from '../step2/types';
 import toast from 'react-hot-toast';
 import dayjs from 'dayjs';
 import { safeJsonParse } from '@/utils/safeFormat';
+import { getErrorMessage } from '@/services/api';
 
 const filterAssetsByType = (assets: any[], appType: string, currentAssetId?: number | null) => {
   const typeStr = (appType || '').toLowerCase();
@@ -23,8 +24,12 @@ const filterAssetsByType = (assets: any[], appType: string, currentAssetId?: num
     }
     if (typeStr.includes('hanggar')) return ja.includes('hanggar');
     if (typeStr.includes('apron')) return ja.includes('apron');
-    if (typeStr.includes('ruangan')) {
-      return ja.includes('kantor') || ja.includes('office') || ja.includes('ruangan') || ja.includes('gudang');
+    if (typeStr.includes('ruangan') || typeStr.includes('ruang')) {
+      return !ja.includes('hanggar') && !ja.includes('apron') && (
+        ja.includes('kantor') || ja.includes('office') || ja.includes('ruang') ||
+        ja.includes('gudang') || ja.includes('konter') || ja.includes('kargo') ||
+        ja.includes('lahan') || ja.includes('terminal') || ja.includes('komersial')
+      );
     }
     return true;
   });
@@ -241,10 +246,15 @@ export function useApplicationDetailState(id: string) {
         }
       }
 
+      const initAssetIds = Array.isArray((appData as any).rental_application_assets) && (appData as any).rental_application_assets.length > 0
+        ? (appData as any).rental_application_assets.map((r: any) => String(r.asset_id)).filter(Boolean)
+        : (initAssetId ? [initAssetId] : []);
+
       setFormData(prev => ({
         ...prev,
         application_type: appData.application_type || 'Sewa Hanggar',
         asset_id: initAssetId,
+        asset_ids: initAssetIds,
         start_date: initStartDate,
         end_date: initEndDate,
       }));
@@ -447,7 +457,7 @@ export function useApplicationDetailState(id: string) {
       toast.success('Detail sewa berhasil disimpan! Menunggu validasi admin.');
       fetchData();
     } catch (err: any) {
-      toast.error(err.message || 'Gagal menyimpan detail sewa');
+      toast.error(getErrorMessage(err) || 'Gagal menyimpan detail sewa');
     } finally {
       setSaving(false);
     }

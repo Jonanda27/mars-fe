@@ -108,7 +108,7 @@ function BuatPermohonanForm() {
         jsPDF: { unit: 'mm' as const, format: 'a4' as const, orientation: 'portrait' as const }
       };
       
-      html2pdf().set(opt).from(element).save();
+      await html2pdf().set(opt).from(element).save();
       toast.success('Template berhasil diunduh. Silakan lengkapi, tandatangani, dan unggah kembali.');
     } catch (error) {
       console.error(error);
@@ -180,7 +180,8 @@ function BuatPermohonanForm() {
 
       {/* Stepper Component */}
       {(() => {
-        const isHangar = formData.application_type.toLowerCase().includes('hanggar');
+        const appTypeLower = formData.application_type.toLowerCase();
+        const isHangar = appTypeLower.includes('hanggar') || appTypeLower.includes('apron') || appTypeLower.includes('hybrid');
         return (
           <div className="mb-4 sm:mb-6" data-tour="tour-stepper">
             <Stepper 
@@ -219,7 +220,10 @@ function BuatPermohonanForm() {
                 <h4 className="font-semibold text-xs sm:text-[15px] mb-1">Alur Permohonan</h4>
                 <p className="text-xs sm:text-[14px] text-blue-800/80 leading-relaxed">
                   Pilih layanan yang Anda butuhkan, lalu unggah <strong>Surat Permohonan Resmi</strong> (ber-Kop Surat, ditandatangani, dan distempel).{' '}
-                  {formData.application_type.toLowerCase().includes('hanggar') ? (
+                  {(() => {
+                    const appTypeLower = formData.application_type.toLowerCase();
+                    return appTypeLower.includes('hanggar') || appTypeLower.includes('apron') || appTypeLower.includes('hybrid');
+                  })() ? (
                     requiresPayung
                       ? "Setelah mendapat persetujuan Kepala Dinas, draf Kontrak Payung (PKS Induk) otomatis diterbitkan untuk Anda tanda tangani sebelum memilih detail aset hanggar."
                       : "Setelah mendapat persetujuan Kepala Dinas, Anda dapat langsung memilih detail hanggar dan armada pesawat di bawah Kontrak Payung aktif Anda."
@@ -316,11 +320,23 @@ function BuatPermohonanForm() {
                       name="file-upload" 
                       type="file" 
                       className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" 
-                      accept=".pdf"
+                      accept=".pdf,.png,.jpg,.jpeg"
                       onChange={(e) => {
-                        if (e.target.files?.[0]) {
-                          setOfficialLetter(e.target.files[0]);
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const allowed = ['application/pdf', 'image/jpeg', 'image/png', 'image/jpg'];
+                        const validExt = /\.(pdf|png|jpe?g)$/i.test(file.name);
+                        if (!allowed.includes(file.type) && !validExt) {
+                          toast.error('Format file harus PDF, JPG, atau PNG.');
+                          e.target.value = '';
+                          return;
                         }
+                        if (file.size > 10 * 1024 * 1024) {
+                          toast.error('Ukuran file maksimal 10 MB.');
+                          e.target.value = '';
+                          return;
+                        }
+                        setOfficialLetter(file);
                       }}
                     />
                     <div className="space-y-2.5 sm:space-y-3 text-center pointer-events-none">
@@ -331,7 +347,7 @@ function BuatPermohonanForm() {
                         <p className="font-semibold text-blue-600">Pilih file dokumen</p>
                         <p className="mt-0.5 sm:mt-1">atau seret dan lepas ke sini</p>
                       </div>
-                      <p className="text-[11px] sm:text-[12px] text-slate-400 font-medium">Format PDF (Maks. 5MB)</p>
+                      <p className="text-[11px] sm:text-[12px] text-slate-400 font-medium">Format PDF, JPG, atau PNG (Maks. 10MB)</p>
                     </div>
                   </div>
                 ) : (

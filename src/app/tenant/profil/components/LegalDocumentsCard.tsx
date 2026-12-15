@@ -1,6 +1,7 @@
 import React from 'react';
-import { ShieldCheck, XCircle, AlertCircle, FileCheck, Upload, X } from 'lucide-react';
+import { ShieldCheck, XCircle, AlertCircle, FileCheck, Upload, X, Eye } from 'lucide-react';
 import StatusBadge from '@/components/StatusBadge';
+import { resolveUrl } from '@/utils/url';
 
 interface LegalDocumentsCardProps {
   tenantData: any;
@@ -16,6 +17,7 @@ interface LegalDocumentsCardProps {
 interface DocumentRowProps {
   title: string;
   docType: string;
+  fileUrl?: string | null;
   isUploaded: boolean;
   isUploading: boolean;
   isWarning?: boolean;
@@ -27,6 +29,7 @@ interface DocumentRowProps {
 const DocumentRow: React.FC<DocumentRowProps> = ({
   title,
   docType,
+  fileUrl,
   isUploaded,
   isUploading,
   isWarning = false,
@@ -57,8 +60,21 @@ const DocumentRow: React.FC<DocumentRowProps> = ({
         )}
         <h4 className="font-bold text-[#333] text-[15px]">{title}</h4>
       </div>
-      <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+      <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto justify-between sm:justify-end">
         <StatusBadge status={isUploaded ? 'Terunggah' : 'Belum Diunggah'} />
+
+        {isUploaded && fileUrl && (
+          <a
+            href={resolveUrl(fileUrl)}
+            target="_blank"
+            rel="noreferrer"
+            className="px-2.5 py-1.5 text-[12px] bg-blue-50 border border-blue-200 text-[#3c8dbc] hover:bg-blue-100 flex items-center gap-1 font-semibold transition-colors"
+            title="Lihat / Unduh Dokumen"
+          >
+            <Eye className="w-3.5 h-3.5" />
+            <span>Lihat</span>
+          </a>
+        )}
 
         <div className="relative">
           {/* Animated ping dot indicator on top-right corner when tutorial active */}
@@ -189,6 +205,7 @@ export const LegalDocumentsCard: React.FC<LegalDocumentsCardProps> = ({
           <DocumentRow
             title="Nomor Induk Berusaha (NIB)"
             docType="nib"
+            fileUrl={tenantData?.legalitas?.nib}
             isUploaded={getDocStatus('nib')}
             isUploading={isUploading === 'nib'}
             isTutorialTarget={isTutorialActive && tutorialDocType === 'nib'}
@@ -198,6 +215,7 @@ export const LegalDocumentsCard: React.FC<LegalDocumentsCardProps> = ({
           <DocumentRow
             title="Nomor Pokok Wajib Pajak (NPWP)"
             docType="npwp"
+            fileUrl={tenantData?.legalitas?.npwp}
             isUploaded={getDocStatus('npwp')}
             isUploading={isUploading === 'npwp'}
             isTutorialTarget={isTutorialActive && tutorialDocType === 'npwp'}
@@ -207,6 +225,7 @@ export const LegalDocumentsCard: React.FC<LegalDocumentsCardProps> = ({
           <DocumentRow
             title="Akta Pendirian Perusahaan"
             docType="akta"
+            fileUrl={tenantData?.legalitas?.akta}
             isUploaded={getDocStatus('akta')}
             isUploading={isUploading === 'akta'}
             isTutorialTarget={isTutorialActive && tutorialDocType === 'akta'}
@@ -217,6 +236,7 @@ export const LegalDocumentsCard: React.FC<LegalDocumentsCardProps> = ({
             <DocumentRow
               title="Air Operator Certificate (AOC) / Izin Usaha"
               docType="aoc"
+              fileUrl={tenantData?.legalitas?.aoc}
               isUploaded={getDocStatus('aoc')}
               isUploading={isUploading === 'aoc'}
               isWarning={true}

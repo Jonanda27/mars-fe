@@ -68,7 +68,7 @@ export default function DinasReviewPermohonanPage() {
   const fetchCapacity = async (idStr: string) => {
     setFetchingCapacity(true);
     try {
-      const capacity = await assetService.getAssetCapacity(Number.parseInt(idStr, 10));
+      const capacity = await assetService.getAssetCapacity(Number.parseInt(idStr, 10), Number.parseInt(id, 10));
       setAssetCapacity(capacity);
     } catch (err) {
       console.error(err);
