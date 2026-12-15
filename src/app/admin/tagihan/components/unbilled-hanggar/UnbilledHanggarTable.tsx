@@ -79,7 +79,6 @@ export const UnbilledHanggarTable: React.FC<UnbilledHanggarTableProps> = ({
               const isSelected = selectedLogIds.includes(log.log_id);
               const currentRate = customRates[log.log_id] ?? log.rate_per_night;
               const calculatedSubtotal = log.total_nights * currentRate;
-              const isNonBillableZero = Boolean(log.exit_time) && !log.is_emergency && calculatedSubtotal <= 0;
 
               return (
                 <tr 
@@ -88,21 +87,17 @@ export const UnbilledHanggarTable: React.FC<UnbilledHanggarTableProps> = ({
                 >
                   <td className="py-3 px-3 text-center">
                     {isDinas ? (
-                      isNonBillableZero ? (
-                        <span className="text-slate-300 text-xs" title="Gratis (durasi < 1 jam)">—</span>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => onToggleSelect(log.log_id)}
-                          className="cursor-pointer"
-                        >
-                          {isSelected ? (
-                            <CheckSquare className="w-4 h-4 text-[#3c8dbc]" />
-                          ) : (
-                            <Square className="w-4 h-4 text-slate-400 hover:text-slate-600" />
-                          )}
-                        </button>
-                      )
+                      <button
+                        type="button"
+                        onClick={() => onToggleSelect(log.log_id)}
+                        className="cursor-pointer"
+                      >
+                        {isSelected ? (
+                          <CheckSquare className="w-4 h-4 text-[#3c8dbc]" />
+                        ) : (
+                          <Square className="w-4 h-4 text-slate-400 hover:text-slate-600" />
+                        )}
+                      </button>
                     ) : (
                       <span className="font-mono text-slate-400 text-[11px] font-bold">
                         {idx + 1}
@@ -201,14 +196,7 @@ export const UnbilledHanggarTable: React.FC<UnbilledHanggarTableProps> = ({
                   </td>
 
                   <td className="py-3 px-3 text-center">
-                    {isNonBillableZero ? (
-                      <span
-                        className="inline-flex items-center px-2.5 py-1 text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded whitespace-nowrap"
-                        title="Pesawat keluar di hari yang sama dengan durasi < 1 jam (0 malam / Rp 0), tidak perlu diterbitkan SKRD"
-                      >
-                        Bebas Biaya (&lt; 1 Jam)
-                      </span>
-                    ) : isDinas ? (
+                    {isDinas ? (
                       <button
                         type="button"
                         onClick={() => onTriggerSingle(log)}
