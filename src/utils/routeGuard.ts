@@ -1,6 +1,6 @@
 import { UserData } from '@/types/auth';
 
-export const PUBLIC_ROUTES = ['/', '/login', '/register'];
+export const PUBLIC_ROUTES = ['/', '/login', '/register', '/manual-book'];
 
 /**
  * Memeriksa apakah rute dapat diakses oleh publik tanpa login.
