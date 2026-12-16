@@ -142,7 +142,7 @@ const buildAircraftPayload = (formData: {
         const newPesawat = await aircraftService.createTenantAircraft({
           ...payload,
           status: 'aktif',
-          foto: payload.foto || "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=800&q=80"
+          foto: payload.foto || null
         });
         setArmadaList(prev => [newPesawat, ...prev]);
         toast.success(`Pesawat ${newPesawat.registration_number} berhasil terdaftar di sistem!`);

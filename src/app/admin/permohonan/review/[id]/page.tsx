@@ -46,6 +46,11 @@ export default function ReviewPermohonanPage() {
     try {
       setLoading(true);
       const appData = await rentalService.getApplicationById(Number.parseInt(id, 10));
+      if (typeof appData.specific_needs === 'string') {
+        try {
+          appData.specific_needs = JSON.parse(appData.specific_needs);
+        } catch {}
+      }
       setApp(appData);
       setSelectedAssetId(appData.asset_id?.toString() || '');
 
@@ -221,11 +226,8 @@ export default function ReviewPermohonanPage() {
             ? `Validasi berhasil! Izin operasional & pendaratan Mini Airport telah terbit di ${allocatedStand}.`
             : 'Permohonan berhasil ditolak.');
         } else if (status === 'Draft Kontrak') {
-          // If asset is selected but not yet saved in application, save it first
-          if (app?.asset_id?.toString() !== selectedAssetId) {
-             await rentalService.updateApplicationStatus(Number.parseInt(id, 10), 'Reviewed', Number.parseInt(selectedAssetId, 10));
-          }
-          await rentalService.approveKadis(Number.parseInt(id, 10));
+          const finalAssetId = selectedAssetId ? Number.parseInt(selectedAssetId, 10) : undefined;
+          await rentalService.updateApplicationStatus(Number.parseInt(id, 10), 'Draft Kontrak', finalAssetId);
           toast.success('Validasi berhasil! Draft PKS berhasil dibuat otomatis.');
         } else {
           const finalAssetId = hybridSegments?.[0]?.asset_id

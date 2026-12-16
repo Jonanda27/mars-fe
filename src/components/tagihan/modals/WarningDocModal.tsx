@@ -84,9 +84,10 @@ export const WarningDocModal: React.FC<WarningDocModalProps> = ({
     setZoomScale(prev => Math.max(0.35, Number((prev - 0.1).toFixed(2))));
   };
 
-  const isStrd = (warning.type || '').toUpperCase().includes('STRD');
-  const isTeguran = (warning.type || '').toUpperCase().includes('TEGURAN');
-  const isPemberitahuan = (warning.type || '').toUpperCase().includes('PEMBERITAHUAN');
+  const typeUpper = (warning.type || '').toUpperCase();
+  const isStrd = typeUpper.includes('STRD');
+  const isTeguran = typeUpper.includes('TEGURAN') || typeUpper.includes('SP 2') || typeUpper.includes('SP2') || typeUpper.includes('SP 3') || typeUpper.includes('SP3');
+  const isPemberitahuan = typeUpper.includes('PEMBERITAHUAN') || typeUpper.includes('SP 1') || typeUpper.includes('SP1');
 
   const getDocTitle = () => {
     if (isStrd) return 'Surat Tagihan Retribusi Daerah (STRD)';
@@ -128,9 +129,20 @@ export const WarningDocModal: React.FC<WarningDocModalProps> = ({
         compress: true
       });
 
-      pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+      const imgHeight = (canvas.height * 210) / canvas.width;
+      let heightLeft = imgHeight;
+      let position = 0;
+
+      pdf.addImage(imgData, 'JPEG', 0, position, 210, imgHeight, undefined, 'FAST');
+      heightLeft -= 297;
+      while (heightLeft > 1) {
+        position = heightLeft - imgHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, 'JPEG', 0, position, 210, imgHeight, undefined, 'FAST');
+        heightLeft -= 297;
+      }
       pdf.save(filename);
-      toast.success('Dokumen PDF berhasil diunduh (Tepat 1 Halaman A4)!');
+      toast.success('Dokumen PDF berhasil diunduh!');
     } catch (err) {
       console.error(err);
       toast.error('Gagal mengunduh dokumen PDF');
@@ -143,7 +155,7 @@ export const WarningDocModal: React.FC<WarningDocModalProps> = ({
     const tenant = invoice?.contracts?.tenants || invoice?.tenants || warning.tenants;
     const baseAmount = Number(invoice?.amount || 0);
     const paidAmount = Number(invoice?.paid_amount || 0);
-    const penalty = Number(invoice?.penalty_amount || 0) || Math.round(baseAmount * 0.01);
+    const penalty = Number(invoice?.penalty_amount || 0) || Math.round(Math.max(0, baseAmount - paidAmount) * 0.01);
     const totalObligation = baseAmount + penalty;
     const remainingBalance = Math.max(0, totalObligation - paidAmount);
     const currentYear = new Date().getFullYear().toString();

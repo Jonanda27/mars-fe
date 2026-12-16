@@ -283,7 +283,7 @@ export default function SuperAdminUsersPage() {
       mini_airport_id = formData.selectedAirportId 
         ? Number.parseInt(formData.selectedAirportId, 10) 
         : (airportOptions.mini_airports[0]?.id || null);
-    } else if (['admin', 'admin_hanggar_apron', 'admin_hanggar', 'admin_apron', 'admin_ruangan', 'petugas', 'petugas lapangan'].includes(formData.role)) {
+    } else if (['admin', 'admin_hanggar_apron', 'admin_hanggar', 'admin_apron', 'admin_ruangan', 'petugas', 'petugas lapangan', 'pengawas_rekap'].includes(formData.role)) {
       airport_type = 'main';
       airport_id = formData.selectedAirportId 
         ? Number.parseInt(formData.selectedAirportId, 10) 
@@ -538,12 +538,11 @@ export default function SuperAdminUsersPage() {
               className="border border-[#d2d6de] px-3 py-1.5 text-xs text-gray-700 bg-white focus:outline-none focus:border-[#3c8dbc]"
             >
               <option value="ALL">Semua Role Pengguna</option>
-              <option value="superadmin">Super Admin</option>
-              <option value="admin">Admin Bandara Mozes Kilangin</option>
-              <option value="dinas">Dinas Perhubungan</option>
-              <option value="kepala dinas">Kepala Dinas</option>
-              <option value="petugas">Petugas Lapangan Mozes Kilangin</option>
-              <option value="tenant">Mitra Tenant</option>
+              {ROLE_OPTIONS.map((roleOpt) => (
+                <option key={roleOpt.id} value={roleOpt.id}>
+                  {roleOpt.name}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -867,7 +866,7 @@ export default function SuperAdminUsersPage() {
                   </div>
 
                   {/* Category Pill Switcher (Konsisten Warna Brand #3c8dbc) */}
-                  <div className="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 border border-[#e0e0e0]">
+                  <div className="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 border border-[#e0e0e0]">
                     <button
                       type="button"
                       onClick={() => setFormData({ 

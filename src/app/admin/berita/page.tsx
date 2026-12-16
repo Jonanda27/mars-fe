@@ -5,6 +5,7 @@ import {
   Newspaper, Plus, Pencil, Trash2, Search, Loader2, X, Eye, EyeOff, Image as ImageIcon
 } from 'lucide-react';
 import { newsService, NewsRecord, NewsPayload } from '@/services/newsService';
+import { useConfirmDialog } from '@/components/ConfirmModal';
 import toast from 'react-hot-toast';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
@@ -35,6 +36,7 @@ const INITIAL_FORM: NewsPayload = {
 };
 
 export default function AdminBeritaPage() {
+  const { askConfirm, confirmDialog } = useConfirmDialog();
   const [newsList, setNewsList] = useState<NewsRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -126,7 +128,13 @@ export default function AdminBeritaPage() {
   };
 
   const handleDelete = async (item: NewsRecord) => {
-    if (!window.confirm(`Hapus berita "${item.title}"?`)) return;
+    const confirmed = await askConfirm({
+      title: 'Hapus Berita',
+      message: `Apakah Anda yakin ingin menghapus berita "${item.title}"?`,
+      confirmText: 'Ya, Hapus',
+      variant: 'danger',
+    });
+    if (!confirmed) return;
     try {
       await newsService.deleteNews(item.id);
       toast.success('Berita berhasil dihapus');
@@ -425,6 +433,7 @@ export default function AdminBeritaPage() {
           </div>
         </div>
       )}
+      {confirmDialog}
     </div>
   );
 }

@@ -57,8 +57,7 @@ export default function EksekutifKontrakPage() {
   const isMiniAirport = (c: Contract) => {
     const f = safeJsonParse<Record<string, any>>(c.fasilitas, {});
     return c.contract_type === 'PKS Payung Mini Airport' || 
-           Boolean(f?.category === 'Mini Airport' || f?.mini_airport_id || f?.airport_code) ||
-           Boolean(c.contract_number && c.contract_number.startsWith('PKS-PAYUNG/'));
+           Boolean(f?.category === 'Mini Airport' || f?.mini_airport_id || f?.airport_code);
   };
 
   const isHanggar = (c: Contract) => {
@@ -207,6 +206,25 @@ export default function EksekutifKontrakPage() {
                 activeTab === 'hanggar' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
               }`}>
                 {stats.hanggar}
+              </span>
+            </button>
+
+            {/* Tab 5: Mini Airport */}
+            <button
+              type="button"
+              onClick={() => setActiveTab('mini_airport')}
+              className={`px-3 py-1.5 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 rounded-none border ${
+                activeTab === 'mini_airport'
+                  ? 'bg-[#3c8dbc] text-white border-[#3c8dbc] shadow-2xs'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border-slate-200'
+              }`}
+            >
+              <Plane className="w-3.5 h-3.5" />
+              <span>Mini Airport</span>
+              <span className={`px-1.5 py-0.2 rounded-none text-[10.5px] font-mono ${
+                activeTab === 'mini_airport' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
+              }`}>
+                {stats.miniAirport}
               </span>
             </button>
 

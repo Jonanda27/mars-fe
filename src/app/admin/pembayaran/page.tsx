@@ -73,7 +73,10 @@ export default function AdminPembayaranKasirPage() {
   const handleProcessPayment = async () => {
     if (!selectedInvoice) return;
 
-    const totalTagihan = Number(selectedInvoice.amount) + Number(selectedInvoice.penalty_amount || 0);
+    const totalTagihan = Math.max(
+      0,
+      Number(selectedInvoice.amount) + Number(selectedInvoice.penalty_amount || 0) - Number(selectedInvoice.paid_amount || 0)
+    );
 
     if (paymentMethod === 'tunai' && Number(uangDiterima) < totalTagihan) {
       toast.error("Uang yang diterima kurang dari total tagihan!");
@@ -90,7 +93,7 @@ export default function AdminPembayaranKasirPage() {
       await invoiceService.verifyPayment(selectedInvoice.id, {
         payment_method: paymentMethod.toUpperCase(),
         reference_number: edcReference || undefined,
-        amount_paid: paymentMethod === 'tunai' ? Number(uangDiterima) : totalTagihan
+        amount_paid: totalTagihan
       });
 
       toast.success(`Pembayaran e-SKRD ${selectedInvoice.invoice_number} berhasil diproses!`);

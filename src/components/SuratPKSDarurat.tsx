@@ -174,7 +174,7 @@ const SuratPKSDarurat = forwardRef<HTMLDivElement, SuratPKSDaruratProps>(({ cont
 
         {/* FOOTER HALAMAN 1 */}
         <div className="pt-2 border-t border-neutral-300 flex justify-between items-center text-[8.5pt] text-neutral-500 font-sans">
-          <span>* Lembar Ketentuan Hukum, Komitmen Retribusi &amp; Pengesahan TTE bersambung ke Halaman 2</span>
+          <span>* Lembar Ketentuan Hukum, Komitmen Retribusi &amp; Pengesahan Para Pihak bersambung ke Halaman 2</span>
           <span className="font-bold text-neutral-700">Halaman 1 dari 2</span>
         </div>
       </div>
@@ -239,9 +239,9 @@ const SuratPKSDarurat = forwardRef<HTMLDivElement, SuratPKSDaruratProps>(({ cont
             </div>
 
             <div>
-              <strong className="block font-bold">PASAL 4 — KEKUATAN PEMBUKTIAN &amp; TANDA TANGAN ELEKTRONIK</strong>
+              <strong className="block font-bold">PASAL 4 — KEKUATAN PEMBUKTIAN &amp; PENGESAHAN</strong>
               <p>
-                Perjanjian ini dibuat dan disahkan di lokasi penempatan pesawat menggunakan Tanda Tangan Elektronik (TTE) sah yang dibubuhkan langsung oleh Pilot In Command (PIC) dan memiliki kekuatan hukum pembuktian yang sempurna serta mengikat kedua belah pihak.
+                Perjanjian ini dibuat dan disahkan di lokasi penempatan pesawat oleh Pilot In Command (PIC) dan Penyelenggara Bandara, serta memiliki kekuatan hukum pembuktian yang mengikat kedua belah pihak.
               </p>
             </div>
 
@@ -257,7 +257,7 @@ const SuratPKSDarurat = forwardRef<HTMLDivElement, SuratPKSDaruratProps>(({ cont
             </p>
           </div>
 
-          {/* LEMBAR PENGESAHAN & TANDA TANGAN PARA PIHAK (TTE) */}
+          {/* LEMBAR PENGESAHAN & TANDA TANGAN PARA PIHAK */}
           <div className="mt-4 pt-2">
             <p className="text-right text-[10pt] mb-2 pr-6">
               Timika, {tanggalHariIni}
@@ -272,18 +272,10 @@ const SuratPKSDarurat = forwardRef<HTMLDivElement, SuratPKSDaruratProps>(({ cont
                       {isImageSignature(adminSig) ? (
                         <img 
                           src={adminSig} 
-                          alt="TTE Bandara" 
+                          alt="Tanda Tangan Bandara" 
                           className="h-20 object-contain" 
                         />
-                      ) : adminSig ? (
-                        <div className="border border-blue-300 bg-blue-50 px-3 py-1.5 rounded text-[8.5pt] text-blue-800 font-semibold">
-                          ✓ Ditandatangani Secara Elektronik (TTE)
-                        </div>
-                      ) : (
-                        <div className="border border-dashed border-neutral-300 px-4 py-2 text-[9pt] text-neutral-400 italic">
-                          [TTE Otoritas Bandara Mozes Kilangin]
-                        </div>
-                      )}
+                      ) : null}
                     </div>
                     <p className="font-bold underline">{upbuOfficial?.nama_lengkap || OFFICIAL_DISHUB_SIGNATORIES.kepalaBidang.nama}</p>
                     <p className="text-[9pt] text-neutral-600">{upbuOfficial?.jabatan || OFFICIAL_DISHUB_SIGNATORIES.kepalaBidang.jabatan}</p>
@@ -299,18 +291,10 @@ const SuratPKSDarurat = forwardRef<HTMLDivElement, SuratPKSDaruratProps>(({ cont
                       {isImageSignature(contract.tenant_signature) ? (
                         <img 
                           src={contract.tenant_signature!} 
-                          alt="TTE PIC Lapangan" 
+                          alt="Tanda Tangan PIC Lapangan" 
                           className="h-20 object-contain" 
                         />
-                      ) : contract.tenant_signature ? (
-                        <div className="border border-emerald-300 bg-emerald-50 px-3 py-1.5 rounded text-[8.5pt] text-emerald-800 font-semibold">
-                          ✓ Ditandatangani Secara Elektronik (TTE PIC)
-                        </div>
-                      ) : (
-                        <div className="border border-dashed border-neutral-300 px-4 py-2 text-[9pt] text-neutral-400 italic">
-                          [Tanda Tangan TTE PIC di Lokasi]
-                        </div>
-                      )}
+                      ) : null}
                     </div>
                     <p className="font-bold underline">{picName}</p>
                     <p className="text-[9pt] text-neutral-600">{airlineName}</p>
@@ -324,7 +308,7 @@ const SuratPKSDarurat = forwardRef<HTMLDivElement, SuratPKSDaruratProps>(({ cont
         {/* FOOTER HALAMAN 2 */}
         <div>
           <div className="text-center text-[8.5pt] text-neutral-500 pt-2 border-t border-neutral-200 font-sans">
-            Dokumen resmi ini diterbitkan secara elektronik oleh Sistem Informasi Retribusi &amp; Operasional Bandara Mozes Kilangin Timika (MARS).<br />
+            Dokumen resmi ini diterbitkan oleh Sistem Informasi Retribusi &amp; Operasional Bandara Mozes Kilangin Timika (MARS).<br />
             Sah tanpa memerlukan stempel basah tambahan berdasarkan UU ITE No. 11 Tahun 2008 &bull; ID Ref: {contract.contract_number}
           </div>
           <div className="flex justify-between items-center text-[8pt] text-neutral-400 font-sans mt-1">

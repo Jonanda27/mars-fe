@@ -68,7 +68,7 @@ export const InvoiceSearchPanel: React.FC<InvoiceSearchPanelProps> = ({
                   {selectedInvoice.tenants?.nama_perusahaan || 'Tenant / Mitra'}
                 </p>
                 <p className="text-[#555] text-[12px]">
-                  NPWP: {selectedInvoice.tenants?.npwp || '-'} &bull; Kontak: {selectedInvoice.tenants?.telepon || '-'}
+                  NPWP: {selectedInvoice.tenants?.npwp || '-'} &bull; Kontak: {selectedInvoice.tenants?.nomor_telepon || (selectedInvoice.tenants as any)?.telepon || '-'}
                 </p>
               </div>
               <div>
@@ -186,7 +186,7 @@ export const InvoiceSearchPanel: React.FC<InvoiceSearchPanelProps> = ({
                         {inv.invoice_type || inv.contracts?.assets?.nama_aset || 'Sewa Fasilitas'}
                       </td>
                       <td className="py-3 px-4 text-right font-mono font-bold text-slate-900">
-                        {formatRupiah(Number(inv.amount) + Number(inv.penalty_amount || 0))}
+                        {formatRupiah(Math.max(0, Number(inv.amount) + Number(inv.penalty_amount || 0) - Number(inv.paid_amount || 0)))}
                       </td>
                       <td className="py-3 px-4 text-center">
                         <StatusBadge status={inv.status} />

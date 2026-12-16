@@ -132,7 +132,7 @@ export default function TenantPeringatanPage() {
     const amount = Number(inv?.amount) || 0;
     const paidAmount = Number(inv?.paid_amount || 0);
     const sanksiDenda = inv?.penalty_amount != null ? Number(inv.penalty_amount) : Math.round(Math.max(0, amount - paidAmount) * 0.01);
-    const remainingPrincipal = Math.max(0, amount - paidAmount);
+    const grossTotal = amount + sanksiDenda;
     return {
       strd_number: warn.warning_number || 'STRD/2026/10/001',
       retribution_type: inv?.invoice_type || 'Pemanfaatan Barang Milik Daerah (Hanggar & Apron)',
@@ -143,9 +143,9 @@ export default function TenantPeringatanPage() {
       items: [
         { 
           year: new Date().getFullYear().toString(), 
-          retribusi_terhutang: remainingPrincipal, 
+          retribusi_terhutang: amount, 
           sanksi_denda: sanksiDenda, 
-          jumlah_terhutang: remainingPrincipal + sanksiDenda 
+          jumlah_terhutang: grossTotal 
         },
         { year: (new Date().getFullYear() - 1).toString(), retribusi_terhutang: 0, sanksi_denda: 0, jumlah_terhutang: 0 },
         { year: (new Date().getFullYear() - 2).toString(), retribusi_terhutang: 0, sanksi_denda: 0, jumlah_terhutang: 0 },
@@ -162,13 +162,14 @@ export default function TenantPeringatanPage() {
         .filter((p: any) => p.status === 'Verified')
         .map((p: any) => ({
           id: p.id,
-          amount: Number(p.amount || 0),
+          amount: Number(p.amount_paid || p.amount || 0),
           payment_method: p.payment_method,
           payment_date: p.verified_at || p.created_at,
-          notes: p.notes
+          reference_no: p.reference_number || p.ocr_data?.reference_number || undefined,
+          description: p.notes || undefined
         })),
       total_paid: paidAmount,
-      remaining_balance: remainingPrincipal + sanksiDenda
+      remaining_balance: Math.max(0, grossTotal - paidAmount)
     };
   };
 

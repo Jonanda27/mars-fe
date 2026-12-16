@@ -208,9 +208,9 @@ export default function OfficialProfileSettings({
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <form onSubmit={handleSubmit} className="space-y-5">
         {/* Form Identitas Pejabat */}
-        <div className="lg:col-span-7 bg-white border border-slate-200 shadow-sm p-5 space-y-4">
+        <div className="bg-white border border-slate-200 shadow-sm p-5 space-y-4">
           <h2 className="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2.5">
             Identitas Resmi Pejabat
           </h2>
@@ -269,20 +269,12 @@ export default function OfficialProfileSettings({
             <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
               Pratinjau Tampilan di Dokumen
             </p>
-            <div className="border border-dashed border-slate-300 bg-slate-50 p-4 text-center">
+            <div className="border border-dashed border-slate-300 bg-slate-50 p-4 text-center max-w-md">
               <p className="text-xs font-bold text-slate-800">{jabatan || defaultJabatan}</p>
               <div className="h-20 flex items-center justify-center my-2">
-                {signatureUrl ? (
-                  <img
-                    src={signatureUrl}
-                    alt="Pratinjau TTD"
-                    className="max-h-20 object-contain mix-blend-multiply"
-                  />
-                ) : (
-                  <span className="text-[11px] italic text-slate-400">
-                    (Belum ada tanda tangan digital)
-                  </span>
-                )}
+                <span className="text-[11px] italic text-slate-400">
+                  (Ruang Tanda Tangan Basah &amp; Cap)
+                </span>
               </div>
               <p className="text-xs font-bold underline text-slate-900">
                 {namaLengkap || '(Nama Pejabat Belum Diisi)'}
@@ -293,86 +285,17 @@ export default function OfficialProfileSettings({
               </p>
             </div>
           </div>
-        </div>
 
-        {/* Panel Tanda Tangan Digital */}
-        <div className="lg:col-span-5 bg-white border border-slate-200 shadow-sm p-5 flex flex-col justify-between space-y-4">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-              <h2 className="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-                <FileSignature className="w-4 h-4 text-[#3c8dbc]" />
-                Tanda Tangan Digital (Opsional)
-              </h2>
-              {signatureUrl && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSignatureUrl(null);
-                    clearCanvas();
-                  }}
-                  className="text-xs text-red-600 hover:text-red-700 font-semibold flex items-center gap-1 cursor-pointer"
-                >
-                  <Trash2 className="w-3.5 h-3.5" /> Hapus TTD
-                </button>
-              )}
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="text-xs font-semibold text-slate-600 flex items-center gap-1">
-                  <PenTool className="w-3.5 h-3.5" /> Gambar Langsung di Sini
-                </span>
-                <button
-                  type="button"
-                  onClick={clearCanvas}
-                  className="text-[11px] text-slate-500 hover:text-slate-700 flex items-center gap-1 cursor-pointer"
-                >
-                  <Eraser className="w-3 h-3" /> Bersihkan Kanvas
-                </button>
-              </div>
-              <canvas
-                ref={canvasRef}
-                width={380}
-                height={150}
-                onMouseDown={startDrawing}
-                onMouseMove={draw}
-                onMouseUp={stopDrawing}
-                onMouseLeave={stopDrawing}
-                onTouchStart={startDrawing}
-                onTouchMove={draw}
-                onTouchEnd={stopDrawing}
-                className="w-full h-[150px] border border-slate-300 bg-white cursor-crosshair touch-none"
-              />
-              <p className="text-[11px] text-slate-400 mt-1">
-                Gunakan mouse atau layar sentuh untuk menggambar tanda tangan.
-              </p>
-            </div>
-
-            <div className="border-t border-slate-100 pt-3">
-              <label className="block text-xs font-semibold text-slate-600 mb-1.5">
-                Atau Unggah Gambar TTD (PNG Transparan disarankan, maks. 500 KB)
-              </label>
-              <label className="flex items-center justify-center gap-2 border border-dashed border-slate-300 hover:border-[#3c8dbc] bg-slate-50 hover:bg-sky-50/40 px-3 py-2.5 text-xs font-semibold text-slate-700 cursor-pointer transition-colors">
-                <Upload className="w-4 h-4 text-[#3c8dbc]" />
-                <span>Pilih File Gambar Tanda Tangan</span>
-                <input
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  onChange={handleFileUpload}
-                  className="hidden"
-                />
-              </label>
-            </div>
+          <div className="pt-2">
+            <button
+              type="submit"
+              disabled={isSaving}
+              className="w-full sm:w-auto bg-[#3c8dbc] hover:bg-[#357ca5] disabled:opacity-60 text-white font-bold text-sm py-2.5 px-6 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+              <span>{isSaving ? 'Menyimpan...' : 'Simpan Pengaturan Akun'}</span>
+            </button>
           </div>
-
-          <button
-            type="submit"
-            disabled={isSaving}
-            className="w-full bg-[#3c8dbc] hover:bg-[#357ca5] disabled:opacity-60 text-white font-bold text-sm py-2.5 px-4 flex items-center justify-center gap-2 transition-colors cursor-pointer"
-          >
-            {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-            <span>{isSaving ? 'Menyimpan...' : 'Simpan Pengaturan Akun'}</span>
-          </button>
         </div>
       </form>
 

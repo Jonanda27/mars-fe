@@ -176,7 +176,7 @@ export const SuratPKSDaruratModal: React.FC<SuratPKSDaruratModalProps> = ({ cont
 
         {/* Modal Footer */}
         <div className="bg-neutral-100 border-t border-neutral-300 px-6 py-2.5 flex justify-between items-center flex-shrink-0 text-xs text-neutral-600 print:hidden">
-          <span>* Format resmi 2 Halaman A4 berkekuatan hukum dengan TTE Pilot In Command (PIC) di lapangan.</span>
+          <span>* Format resmi 2 Halaman A4 berkekuatan hukum dengan pengesahan Pilot In Command (PIC) di lapangan.</span>
           <button
             onClick={onClose}
             type="button"

@@ -139,7 +139,9 @@ export default function BaseSidebar({
                 item.href === '/superadmin' ||
                 item.href === '/eksekutif' ||
                 item.href === '/dinas' ||
-                item.href === '/petugas';
+                item.href === '/petugas' ||
+                item.href === '/bendahara' ||
+                item.href === '/bapenda';
 
               const isActive = isRootDashboard
                 ? pathname === item.href

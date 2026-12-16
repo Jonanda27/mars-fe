@@ -127,17 +127,12 @@ export const SuratSTRD = forwardRef<HTMLDivElement, SuratSTRDProps>(({ data = de
         color: '#000000',
         backgroundColor: '#ffffff',
         width: '210mm',
-        height: '296mm',
-        maxHeight: '296mm',
+        minHeight: '296mm',
         boxSizing: 'border-box',
         padding: '7mm 12mm',
         fontSize: '9pt',
         lineHeight: 1.25,
-        overflow: 'hidden',
-        pageBreakAfter: 'avoid',
-        pageBreakBefore: 'avoid',
-        pageBreakInside: 'avoid',
-        breakInside: 'avoid'
+        overflow: 'visible'
       }}
     >
       {/* GLOBAL PRINT STYLE SO IT NEVER EXCEEDS 1 PAGE A4 */}
@@ -156,17 +151,13 @@ export const SuratSTRD = forwardRef<HTMLDivElement, SuratSTRDProps>(({ data = de
           }
           #strd-document-root {
             width: 210mm !important;
-            height: 296mm !important;
-            max-height: 296mm !important;
+            min-height: 296mm !important;
+            height: auto !important;
             padding: 7mm 12mm !important;
             margin: 0 auto !important;
             box-shadow: none !important;
             border: none !important;
-            overflow: hidden !important;
-            page-break-after: avoid !important;
-            page-break-before: avoid !important;
-            page-break-inside: avoid !important;
-            break-inside: avoid !important;
+            overflow: visible !important;
           }
         }
       `}} />

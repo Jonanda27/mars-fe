@@ -115,10 +115,10 @@ export const ContractAssetDetailCard: React.FC<ContractAssetDetailCardProps> = (
                 </div>
                 <StatusBadge status="Tersedia" />
               </div>
-              {app.specific_needs?.relocations && app.specific_needs.relocations.length > 0 && (
+              {spec?.relocations && spec.relocations.length > 0 && (
                 <div className="mt-2 text-[11px] text-blue-800 bg-blue-50 border border-blue-200 p-2 rounded-none flex items-center gap-1.5">
                   <span className="font-bold">🔄 Penempatan Relokasi:</span>
-                  <span>Dialihkan dari {app.specific_needs.relocations[app.specific_needs.relocations.length - 1].previous_asset_name} ke {app.assets?.nama_aset} saat perpanjangan sewa</span>
+                  <span>Dialihkan dari {spec.relocations[spec.relocations.length - 1].previous_asset_name} ke {app.assets?.nama_aset} saat perpanjangan sewa</span>
                 </div>
               )}
             </div>
@@ -169,13 +169,13 @@ export const ContractAssetDetailCard: React.FC<ContractAssetDetailCardProps> = (
             </span>
           </div>
 
-          {app.specific_needs?.facilities && (
+          {spec?.facilities && (
             <div className="pt-2 border-t border-slate-100">
               <span className="text-[11px] uppercase font-bold text-slate-400 tracking-wider block mb-1">
                 Kebutuhan Ruang / Fasilitas Tambahan
               </span>
               <p className="text-[12px] text-slate-700 italic bg-slate-50 p-2.5 border border-slate-200 leading-relaxed">
-                &ldquo;{app.specific_needs.facilities}&rdquo;
+                &ldquo;{spec.facilities}&rdquo;
               </p>
             </div>
           )}

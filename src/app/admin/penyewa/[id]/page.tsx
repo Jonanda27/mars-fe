@@ -23,7 +23,9 @@ export default function AdminPenyewaDetailPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isUpdating, setIsUpdating] = useState(false);
   const { user } = useAuthStore();
-  const isSuperAdmin = user?.role?.toLowerCase() === 'superadmin';
+  const canVerifyTenant = ['admin', 'superadmin', 'dinas', 'kepala_dinas', 'kepala dinas', 'sekretaris', 'kepala_bidang', 'kasi_hanggar'].includes(
+    (user?.role || '').toLowerCase()
+  );
 
   useEffect(() => {
     fetchTenant();
@@ -85,7 +87,12 @@ export default function AdminPenyewaDetailPage() {
 
   // Wajib validasi
   const legal = tenant.legalitas || {};
-  const isComplete = Boolean(legal.akta && legal.nib && legal.npwp && legal.izin_usaha && legal.izin_operasional);
+  const isComplete = Boolean(
+    legal.akta &&
+    legal.nib &&
+    legal.npwp &&
+    (legal.izin_usaha || legal.siup || legal.aoc || legal.izin_operasional)
+  );
 
   return (
     <div className="p-4 bg-[#ecf0f5] min-h-full">
@@ -122,7 +129,7 @@ export default function AdminPenyewaDetailPage() {
             </div>
           )}
           
-          {isSuperAdmin && (
+          {canVerifyTenant && (
             <>
               <button
                 onClick={() => handleVerify('Verified')}
@@ -252,25 +259,33 @@ export default function AdminPenyewaDetailPage() {
               { id: 'akta', name: 'Akta Perusahaan' },
               { id: 'nib', name: 'Nomor Induk Berusaha (NIB)' },
               { id: 'npwp', name: 'NPWP Perusahaan' },
-              { id: 'izin_usaha', name: 'Izin Usaha / SIUP' },
-              { id: 'izin_operasional', name: 'Sertifikat AOC / Izin Operasional' },
-            ].map(doc => (
+              { id: 'izin_usaha', altId: 'siup', name: 'Izin Usaha / SIUP' },
+              { id: 'izin_operasional', altId: 'aoc', name: 'Sertifikat AOC / Izin Operasional' },
+            ].map(doc => {
+              const fileVal = legal[doc.id] || (doc.altId ? legal[doc.altId] : null);
+              return (
               <div key={doc.id} className="flex justify-between items-center p-2 hover:bg-slate-50 border-b border-slate-100 last:border-0">
                 <div className="flex items-center text-sm font-medium text-slate-700">
-                  {legal[doc.id] ? <CheckCircle2 className="w-4 h-4 text-green-500 mr-2" /> : <XCircle className="w-4 h-4 text-red-400 mr-2" />}
+                  {fileVal ? <CheckCircle2 className="w-4 h-4 text-green-500 mr-2" /> : <XCircle className="w-4 h-4 text-red-400 mr-2" />}
                   {doc.name}
                 </div>
                 <div>
-                  {legal[doc.id] ? (
-                    <a href={getFileUrl(legal[doc.id])} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline text-xs flex items-center">
-                      <Download className="w-3 h-3 mr-1" /> View PDF
+                  {fileVal ? (
+                    <a 
+                      href={getFileUrl(fileVal)} 
+                      target="_blank" 
+                      rel="noreferrer" 
+                      className="text-blue-600 hover:underline text-xs font-medium bg-blue-50 px-2 py-1 rounded border border-blue-200"
+                    >
+                      Lihat Dokumen
                     </a>
                   ) : (
-                    <span className="text-xs text-slate-400 italic">Belum Diunggah</span>
+                    <span className="text-xs text-gray-400 italic">Belum Diunggah</span>
                   )}
                 </div>
               </div>
-            ))}
+              );
+            })}
 
           </div>
         </div>

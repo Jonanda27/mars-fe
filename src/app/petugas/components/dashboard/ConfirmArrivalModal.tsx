@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { LogIn, X, Loader2, Plane, Building2, MapPin, Calendar } from 'lucide-react';
 import { FlightSchedule } from '@/types/flightSchedule';
 import dayjs from 'dayjs';
@@ -19,6 +19,12 @@ export const ConfirmArrivalModal: React.FC<ConfirmArrivalModalProps> = ({
   onConfirm,
 }) => {
   const [arrivalNotes, setArrivalNotes] = useState('');
+
+  useEffect(() => {
+    if (isOpen) {
+      setArrivalNotes('');
+    }
+  }, [isOpen, schedule?.id]);
 
   if (!isOpen || !schedule) return null;
 

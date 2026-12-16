@@ -290,7 +290,7 @@ export function JadwalVerifikasiModal({ schedule, onClose, onSuccess }: JadwalVe
                   <div className="text-[11px] leading-relaxed">
                     <p className="font-bold text-slate-800">E-Tiket Izin Masuk Otomatis Terkirim</p>
                     <p className="text-slate-600 mt-0.5">
-                      Setelah disetujui, sistem otomatis mengirimkan <strong>e-Tiket Izin Masuk Hanggar (QR Entry Pass)</strong> resmi ke email tenant {schedule.tenant?.email ? `(${schedule.tenant.email})` : ''} melalui <em>akunai2705@gmail.com</em>.
+                      Setelah disetujui, sistem otomatis mengirimkan <strong>e-Tiket Izin Masuk Hanggar (QR Entry Pass)</strong> resmi ke email tenant {schedule.tenant?.email ? `(${schedule.tenant.email})` : ''}.
                     </p>
                   </div>
                 </div>

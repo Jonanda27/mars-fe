@@ -262,7 +262,7 @@ export const SuratIzinMasukHanggar = forwardRef<HTMLDivElement, SuratIzinMasukHa
                       Dokumen izin ini diterbitkan secara sah melalui sistem <strong>MARS</strong> atas wewenang Bandara Mozes Kilangin Timika.
                     </p>
                     <p className="font-mono text-[7pt]" style={{ color: '#666666' }}>
-                      Dokumen Elektronik Sah &bull; Verifikasi melalui QR Code
+                      Dokumen Resmi &bull; Verifikasi melalui QR Code
                     </p>
                   </div>
                 </td>
@@ -285,7 +285,7 @@ export const SuratIzinMasukHanggar = forwardRef<HTMLDivElement, SuratIzinMasukHa
                         Bandara KELAS I MOZES KILANGIN
                       </div>
                       <div className="text-[8pt] font-bold uppercase py-0.5" style={{ color: '#000000' }}>
-                        TERTANDATANGANI ELEKTRONIK
+                        DISETUJUI PETUGAS LAPANGAN
                       </div>
                       <div className="text-[6.5pt] font-mono" style={{ color: '#555555' }}>
                         ID: {schedule.schedule_number}

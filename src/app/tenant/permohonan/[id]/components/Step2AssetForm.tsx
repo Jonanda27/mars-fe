@@ -63,7 +63,14 @@ export const Step2AssetForm: React.FC<Step2AssetFormProps> = ({
   const requiredArea = calculateRequiredArea();
   const isOverCapacity = assetCapacity?.isHangar && requiredArea > assetCapacity.remainingArea;
   const totalMalam = calculateTotalMalam();
-  const selectedAsset = availableAssets.find(a => a.id.toString() === formData.asset_id);
+  const selectedAssetIds =
+    formData.asset_ids && formData.asset_ids.length > 0
+      ? formData.asset_ids
+      : formData.asset_id
+        ? [formData.asset_id]
+        : [];
+  const selectedAssets = availableAssets.filter(a => selectedAssetIds.includes(a.id.toString()));
+  const selectedAsset = selectedAssets[0] || availableAssets.find(a => a.id.toString() === formData.asset_id);
 
   const segments = specificNeeds.location_segments || [];
   const isHybridActive = isHangar && (appTypeLower.includes('hybrid') || segments.length > 0);
@@ -126,6 +133,7 @@ export const Step2AssetForm: React.FC<Step2AssetFormProps> = ({
             handleChange={handleChange}
             availableAssets={availableAssets}
             selectedAsset={selectedAsset}
+            selectedAssets={selectedAssets}
             isExtension={isExtension}
             roomZone={roomZone}
             setRoomZone={setRoomZone}

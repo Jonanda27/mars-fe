@@ -23,6 +23,15 @@ import {
   AircraftModelKind,
 } from '@/utils/aircraft3dLayer';
 
+function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function inferAircraftModelKind(aircraftType: string): AircraftModelKind {
   const t = (aircraftType || '').toLowerCase();
   if (t.includes('bell') || t.includes('as350') || t.includes('heli') || t.includes('ec135') || t.includes('h125')) {
@@ -1006,7 +1015,7 @@ export default function GisMap({ assets, onAssetsUpdated }: GisMapProps) {
         el.innerHTML = `
           <div class="-mt-8 px-2 py-0.5 rounded-full bg-[#0b1628]/90 text-white font-mono font-bold text-[10px] border ${badgeBorder} shadow-lg whitespace-nowrap leading-none flex items-center gap-1.5 group-hover:scale-105 transition-transform">
             <span class="w-1.5 h-1.5 rounded-full ${pulseBg}"></span>
-            ${ac.registration_number}
+            ${escapeHtml(ac.registration_number)}
           </div>
         `;
 
@@ -1171,7 +1180,7 @@ export default function GisMap({ assets, onAssetsUpdated }: GisMapProps) {
         <div class="w-3.5 h-3.5 rounded-full ${apt.isHub ? 'bg-amber-400' : 'bg-sky-400'} border-2 border-white shadow-lg"></div>
         ${showFullLabel ? `
           <div class="mt-1 px-2 py-0.5 rounded-md bg-slate-950/90 text-white text-[10px] font-bold border ${apt.isHub ? 'border-amber-400/70' : 'border-sky-400/60'} shadow-md whitespace-nowrap">
-            <span class="font-mono ${apt.isHub ? 'text-amber-300' : 'text-sky-300'}">${apt.code}</span> &bull; ${apt.name}
+            <span class="font-mono ${apt.isHub ? 'text-amber-300' : 'text-sky-300'}">${escapeHtml(apt.code)}</span> &bull; ${escapeHtml(apt.name)}
           </div>
         ` : apt.isHub ? `
           <div class="mt-1 px-2 py-0.5 rounded-md bg-slate-950/90 text-white text-[10px] font-bold border border-amber-400/70 shadow-md whitespace-nowrap">
@@ -1261,14 +1270,14 @@ export default function GisMap({ assets, onAssetsUpdated }: GisMapProps) {
             </svg>
           </div>
           <div class="mt-0.5 px-1.5 py-0.5 rounded bg-[#0b1628]/90 text-white font-mono font-bold text-[8.5px] border shadow whitespace-nowrap leading-none" style="border-color:${unit.colorHex};">
-            ${unit.callsign}
+            ${escapeHtml(unit.callsign)}
           </div>
         `;
       } else {
         el.innerHTML = `
           <div class="-mt-7 px-2 py-0.5 rounded-full bg-[#0b1628]/90 text-white font-mono font-bold text-[9.5px] border shadow-lg whitespace-nowrap leading-none flex items-center gap-1.5 hover:border-white transition-colors" style="border-color:${unit.colorHex};">
             <span class="w-1.5 h-1.5 rounded-full" style="background-color:${unit.colorHex};"></span>
-            ${unit.callsign} &bull; ${unit.baseAltFt}ft
+            ${escapeHtml(unit.callsign)} &bull; ${escapeHtml(unit.baseAltFt)}ft
           </div>
         `;
       }
@@ -1393,7 +1402,7 @@ export default function GisMap({ assets, onAssetsUpdated }: GisMapProps) {
           </svg>
         </div>
         <div class="mt-0.5 px-1 py-0.5 rounded bg-[#0b1628]/85 text-white font-mono font-bold text-[8px] border whitespace-nowrap leading-none" style="border-color: ${ac.colorHex};">
-          ${ac.callsign}
+          ${escapeHtml(ac.callsign)}
         </div>
       `;
 
@@ -1482,8 +1491,8 @@ export default function GisMap({ assets, onAssetsUpdated }: GisMapProps) {
       el.innerHTML = `
         <div class="px-2 py-0.5 rounded-md bg-[#0b1628]/92 text-white font-mono font-bold text-[9.5px] border shadow-lg whitespace-nowrap flex items-center gap-1.5" style="border-color: ${color};">
           <span class="w-2 h-2 rounded-full" style="background-color: ${color};"></span>
-          <span>METAR ${st.icaoId}</span>
-          <span style="color: ${color};">${st.fltCat}</span>
+          <span>METAR ${escapeHtml(st.icaoId)}</span>
+          <span style="color: ${color};">${escapeHtml(st.fltCat)}</span>
         </div>
       `;
 
@@ -1624,7 +1633,7 @@ export default function GisMap({ assets, onAssetsUpdated }: GisMapProps) {
       el.innerHTML = `
         <div class="-mt-6 px-1.5 py-0.5 rounded-full bg-[#0b1628]/90 text-white font-mono font-bold text-[8.5px] border shadow-lg whitespace-nowrap leading-none flex items-center gap-1" style="border-color: ${unit.colorHex};">
           <span class="w-1.5 h-1.5 rounded-full" style="background-color: ${unit.colorHex};"></span>
-          ${unit.code}
+          ${escapeHtml(unit.code)}
         </div>
       `;
 

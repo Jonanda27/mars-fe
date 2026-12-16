@@ -254,9 +254,9 @@ export const UploadSTSModal: React.FC<UploadSTSModalProps> = ({
                   <input
                     id="paymentAmountInput"
                     type="number"
-                    min={1}
+                    min={0.01}
                     max={remainingDue > 0 ? remainingDue : undefined}
-                    step={1}
+                    step="any"
                     value={paymentAmount ?? ''}
                     onChange={(e) => setPaymentAmount(e.target.value)}
                     placeholder={String(remainingDue)}

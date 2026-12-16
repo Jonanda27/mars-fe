@@ -47,7 +47,10 @@ export const PosCashierPanel: React.FC<PosCashierPanelProps> = ({
     );
   }
 
-  const totalTagihan = Number(selectedInvoice.amount) + Number(selectedInvoice.penalty_amount || 0);
+  const totalTagihan = Math.max(
+    0,
+    Number(selectedInvoice.amount) + Number(selectedInvoice.penalty_amount || 0) - Number(selectedInvoice.paid_amount || 0)
+  );
   const kembalian = paymentMethod === 'tunai' && uangDiterima !== '' 
     ? Number(uangDiterima) - totalTagihan 
     : 0;

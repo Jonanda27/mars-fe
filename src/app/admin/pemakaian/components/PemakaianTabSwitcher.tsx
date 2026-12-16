@@ -19,7 +19,7 @@ export const PemakaianTabSwitcher: React.FC<PemakaianTabSwitcherProps> = ({
   totalCheckout,
 }) => {
   return (
-    <div className="flex border-b border-slate-200 bg-white px-4 pt-2 shadow-2xs">
+    <div className="flex overflow-x-auto whitespace-nowrap border-b border-slate-200 bg-white px-4 pt-2 shadow-2xs">
       <button
         type="button"
         onClick={() => setActiveTab('overnight')}

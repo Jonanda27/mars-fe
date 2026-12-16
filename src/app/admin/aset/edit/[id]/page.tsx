@@ -103,7 +103,17 @@ export default function EditAsetPage() {
         const rawJa = (data.jenis_aset || '').toLowerCase();
         if (rawJa.includes('apron')) {
           ja = 'Apron';
-        } else if (rawJa.includes('ruang') || rawJa.includes('kios') || rawJa.includes('gudang') || rawJa.includes('lahan') || rawJa.includes('konter')) {
+        } else if (
+          rawJa.includes('ruang') ||
+          rawJa.includes('kios') ||
+          rawJa.includes('gudang') ||
+          rawJa.includes('lahan') ||
+          rawJa.includes('konter') ||
+          rawJa.includes('office') ||
+          rawJa.includes('kargo') ||
+          rawJa.includes('terminal') ||
+          rawJa.includes('komersial')
+        ) {
           ja = 'Ruangan';
         } else {
           ja = 'Hanggar';

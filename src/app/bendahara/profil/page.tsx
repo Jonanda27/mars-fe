@@ -6,7 +6,7 @@ export default function BendaharaProfilePage() {
   return (
     <OfficialProfileSettings
       roleTitle="Bendahara Penerima"
-      roleDescription="Atur nama lengkap, NIP, pangkat, jabatan, dan tanda tangan digital Bendahara Khusus Penerima (BKP) untuk dokumen setoran dan laporan kas daerah."
+      roleDescription="Atur nama lengkap, NIP, pangkat, dan jabatan Bendahara Khusus Penerima (BKP) untuk dokumen setoran dan laporan kas daerah."
       defaultJabatan="Bendahara Khusus Penerima (BKP)"
       affectedDocuments={[
         'e-SSRD (Kolom Petugas Tempat Pembayaran)',

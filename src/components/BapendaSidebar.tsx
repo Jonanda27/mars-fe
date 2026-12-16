@@ -17,6 +17,12 @@ export default function BapendaSidebar({
   onCloseMobile?: () => void;
 }>) {
   const { user } = useAuthStore();
+  const roleLower = (user?.role || '').toLowerCase();
+  const isApip = roleLower === 'apip';
+  const isBpk = roleLower === 'bpk';
+  const portalTitle = isApip ? 'Portal APIP / Inspektorat' : isBpk ? 'Portal Pemeriksa BPK' : 'Portal BAPENDA';
+  const statusLabel = isApip ? 'APIP Auditor Online' : isBpk ? 'BPK Auditor Online' : 'BAPENDA Online';
+  const defaultName = isApip ? 'APIP Inspektorat' : isBpk ? 'Tim Pemeriksa BPK' : 'BAPENDA Mimika';
 
   const navItems: NavItem[] = [
     { href: "/bapenda", label: "Pemasukan & Piutang", icon: <BarChart3 /> },
@@ -30,14 +36,14 @@ export default function BapendaSidebar({
       onToggle={onToggle}
       isMobileOpen={isMobileOpen}
       onCloseMobile={onCloseMobile}
-      userName={user?.nama_lengkap || user?.username || 'BAPENDA Mimika'}
+      userName={user?.nama_lengkap || user?.username || defaultName}
       userAvatar={user?.username?.charAt(0).toUpperCase() || <Building2 className="w-5 h-5" />}
       userStatus={
         <>
-          <Circle className="w-[10px] h-[10px] mr-1 fill-[#00a65a] text-[#00a65a]" /> BAPENDA Online
+          <Circle className="w-[10px] h-[10px] mr-1 fill-[#00a65a] text-[#00a65a]" /> {statusLabel}
         </>
       }
-      headerTitle="Portal BAPENDA"
+      headerTitle={portalTitle}
       navItems={navItems}
     />
   );

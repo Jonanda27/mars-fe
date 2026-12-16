@@ -40,6 +40,7 @@ export const getStatusColorClass = (status: string): string => {
 
   // 1b. Kurang Dibayar / Partially Paid (Oranye Tua AdminLTE)
   if (
+    s.includes('kurang bayar') ||
     s.includes('kurang dibayar') ||
     s.includes('partially') ||
     s.includes('cicilan')

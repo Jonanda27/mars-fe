@@ -437,7 +437,7 @@ export default function PetugasVerifikasiJadwalPage() {
 
         {/* Footer info */}
         <div className="p-3 bg-slate-50 border-t border-slate-200 text-slate-500 text-[11px] flex justify-between items-center">
-          <span>Menampilkan {filteredSchedules.length} dari {schedules.length} total pengajuan</span>
+          <span>Menampilkan {filteredSchedules.length} dari {mozesSchedules.length} total pengajuan</span>
           <span>Sistem Informasi Hanggar Mozes Kilangin</span>
         </div>
       </div>
@@ -458,7 +458,10 @@ export default function PetugasVerifikasiJadwalPage() {
           </div>
           <div className="divide-y divide-slate-100">
             {pendingExtensions.map((ext: any) => {
-              const extReq = ext.specific_needs?.extension_request;
+              const extSpec = typeof ext.specific_needs === 'string'
+                ? (() => { try { return JSON.parse(ext.specific_needs); } catch { return {}; } })()
+                : (ext.specific_needs || {});
+              const extReq = extSpec?.extension_request;
               return (
                 <div key={ext.id} className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/60">
                   <div className="space-y-1">

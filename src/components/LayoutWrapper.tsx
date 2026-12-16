@@ -100,6 +100,31 @@ export default function LayoutWrapper({ children }: Readonly<{ children: React.R
       onCloseMobile: handleCloseMobile,
     };
 
+    if (pathname.startsWith('/superadmin') || isSuperAdminRole(userRole)) {
+      return <SuperAdminSidebar {...commonProps} />;
+    }
+    if (pathname.startsWith('/bendahara')) {
+      return <BendaharaSidebar {...commonProps} />;
+    }
+    if (pathname.startsWith('/bapenda')) {
+      return <BapendaSidebar {...commonProps} />;
+    }
+    if (pathname.startsWith('/dinas')) {
+      return <DinasSidebar {...commonProps} />;
+    }
+    if (pathname.startsWith('/admin')) {
+      return <Sidebar {...commonProps} />;
+    }
+    if (pathname.startsWith('/tenant')) {
+      return <TenantSidebar {...commonProps} />;
+    }
+    if (pathname.startsWith('/petugas')) {
+      return <PetugasSidebar {...commonProps} />;
+    }
+    if (pathname.startsWith('/eksekutif')) {
+      return <EksekutifSidebar {...commonProps} />;
+    }
+
     if (isSuperAdmin) {
       return <SuperAdminSidebar {...commonProps} />;
     }

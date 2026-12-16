@@ -49,8 +49,8 @@ export const SuratSKRDPerda = forwardRef<HTMLDivElement, SuratSKRDPerdaProps>(({
     if (isDenda) {
       return `${detailsObj?.overdue_days || 0} Hari (${detailsObj?.months_overdue || 1} Bulan)`;
     }
-    if (Array.isArray(invoice.details) && invoice.details.length > 0) {
-      const dates = invoice.details
+    if (Array.isArray(detailsObj) && detailsObj.length > 0) {
+      const dates = detailsObj
         .map((d: any) => ({ entry: d.entry_time, exit: d.exit_time }))
         .filter((d: any) => Boolean(d.entry));
       if (dates.length > 0) {
@@ -228,9 +228,9 @@ export const SuratSKRDPerda = forwardRef<HTMLDivElement, SuratSKRDPerdaProps>(({
                     </div>
                   )}
                   {(() => {
-                    const itemsList = Array.isArray(invoice.details)
-                      ? invoice.details
-                      : (Array.isArray((invoice.details as any)?.items) ? (invoice.details as any).items : []);
+                    const itemsList = Array.isArray(detailsObj)
+                      ? detailsObj
+                      : (Array.isArray(detailsObj?.items) ? detailsObj.items : []);
                     return itemsList.length > 0 ? (
                       <div className="mt-1 pl-3 space-y-0.5 text-[7.5pt] text-slate-700">
                         {itemsList.map((seg: any, sIdx: number) => (

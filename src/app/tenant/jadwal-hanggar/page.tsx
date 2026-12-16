@@ -231,7 +231,7 @@ export default function TenantJadwalHanggarPage() {
         }
       }
     }
-  }, [selectedAircraft, arrivalDate]);
+  }, [selectedAircraft]);
 
   // Map Referensi Tiket Sewa untuk Tabel Roster
   const aircraftBookingMap = useMemo(() => {

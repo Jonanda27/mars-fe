@@ -5,6 +5,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { useRouter } from 'next/navigation';
 import { useNotificationStore, Notification } from '@/store/useNotificationStore';
 import { formatSafeDate } from '@/utils/safeFormat';
+import { normalizeRole, isBendaharaRole, isBapendaRole, isEksekutifRole } from '@/utils/routeGuard';
 import toast from 'react-hot-toast';
 
 interface TopNavbarProps {
@@ -142,14 +143,22 @@ export default function TopNavbar({ onToggleSidebar }: TopNavbarProps) {
     setShowNotifDropdown(false);
     if (link) {
       let targetLink = link;
-      const roleLower = (user?.role || '').toLowerCase();
+      const roleNorm = normalizeRole(user?.role);
       if (targetLink.startsWith('/admin')) {
-        if (['dinas', 'kepala dinas', 'kadis', 'bapenda'].includes(roleLower)) {
-          targetLink = targetLink.replace(/^\/admin/, '/dinas');
-        } else if (roleLower === 'bendahara') {
-          targetLink = targetLink.replace(/^\/admin/, '/bendahara');
-        } else if (roleLower === 'eksekutif') {
+        if (isBapendaRole(roleNorm)) {
+          targetLink = targetLink.includes('/laporan') ? '/bapenda/laporan' : '/bapenda';
+        } else if (isBendaharaRole(roleNorm)) {
+          if (targetLink.startsWith('/admin/tagihan') || targetLink.startsWith('/admin/pembayaran')) {
+            targetLink = '/bendahara/pembayaran';
+          } else if (targetLink.startsWith('/admin/laporan') || targetLink.startsWith('/admin/peringatan')) {
+            targetLink = targetLink.replace(/^\/admin/, '/bendahara');
+          } else {
+            targetLink = '/bendahara';
+          }
+        } else if (isEksekutifRole(roleNorm)) {
           targetLink = targetLink.replace(/^\/admin/, '/eksekutif');
+        } else if (['dinas', 'kepala_bidang', 'kasi_hanggar'].includes(roleNorm)) {
+          targetLink = targetLink.replace(/^\/admin/, '/dinas');
         }
       }
       router.push(targetLink);

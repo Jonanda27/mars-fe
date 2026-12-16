@@ -186,8 +186,8 @@ export default function EksekutifPermohonanDetailPage() {
         </div>
       )}
 
-      {/* Action Card 2: Tahap Draft Kontrak / Menunggu Pengesahan Kadis */}
-      {(app.status === 'Draft Kontrak' || app.status === 'Menunggu Persetujuan Kadis' || app.status === 'Menunggu Pengesahan Kadis') && (
+      {/* Action Card 2: Tahap Menunggu Pengesahan Kadis (Setelah Tenant TTD Kontrak) */}
+      {(app.status === 'Menunggu Persetujuan Kadis' || app.status === 'Menunggu Pengesahan Kadis') && (
         <div className="bg-white border-t-[3px] border-[#3c8dbc] border-l-4 border-l-[#3c8dbc] shadow-sm p-4 sm:p-5 rounded-none">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
@@ -366,7 +366,7 @@ export default function EksekutifPermohonanDetailPage() {
                 {app.assets && (
                   <p className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1">
                     <MapPin className="w-3 h-3 text-slate-400" />
-                    {app.assets.lokasi_detail || 'Bandara Mozes Kilangin'} • {app.assets.luas ? `${app.assets.luas} m²` : '-'}
+                    {app.assets.lokasi || 'Bandara Mozes Kilangin'} • {app.assets.luas ? `${app.assets.luas} m²` : '-'}
                   </p>
                 )}
               </div>
