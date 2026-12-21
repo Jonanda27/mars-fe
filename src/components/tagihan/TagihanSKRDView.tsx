@@ -19,7 +19,7 @@ import { SSRDPreviewModal } from './modals/SSRDPreviewModal';
 import { normalizeRole } from '@/utils/routeGuard';
 
 interface TagihanSKRDViewProps {
-  readonly role?: 'admin' | 'dinas';
+  readonly role?: 'admin' | 'dinas' | 'bendahara';
 }
 
 export const TagihanSKRDView: React.FC<TagihanSKRDViewProps> = ({ role = 'admin' }) => {
@@ -98,8 +98,9 @@ export const TagihanSKRDView: React.FC<TagihanSKRDViewProps> = ({ role = 'admin'
 
   const userRole = normalizeRole(currentUser?.role);
   const isMiniAdmin = false;
-  const isMozesAdmin = userRole === 'admin' || ['admin_hanggar_apron', 'admin_ruangan'].includes(userRole);
-  const isDinas = role === 'dinas' || ['dinas', 'kepala dinas'].includes(userRole);
+  const isMozesAdmin = ['admin', 'superadmin', 'admin_hanggar_apron', 'admin_ruangan'].includes(userRole);
+  const isDinas = role === 'dinas' || ['dinas', 'kepala dinas', 'kepala_bidang', 'kasi_hanggar', 'sekretaris'].includes(userRole);
+  const canVerifyPayment = role === 'bendahara' || isDinas || isMozesAdmin || ['bendahara_penerima'].includes(userRole);
 
   const handleVerify = async (id: number, payload?: { amount_paid?: number; notes?: string }) => {
     try {
@@ -232,12 +233,12 @@ export const TagihanSKRDView: React.FC<TagihanSKRDViewProps> = ({ role = 'admin'
           <h1 className="text-[24px] font-normal text-[#333] flex items-baseline">
             Tagihan e-SKRD{' '}
             <span className="text-[15px] font-light text-[#777] ml-2">
-              {role === 'dinas' ? 'Dinas Perhubungan Kab. Mimika' : (isMiniAdmin ? (currentUser?.airport_name || 'Mini Airport') : 'Bandara Mozes Kilangin')}
+              {role === 'bendahara' ? 'Bendahara Penerima Dishub' : role === 'dinas' ? 'Dinas Perhubungan Kab. Mimika' : (isMiniAdmin ? (currentUser?.airport_name || 'Mini Airport') : 'Bandara Mozes Kilangin')}
             </span>
           </h1>
         </div>
         <div className="text-[12px] text-[#777] flex items-center bg-[#ecf0f5] p-2">
-          <span className="mr-1">{role === 'dinas' ? 'Dinas' : (isMiniAdmin ? 'Admin Mini Airport' : 'Admin')}</span> / <span className="ml-1 font-medium">Tagihan e-SKRD</span>
+          <span className="mr-1">{role === 'bendahara' ? 'Bendahara' : role === 'dinas' ? 'Dinas' : (isMiniAdmin ? 'Admin Mini Airport' : 'Admin')}</span> / <span className="ml-1 font-medium">{role === 'bendahara' ? 'Pembayaran & SSRD' : 'Tagihan e-SKRD'}</span>
         </div>
       </header>
 
@@ -256,7 +257,7 @@ export const TagihanSKRDView: React.FC<TagihanSKRDViewProps> = ({ role = 'admin'
           Daftar SKRD Terbit ({invoices.length})
         </button>
 
-        {!isMiniAdmin && (
+        {!isMiniAdmin && role !== 'bendahara' && (
           <button
             type="button"
             onClick={() => setActiveTab('penetapan-hanggar')}
@@ -286,6 +287,7 @@ export const TagihanSKRDView: React.FC<TagihanSKRDViewProps> = ({ role = 'admin'
           invoices={invoices}
           isLoading={isLoading}
           isDinas={isDinas}
+          canVerifyPayment={canVerifyPayment}
           onOpenVerify={(inv) => {
             setVerifyingInvoice(inv);
             setShowVerifyModal(true);

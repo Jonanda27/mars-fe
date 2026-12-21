@@ -14,6 +14,7 @@ interface TagihanTableProps {
   readonly invoices: Invoice[];
   readonly isLoading: boolean;
   readonly isDinas: boolean;
+  readonly canVerifyPayment?: boolean;
   readonly onOpenVerify: (inv: Invoice) => void;
   readonly onOpenSkrd: (inv: Invoice) => void;
   readonly onOpenSsrd?: (inv: Invoice) => void;
@@ -26,6 +27,7 @@ export const TagihanTable: React.FC<TagihanTableProps> = ({
   invoices,
   isLoading,
   isDinas,
+  canVerifyPayment,
   onOpenVerify,
   onOpenSkrd,
   onOpenSsrd,
@@ -201,7 +203,7 @@ export const TagihanTable: React.FC<TagihanTableProps> = ({
                           >
                             <CheckCircle2 className="w-3.5 h-3.5 mr-1 text-white" /> Verifikasi
                           </button>
-                        ) : (item.status === 'Partially Paid' && isDinas) && (
+                        ) : (item.status === 'Partially Paid' && (canVerifyPayment ?? isDinas)) && (
                           <button 
                             onClick={() => onOpenVerify(item)}
                             className="bg-amber-50 border border-amber-300 text-amber-800 hover:bg-amber-100 px-2 py-1 text-[11px] font-bold inline-flex items-center justify-center shadow-xs cursor-pointer"

@@ -12,7 +12,14 @@ import { useAuthStore } from '@/store/useAuthStore';
 
 function getAssetLabel(contract: Contract): string {
   if (contract.contract_type === 'PKS Payung Mini Airport') {
-    const f = (contract.fasilitas as any) || {};
+    let f: any = contract.fasilitas || {};
+    if (typeof f === 'string') {
+      try {
+        f = JSON.parse(f);
+      } catch {
+        f = {};
+      }
+    }
     return `Bandara ${f.airport_name || 'Perintis'} (${f.airport_code || 'MINI'})`;
   }
   if (contract.contract_type === 'Payung' || contract.contract_type === 'PKS Payung Mozes Kilangin') {

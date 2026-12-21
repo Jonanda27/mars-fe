@@ -65,7 +65,7 @@ export default function SignaturePad({ onSave, onCancel }: SignaturePadProps) {
           onClick={handleSave}
           className="px-4 py-2 text-sm font-medium text-white bg-[#3c8dbc] hover:bg-[#367fa9] rounded-lg transition-colors flex-1"
         >
-          Simpan TTE
+          Simpan Tanda Tangan
         </button>
       </div>
     </div>

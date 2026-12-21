@@ -250,9 +250,10 @@ export default function PendaratanDaruratPage() {
     return { readyContracts: ready, activeOnFieldContracts: active };
   }, [emergencyContracts]);
 
-  // Synchronize selectedContract strictly with readyContracts & auto-set intelligent default tab once
+  // Synchronize selectedContract strictly with readyContracts & auto-set intelligent default tab once after loading
   const hasAutoSelectedTab = React.useRef(false);
   useEffect(() => {
+    if (isLoadingData) return;
     if (readyContracts.length === 0) {
       setSelectedContract(null);
       if (!hasAutoSelectedTab.current) {
@@ -268,7 +269,7 @@ export default function PendaratanDaruratPage() {
         hasAutoSelectedTab.current = true;
       }
     }
-  }, [readyContracts.length]);
+  }, [isLoadingData, readyContracts.length]);
 
   // Compute selected contract details
   const contractFasilitas = useMemo(() => {

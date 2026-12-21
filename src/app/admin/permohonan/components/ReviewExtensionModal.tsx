@@ -29,7 +29,10 @@ export const ReviewExtensionModal: React.FC<ReviewExtensionModalProps> = ({
   const [adminNotes, setAdminNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const parsedSpec = safeJsonParse<Record<string, any>>(application?.specific_needs, {});
+  const parsedSpec = useMemo(
+    () => safeJsonParse<Record<string, any>>(application?.specific_needs, {}),
+    [application?.specific_needs]
+  );
   const extensionReq = parsedSpec?.extension_request || null;
   const originalEndDate = extensionReq?.original_end_date || application?.end_date;
   const requestedEndDate = extensionReq?.requested_end_date;
@@ -47,13 +50,14 @@ export const ReviewExtensionModal: React.FC<ReviewExtensionModalProps> = ({
 
   const isRoomRental = !isAviation;
 
+  const hasExtensionReq = Boolean(extensionReq);
   useEffect(() => {
-    if (isOpen && application && extensionReq) {
+    if (isOpen && application && hasExtensionReq) {
       fetchAvailability();
       setSelectedAssetId(application.asset_id || null);
       setAdminNotes('');
     }
-  }, [isOpen, application, extensionReq]);
+  }, [isOpen, application?.id, hasExtensionReq]);
 
   const fetchAvailability = async () => {
     if (!application || !extensionReq) return;

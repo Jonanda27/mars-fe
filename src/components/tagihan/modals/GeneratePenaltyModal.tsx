@@ -34,10 +34,10 @@ export const GeneratePenaltyModal: React.FC<GeneratePenaltyModalProps> = ({
     const due = new Date(inv.due_date);
     const now = new Date();
     const diffMs = now.getTime() - due.getTime();
-    const days = Math.max(1, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
+    const days = Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
     const months = Math.max(1, Math.ceil(days / 30));
-    const principal = Number(inv.amount || 0);
-    const penaltyAmount = Math.round(principal * (ratePct / 100) * months);
+    const remainingPrincipal = Math.max(0, Number(inv.amount || 0) - Number(inv.paid_amount || 0));
+    const penaltyAmount = Math.round(remainingPrincipal * (ratePct / 100) * months);
     return { days, months, penaltyAmount };
   };
 

@@ -47,6 +47,11 @@ export default function DinasReviewPermohonanPage() {
     try {
       setLoading(true);
       const appData = await rentalService.getApplicationById(Number.parseInt(id, 10));
+      if (typeof appData.specific_needs === 'string') {
+        try {
+          appData.specific_needs = JSON.parse(appData.specific_needs);
+        } catch {}
+      }
       setApp(appData);
       setSelectedAssetId(appData.asset_id?.toString() || '');
 
@@ -179,10 +184,7 @@ export default function DinasReviewPermohonanPage() {
       try {
         const assetIdToPass = !isMini && selectedAssetId ? Number.parseInt(selectedAssetId, 10) : undefined;
         if (status === 'Draft Kontrak') {
-          if (!isMini && app?.asset_id?.toString() !== selectedAssetId && assetIdToPass) {
-             await rentalService.updateApplicationStatus(Number.parseInt(id, 10), 'Reviewed', assetIdToPass);
-          }
-          await rentalService.approveKadis(Number.parseInt(id, 10));
+          await rentalService.updateApplicationStatus(Number.parseInt(id, 10), 'Draft Kontrak', assetIdToPass);
           toast.success('Validasi berhasil! Draft PKS berhasil dibuat otomatis.');
         } else {
           const allocatedStand = typeof extraData === 'string' ? extraData : extraData?.allocated_stand;

@@ -341,9 +341,14 @@ export const StepPayungSigning: React.FC<StepPayungSigningProps> = ({ app, onSuc
               <div>
                 <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Tanggal Unggah TTD</p>
                 <p className="text-[13px] text-slate-800 font-medium">
-                  {contract.tenant_signature 
-                    ? dayjs(contract.tenant_signature).format('DD MMMM YYYY, HH:mm') 
-                    : (contract.updated_at ? dayjs(contract.updated_at).format('DD MMMM YYYY') : '-')}
+                  {contract.tenant_signature &&
+                   !String(contract.tenant_signature).startsWith('data:') &&
+                   !String(contract.tenant_signature).startsWith('http') &&
+                   dayjs(contract.tenant_signature).isValid()
+                    ? dayjs(contract.tenant_signature).format('DD MMMM YYYY, HH:mm')
+                    : (contract.updated_at
+                        ? dayjs(contract.updated_at).format('DD MMMM YYYY, HH:mm')
+                        : (contract.created_at ? dayjs(contract.created_at).format('DD MMMM YYYY') : '-'))}
                 </p>
               </div>
               <div>

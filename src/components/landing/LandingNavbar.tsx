@@ -38,21 +38,24 @@ export default function LandingNavbar() {
 
         {/* Menu Navigasi Tengah (Desktop) */}
         <nav className="hidden lg:flex items-center gap-6 xl:gap-8 text-[13px] font-medium text-white/85">
-          <a href="#beranda" className="hover:text-sky-300 transition-colors py-1 drop-shadow-sm">
+          <Link href="/#beranda" className="hover:text-sky-300 transition-colors py-1 drop-shadow-sm">
             Beranda
-          </a>
-          <a href="#layanan" className="hover:text-sky-300 transition-colors py-1 drop-shadow-sm">
+          </Link>
+          <Link href="/#layanan" className="hover:text-sky-300 transition-colors py-1 drop-shadow-sm">
             Fitur Unggulan
-          </a>
-          <a href="#cek-tagihan" className="hover:text-sky-300 transition-colors py-1 drop-shadow-sm">
+          </Link>
+          <Link href="/#cek-tagihan" className="hover:text-sky-300 transition-colors py-1 drop-shadow-sm">
             Cek SKRD
-          </a>
-          <a href="#pembayaran" className="hover:text-sky-300 transition-colors py-1 drop-shadow-sm">
+          </Link>
+          <Link href="/#pembayaran" className="hover:text-sky-300 transition-colors py-1 drop-shadow-sm">
             Sistem Pembayaran
-          </a>
-          <a href="#berita" className="hover:text-sky-300 transition-colors py-1 drop-shadow-sm">
+          </Link>
+          <Link href="/#berita" className="hover:text-sky-300 transition-colors py-1 drop-shadow-sm">
             Berita &amp; Informasi
-          </a>
+          </Link>
+          <Link href="/manual-book" className="hover:text-sky-300 transition-colors py-1 drop-shadow-sm">
+            Manual Book
+          </Link>
         </nav>
 
         {/* Tombol Aksi Kanan (Desktop): Masuk & Daftar Sekarang */}
@@ -86,41 +89,48 @@ export default function LandingNavbar() {
       {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && (
         <div className="lg:hidden bg-slate-950/95 backdrop-blur-xl border-b border-slate-800 px-6 py-5 shadow-2xl text-xs sm:text-sm font-medium flex flex-col gap-3.5">
-          <a 
-            href="#beranda" 
+          <Link 
+            href="/#beranda" 
             onClick={() => setMobileMenuOpen(false)}
             className="text-white hover:text-sky-400 py-1"
           >
             Beranda
-          </a>
-          <a 
-            href="#layanan" 
+          </Link>
+          <Link 
+            href="/#layanan" 
             onClick={() => setMobileMenuOpen(false)}
             className="text-slate-300 hover:text-sky-400 py-1"
           >
             Fitur Unggulan
-          </a>
-          <a 
-            href="#cek-tagihan" 
+          </Link>
+          <Link 
+            href="/#cek-tagihan" 
             onClick={() => setMobileMenuOpen(false)}
             className="text-slate-300 hover:text-sky-400 py-1"
           >
             Cek SKRD
-          </a>
-          <a 
-            href="#pembayaran" 
+          </Link>
+          <Link 
+            href="/#pembayaran" 
             onClick={() => setMobileMenuOpen(false)}
             className="text-slate-300 hover:text-sky-400 py-1"
           >
             Sistem Pembayaran
-          </a>
-          <a 
-            href="#berita" 
+          </Link>
+          <Link 
+            href="/#berita" 
             onClick={() => setMobileMenuOpen(false)}
             className="text-slate-300 hover:text-sky-400 py-1"
           >
             Berita &amp; Informasi
-          </a>
+          </Link>
+          <Link 
+            href="/manual-book" 
+            onClick={() => setMobileMenuOpen(false)}
+            className="text-slate-300 hover:text-sky-400 py-1"
+          >
+            Manual Book
+          </Link>
           <div className="pt-3 border-t border-slate-800/80 flex flex-col gap-2.5">
             <Link 
               href="/login" 

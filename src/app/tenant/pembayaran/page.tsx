@@ -53,7 +53,7 @@ export default function RiwayatPembayaranPage() {
       if (searchTerm) {
         const s = searchTerm.toLowerCase();
         const matchNumber = (inv.invoice_number || '').toLowerCase().includes(s);
-        const matchMethod = (inv.payment_method || '').toLowerCase().includes(s);
+        const matchMethod = (inv.payment_method || 'STS Bank Papua').toLowerCase().includes(s);
         const matchContract = (inv.contracts?.contract_number || '').toLowerCase().includes(s);
         const matchType = (inv.invoice_type || '').toLowerCase().includes(s);
         if (!matchNumber && !matchMethod && !matchContract && !matchType) return false;

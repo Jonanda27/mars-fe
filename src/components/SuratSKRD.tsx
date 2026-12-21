@@ -82,7 +82,7 @@ const SuratSKRD = forwardRef<HTMLDivElement, SuratSKRDProps>(({ invoice }, ref) 
 
   const isHanggar = !isDenda && !isRuangan && !isMiniAirport && !isApron && Boolean(
     invoice.invoice_type === 'Sewa Hanggar' || 
-    (Array.isArray(invoice.details) && invoice.details.length > 0) || 
+    (Array.isArray(detailsObj) && detailsObj.length > 0) || 
     invoice.invoice_number?.includes('HGR') ||
     contract?.contract_number?.includes('PAYUNG') ||
     contract?.contract_number?.includes('HGR') ||
@@ -119,8 +119,8 @@ const SuratSKRD = forwardRef<HTMLDivElement, SuratSKRDProps>(({ invoice }, ref) 
     if (isMiniAirport && detailsObj.entry_time) {
       return dayjs(detailsObj.entry_time).format('DD-MM-YYYY');
     }
-    if (Array.isArray(invoice.details) && invoice.details.length > 0) {
-      const dates = invoice.details
+    if (Array.isArray(detailsObj) && detailsObj.length > 0) {
+      const dates = detailsObj
         .map((d: any) => ({ entry: d.entry_time, exit: d.exit_time }))
         .filter((d: any) => Boolean(d.entry));
       if (dates.length > 0) {
@@ -135,8 +135,8 @@ const SuratSKRD = forwardRef<HTMLDivElement, SuratSKRDProps>(({ invoice }, ref) 
     return dayjs(invoice.created_at).format('DD-MM-YYYY');
   };
 
-  const invoiceItemsList = Array.isArray(invoice.details)
-    ? invoice.details
+  const invoiceItemsList = Array.isArray(detailsObj)
+    ? detailsObj
     : (Array.isArray(detailsObj?.items) ? detailsObj.items : []);
 
   return (

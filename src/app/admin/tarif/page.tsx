@@ -20,6 +20,7 @@ export default function MasterTarifPage() {
   const normalizedRole = normalizeRole(user?.role);
   const isMiniAdmin = normalizedRole === 'admin_mini_airport' || Boolean(user?.mini_airport_id);
   const isMozesAdmin = (normalizedRole === 'admin' || ['admin_hanggar_apron', 'admin_ruangan'].includes(normalizedRole)) && !isMiniAdmin;
+  const canManageTariff = ['admin', 'superadmin'].includes(normalizedRole);
 
   const [activeTab, setActiveTab] = useState<'tariff' | 'tax'>(isMiniAdmin ? 'tax' : 'tariff');
   const [tariffs, setTariffs] = useState<MasterTariff[]>([]);
@@ -108,15 +109,17 @@ export default function MasterTarifPage() {
       {/* TAB 1: MASTER TARIF MOZES KILANGIN */}
       {activeTab === 'tariff' && (
         <div className="space-y-4">
-          <div className="flex justify-between items-center">
-            <Link 
-              href="/admin/tarif/tambah" 
-              className="bg-[#3c8dbc] hover:bg-[#367fa9] text-white px-3.5 py-2 text-xs font-bold shadow-xs inline-flex items-center gap-2 transition-colors rounded-xs"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Tambah Tarif Mozes</span>
-            </Link>
-          </div>
+          {canManageTariff && (
+            <div className="flex justify-between items-center">
+              <Link 
+                href="/admin/tarif/tambah" 
+                className="bg-[#3c8dbc] hover:bg-[#367fa9] text-white px-3.5 py-2 text-xs font-bold shadow-xs inline-flex items-center gap-2 transition-colors rounded-xs"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Tambah Tarif Mozes</span>
+              </Link>
+            </div>
+          )}
 
           <div className="bg-white border-t-[3px] border-[#3c8dbc] shadow-xs">
             <div className="p-3 border-b border-[#f4f4f4] flex flex-col sm:flex-row justify-between sm:items-center gap-2">
@@ -145,20 +148,20 @@ export default function MasterTarifPage() {
                     <th className="py-2.5 px-4 font-bold">Tarif Dasar</th>
                     <th className="py-2.5 px-4 font-bold text-center">Satuan</th>
                     <th className="py-2.5 px-4 font-bold text-center">Status</th>
-                    <th className="py-2.5 px-4 font-bold text-center">Aksi</th>
+                    {canManageTariff && <th className="py-2.5 px-4 font-bold text-center">Aksi</th>}
                   </tr>
                 </thead>
                 <tbody>
                   {loading ? (
                     <tr>
-                      <td colSpan={7} className="p-8 text-center text-slate-500">
+                      <td colSpan={canManageTariff ? 7 : 6} className="p-8 text-center text-slate-500">
                         <Loader2 className="w-6 h-6 animate-spin text-[#3c8dbc] mx-auto mb-2" />
                         <p>Memuat data tarif...</p>
                       </td>
                     </tr>
                   ) : filteredTariffs.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="p-8 text-center text-slate-500">
+                      <td colSpan={canManageTariff ? 7 : 6} className="p-8 text-center text-slate-500">
                         Tidak ada data tarif sewa ditemukan
                       </td>
                     </tr>
@@ -177,25 +180,27 @@ export default function MasterTarifPage() {
                         <td className="py-2.5 px-4 text-center">
                           <StatusBadge status={t.status === 'Active' ? 'Aktif' : 'Inaktif'} />
                         </td>
-                        <td className="py-2.5 px-4 text-center">
-                          <div className="flex items-center justify-center gap-1.5">
-                            <Link 
-                              href={`/admin/tarif/edit/${t.id}`}
-                              className="bg-[#3c8dbc] text-white p-1 hover:bg-[#367fa9] rounded-2xs shadow-2xs" 
-                              title="Edit Tarif"
-                            >
-                              <Edit2 className="w-3.5 h-3.5" />
-                            </Link>
-                            <button
-                              onClick={() => handleDeleteTariff(t.id)}
-                              disabled={deleting}
-                              className="bg-[#dd4b39] text-white p-1 hover:bg-[#c9302c] rounded-2xs shadow-2xs disabled:opacity-50 cursor-pointer" 
-                              title="Hapus Tarif"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </td>
+                        {canManageTariff && (
+                          <td className="py-2.5 px-4 text-center">
+                            <div className="flex items-center justify-center gap-1.5">
+                              <Link 
+                                href={`/admin/tarif/edit/${t.id}`}
+                                className="bg-[#3c8dbc] text-white p-1 hover:bg-[#367fa9] rounded-2xs shadow-2xs" 
+                                title="Edit Tarif"
+                              >
+                                <Edit2 className="w-3.5 h-3.5" />
+                              </Link>
+                              <button
+                                onClick={() => handleDeleteTariff(t.id)}
+                                disabled={deleting}
+                                className="bg-[#dd4b39] text-white p-1 hover:bg-[#c9302c] rounded-2xs shadow-2xs disabled:opacity-50 cursor-pointer" 
+                                title="Hapus Tarif"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </td>
+                        )}
                       </tr>
                     ))
                   )}

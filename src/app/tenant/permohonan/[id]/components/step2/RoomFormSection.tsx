@@ -28,6 +28,7 @@ export const RoomFormSection: React.FC<RoomFormSectionProps> = (props) => (
     {props.selectedAsset && (
       <RoomDetailsSchedule
         selectedAsset={props.selectedAsset}
+        selectedAssets={props.selectedAssets}
         formData={props.formData}
         handleChange={props.handleChange}
         isExtension={props.isExtension}

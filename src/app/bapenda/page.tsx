@@ -75,7 +75,23 @@ export default function BapendaDashboardPage() {
     );
   }
 
-  if (!data) return null;
+  if (!data) {
+    return (
+      <div className="p-8 bg-[#ecf0f5] min-h-[calc(100vh-60px)] flex flex-col justify-center items-center text-center">
+        <div className="bg-white border-t-[3px] border-red-500 shadow-sm p-6 max-w-md w-full space-y-3">
+          <p className="font-bold text-slate-800 text-sm">Gagal Memuat Data Portal Monitoring BAPENDA</p>
+          <p className="text-xs text-slate-500">Terjadi gangguan koneksi atau layanan backend belum merespons.</p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="bg-[#3c8dbc] hover:bg-[#367fa9] text-white px-4 py-2 text-xs font-bold cursor-pointer"
+          >
+            Muat Ulang Halaman
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="p-4 bg-[#ecf0f5] min-h-full space-y-4">
@@ -157,6 +173,7 @@ export default function BapendaDashboardPage() {
             >
               <option value="ALL">Semua Status</option>
               <option value="Paid">Lunas (Paid)</option>
+              <option value="Partially Paid">Kurang Bayar (Partially Paid)</option>
               <option value="Unpaid">Belum Lunas (Unpaid)</option>
               <option value="Overdue">Menunggak (Overdue)</option>
               <option value="Pending Verification">Menunggu Verifikasi</option>

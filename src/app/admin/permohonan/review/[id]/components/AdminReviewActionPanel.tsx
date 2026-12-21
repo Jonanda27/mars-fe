@@ -306,7 +306,7 @@ export const AdminReviewActionPanel: React.FC<AdminReviewActionPanelProps> = ({
       
       <div className="p-5">
         
-        {isKadisStep && canValidate && (
+        {isKadisStep && canValidate && isGlobalRole && (
           <div className="mb-6">
             <span className="block text-sm font-bold text-slate-800 mb-1">Persetujuan Surat Permohonan</span>
             <p className="text-[11px] text-slate-500 mb-4 leading-relaxed">
@@ -335,7 +335,7 @@ export const AdminReviewActionPanel: React.FC<AdminReviewActionPanelProps> = ({
           </div>
         )}
 
-        {isKadisStep && !canValidate && (
+        {isKadisStep && (!canValidate || !isGlobalRole) && (
           <div className="text-center p-4">
             <p className="text-sm text-slate-500 font-medium">Menunggu Verifikasi Kepala Dinas (Kadis)</p>
           </div>

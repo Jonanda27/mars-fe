@@ -103,8 +103,10 @@ export const SuratPKSModal: React.FC<SuratPKSModalProps> = ({ contract, onClose 
         </div>
 
         {/* Modal Body: Document Paper */}
-        <div className="p-6 md:p-8 overflow-y-auto bg-slate-100/80 flex-1 flex justify-center print:p-0 print:bg-white">
-          <SuratPKS ref={pksRef} contract={contract} />
+        <div className="p-4 sm:p-6 md:p-8 overflow-y-auto bg-slate-200/80 flex-1 flex justify-center items-start print:p-0 print:bg-white">
+          <div className="w-full max-w-[210mm] h-fit">
+            <SuratPKS ref={pksRef} contract={contract} />
+          </div>
         </div>
 
         {/* Modal Footer */}

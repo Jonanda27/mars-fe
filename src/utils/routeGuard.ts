@@ -1,6 +1,6 @@
 import { UserData } from '@/types/auth';
 
-export const PUBLIC_ROUTES = ['/', '/login', '/register'];
+export const PUBLIC_ROUTES = ['/', '/login', '/register', '/manual-book'];
 
 /**
  * Memeriksa apakah rute dapat diakses oleh publik tanpa login.
@@ -29,6 +29,7 @@ export const normalizeRole = (role?: string | null): string => {
   ) return 'admin_hanggar_apron';
   if (r === 'adminruangan') return 'admin_ruangan';
   if (r === 'adminminiairport') return 'admin_mini_airport';
+  if (r === 'kepala dinas' || r === 'kepala_dinas' || r === 'kadis') return 'kepala dinas';
   if (r === 'sekretaris') return 'sekretaris';
   if (r === 'kepala bidang' || r === 'kabid' || r === 'kepala_bidang') return 'kepala_bidang';
   if (r === 'kepala seksi' || r === 'kasi' || r === 'pic hanggar' || r === 'kasi_hanggar') return 'kasi_hanggar';
@@ -143,7 +144,7 @@ const checkAdminArea = (pathname: string, isAdmin: boolean, user: UserData): Rou
   }
 
   // Jika user adalah Dinas dan mengakses rute /admin/*, alihkan ke rute /dinas/* yang selaras
-  if (role === 'dinas' && pathname.startsWith('/admin')) {
+  if ((role === 'dinas' || role === 'kepala_bidang' || role === 'kasi_hanggar') && pathname.startsWith('/admin')) {
     if (pathname.startsWith('/admin/permohonan')) {
       return { allowed: false, redirectTo: pathname.replace('/admin/permohonan', '/dinas/permohonan') };
     }
@@ -153,7 +154,7 @@ const checkAdminArea = (pathname: string, isAdmin: boolean, user: UserData): Rou
     if (pathname.startsWith('/admin/kontrak')) {
       return { allowed: false, redirectTo: pathname.replace('/admin/kontrak', '/dinas/kontrak') };
     }
-    if (pathname.startsWith('/admin/tagihan')) {
+    if (pathname === '/admin/tagihan' || pathname.startsWith('/admin/tagihan/')) {
       return { allowed: false, redirectTo: pathname.replace('/admin/tagihan', '/dinas/tagihan') };
     }
     if (pathname.startsWith('/admin/peringatan')) {
@@ -182,15 +183,15 @@ const checkDinasArea = (pathname: string, isAdmin: boolean, user: UserData): Rou
     };
   }
 
-  // Jika user adalah Admin/Superadmin dan mengakses rute /dinas/*, alihkan ke rute /admin/* yang selaras
-  if ((role === 'admin' || role === 'superadmin' || role.startsWith('admin_')) && pathname.startsWith('/dinas')) {
+  // Jika user adalah Admin (selain superadmin) dan mengakses rute /dinas/*, alihkan ke rute /admin/* yang selaras
+  if ((role === 'admin' || role.startsWith('admin_')) && pathname.startsWith('/dinas')) {
     if (pathname.startsWith('/dinas/permohonan')) {
       return { allowed: false, redirectTo: pathname.replace('/dinas/permohonan', '/admin/permohonan') };
     }
     if (pathname.startsWith('/dinas/verifikasi')) {
       return { allowed: false, redirectTo: pathname.replace('/dinas/verifikasi', '/admin/verifikasi') };
     }
-    if (pathname.startsWith('/dinas/kontrak')) {
+    if ((pathname === '/dinas/kontrak' || pathname.startsWith('/dinas/kontrak/')) && !pathname.startsWith('/dinas/kontrak/darurat')) {
       return { allowed: false, redirectTo: pathname.replace('/dinas/kontrak', '/admin/kontrak') };
     }
     if (pathname.startsWith('/dinas/tagihan')) {

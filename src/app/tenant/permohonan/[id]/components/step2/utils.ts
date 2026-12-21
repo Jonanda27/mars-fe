@@ -20,11 +20,44 @@ export const calculateAircraftArea = (
   return 0;
 };
 
-export const calculateTotalLeaseEstimate = (asset: Asset | undefined, malam: number): string => {
-  if (!asset?.master_tariffs?.tarif) return '-';
-  const monthlyRate = Number(asset.master_tariffs.tarif) * Number(asset.luas || 0);
-  if (malam > 0) {
-    return (monthlyRate * Math.ceil(malam / 30)).toLocaleString('id-ID');
+export const calculateCalendarMonths = (
+  startDateStr?: string,
+  endDateStr?: string,
+  fallbackMalam = 0
+): number => {
+  if (startDateStr && endDateStr) {
+    const startDate = new Date(startDateStr);
+    const endDate = new Date(endDateStr);
+    if (!Number.isNaN(startDate.getTime()) && !Number.isNaN(endDate.getTime()) && endDate > startDate) {
+      let diffMonths =
+        (endDate.getFullYear() - startDate.getFullYear()) * 12 +
+        (endDate.getMonth() - startDate.getMonth());
+      if (endDate.getDate() > startDate.getDate()) {
+        diffMonths += 1;
+      }
+      return Math.max(1, diffMonths);
+    }
   }
-  return monthlyRate.toLocaleString('id-ID');
+  return fallbackMalam > 0 ? Math.max(1, Math.ceil(fallbackMalam / 30)) : 1;
+};
+
+export const calculateTotalLeaseEstimate = (
+  assetsOrAsset: Asset | Asset[] | undefined,
+  malam: number,
+  startDate?: string,
+  endDate?: string
+): string => {
+  const assets = Array.isArray(assetsOrAsset)
+    ? assetsOrAsset
+    : assetsOrAsset
+      ? [assetsOrAsset]
+      : [];
+  const validAssets = assets.filter((a) => Boolean(a?.master_tariffs?.tarif));
+  if (validAssets.length === 0) return '-';
+  const monthlyRate = validAssets.reduce(
+    (sum, a) => sum + Number(a.master_tariffs?.tarif || 0) * Number(a.luas || 0),
+    0
+  );
+  const months = calculateCalendarMonths(startDate, endDate, malam);
+  return (monthlyRate * months).toLocaleString('id-ID');
 };

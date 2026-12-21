@@ -116,7 +116,10 @@ export const EksekutifDashboardHeader: React.FC<EksekutifDashboardHeaderProps> =
         {/* Baris Utama: Sapaan Pimpinan, Judul Eksekutif & Metadata Bersih */}
         <div className="max-w-2xl">
           <p className="text-xs sm:text-[13px] font-medium text-sky-200/80 mb-0.5">
-            {witInfo ? `${witInfo.greeting},` : 'Selamat Datang,'} Kepala Dinas Perhubungan
+            {witInfo ? `${witInfo.greeting},` : 'Selamat Datang,'}{' '}
+            {(user?.role || '').toLowerCase().includes('sekretaris')
+              ? 'Sekretaris Dinas Perhubungan'
+              : 'Kepala Dinas Perhubungan'}
           </p>
           <h1 className="text-2xl sm:text-[28px] font-bold text-white tracking-tight leading-tight truncate">
             Dashboard Eksekutif PAD &amp; Aset

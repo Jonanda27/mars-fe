@@ -5,6 +5,7 @@ import { FileText, Loader2, CheckCircle2, Plane, Warehouse } from 'lucide-react'
 import dayjs from 'dayjs';
 import { LocationSegment } from './step2/types';
 import { calculateAircraftArea } from './step2/utils';
+import { safeJsonParse } from '@/utils/safeFormat';
 
 interface Step2WaitingAdminProps {
   app: RentalApplication;
@@ -19,8 +20,9 @@ export const Step2WaitingAdmin: React.FC<Step2WaitingAdminProps> = ({
   allTenantAircrafts,
   masterAircraftTypes,
 }) => {
-  const locationSegments: LocationSegment[] = Array.isArray(app.specific_needs?.location_segments)
-    ? app.specific_needs.location_segments
+  const parsedSpec = safeJsonParse<Record<string, any>>(app.specific_needs, {});
+  const locationSegments: LocationSegment[] = Array.isArray(parsedSpec?.location_segments)
+    ? parsedSpec.location_segments
     : [];
   const isHybrid = locationSegments.length > 0;
   const appTypeLower = app.application_type?.toLowerCase() || '';
@@ -135,40 +137,52 @@ export const Step2WaitingAdmin: React.FC<Step2WaitingAdminProps> = ({
             ) : (
               <div className="flex gap-8">
                 <div>
-                   <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Aset Terpilih</p>
-                   <p className="text-[14px] text-[#3c8dbc] font-bold">{app.assets?.nama_aset}</p>
-                   <p className="text-xs text-slate-500 mt-0.5">{app.assets?.kode_aset}</p>
-                </div>
-                <div>
-                   <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Periode Sewa</p>
-                   <p className="text-[14px] text-slate-800 font-medium">
-                     {app.start_date ? dayjs(app.start_date).format('DD MMM YYYY') : '-'}
-                     <span className="mx-2 text-slate-400">→</span>
-                     {app.end_date ? dayjs(app.end_date).format('DD MMM YYYY') : '-'}
-                   </p>
-                   {app.start_date && app.end_date && (
-                     <p className="text-[12px] text-slate-500 mt-0.5">
-                       Durasi: <span className="font-bold text-[#3c8dbc]">{totalNights} Malam</span>
-                     </p>
-                   )}
-                </div>
-              </div>
-            )}
-            
-            {app.specific_needs?.facilities && (
-              <div className="bg-[#f4f8fb] border border-[#d2e3ee] p-4 rounded-md">
-                <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Kebutuhan Ruang Khusus</p>
-                <p className="text-[13px] text-slate-700 leading-relaxed italic">"{app.specific_needs.facilities}"</p>
-              </div>
-            )}
-          </div>
+                    <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Aset Terpilih</p>
+                    {app.rental_application_assets && app.rental_application_assets.length > 1 ? (
+                      <div className="space-y-1">
+                        {app.rental_application_assets.map((raa: any) => (
+                          <p key={raa.asset_id} className="text-[13px] text-[#3c8dbc] font-bold">
+                            {raa.assets?.nama_aset} <span className="text-xs font-normal text-slate-500">({raa.assets?.kode_aset})</span>
+                          </p>
+                        ))}
+                      </div>
+                    ) : (
+                      <>
+                        <p className="text-[14px] text-[#3c8dbc] font-bold">{app.assets?.nama_aset}</p>
+                        <p className="text-xs text-slate-500 mt-0.5">{app.assets?.kode_aset}</p>
+                      </>
+                    )}
+                 </div>
+                 <div>
+                    <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Periode Sewa</p>
+                    <p className="text-[14px] text-slate-800 font-medium">
+                      {app.start_date ? dayjs(app.start_date).format('DD MMM YYYY') : '-'}
+                      <span className="mx-2 text-slate-400">→</span>
+                      {app.end_date ? dayjs(app.end_date).format('DD MMM YYYY') : '-'}
+                    </p>
+                    {app.start_date && app.end_date && (
+                      <p className="text-[12px] text-slate-500 mt-0.5">
+                        Durasi: <span className="font-bold text-[#3c8dbc]">{totalNights} {isHangarOrApron ? 'Malam' : 'Hari'}</span>
+                      </p>
+                    )}
+                 </div>
+               </div>
+             )}
+             
+             {parsedSpec?.facilities && (
+               <div className="bg-[#f4f8fb] border border-[#d2e3ee] p-4 rounded-md">
+                 <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Kebutuhan Ruang Khusus</p>
+                 <p className="text-[13px] text-slate-700 leading-relaxed italic">"{parsedSpec.facilities}"</p>
+               </div>
+             )}
+           </div>
 
-          {isHangarOrApron && app.specific_needs?.aircraft_ids && (
-            <div>
-               <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-3">Daftar Armada Pesawat Diajukan</p>
-               <div className="border border-slate-200 rounded-lg overflow-hidden bg-white">
-                 <ul className="divide-y divide-slate-100">
-                   {app.specific_needs.aircraft_ids.map((idStr: string) => {
+           {isHangarOrApron && parsedSpec?.aircraft_ids && (
+             <div>
+                <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-3">Daftar Armada Pesawat Diajukan</p>
+                <div className="border border-slate-200 rounded-lg overflow-hidden bg-white">
+                  <ul className="divide-y divide-slate-100">
+                    {parsedSpec.aircraft_ids.map((idStr: string) => {
                       const aircraft = allTenantAircrafts.find(a => a.id.toString() === idStr) || tenantAircrafts.find(a => a.id.toString() === idStr);
                       if (!aircraft) return <li key={idStr} className="p-3 text-sm text-slate-500">ID Pesawat: {idStr}</li>;
                       

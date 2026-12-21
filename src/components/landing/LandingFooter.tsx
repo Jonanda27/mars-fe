@@ -29,8 +29,9 @@ export default function LandingFooter() {
           <div className="md:col-span-3">
             <h4 className="text-xs font-bold uppercase tracking-wider text-gray-900 mb-3">Tautan Cepat</h4>
             <ul className="space-y-2 text-xs">
-              <li><a href="#beranda" className="hover:text-[#3c8dbc] transition-colors">Beranda</a></li>
-              <li><a href="#cek-tagihan" className="hover:text-[#3c8dbc] transition-colors">Cek Status Tagihan</a></li>
+              <li><Link href="/#beranda" className="hover:text-[#3c8dbc] transition-colors">Beranda</Link></li>
+              <li><Link href="/#cek-tagihan" className="hover:text-[#3c8dbc] transition-colors">Cek Status Tagihan</Link></li>
+              <li><Link href="/manual-book" className="hover:text-[#3c8dbc] transition-colors">Manual Book</Link></li>
               <li><Link href="/login" className="hover:text-[#3c8dbc] transition-colors">Login Portal</Link></li>
               <li><Link href="/register" className="hover:text-[#3c8dbc] transition-colors">Pendaftaran Akun</Link></li>
               <li><Link href="/eksekutif" className="hover:text-[#3c8dbc] transition-colors">Portal Eksekutif (Dashboard)</Link></li>

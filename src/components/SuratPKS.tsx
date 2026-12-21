@@ -2,6 +2,7 @@ import React, { forwardRef } from 'react';
 import { Contract } from '@/types/contract';
 import { useOfficials } from '@/hooks/useOfficials';
 import { OFFICIAL_DISHUB_SIGNATORIES } from '@/config/officials';
+import { KopSuratDishub } from '@/components/KopSuratDishub';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 import { formatRupiah } from '@/utils/formatCurrency';
@@ -25,25 +26,24 @@ const SuratPKS = forwardRef<HTMLDivElement, SuratPKSProps>(({ contract }, ref) =
   return (
     <div 
       ref={ref} 
-      className="p-12 mx-auto w-full max-w-[210mm] min-h-[297mm] shadow-sm print:shadow-none print:border-none relative"
+      className="mx-auto w-full max-w-[210mm] h-auto shadow-md print:shadow-none print:border-none relative"
       style={{ 
         fontFamily: '"Times New Roman", Times, serif', 
-        fontSize: '12pt', 
-        lineHeight: '1.5',
+        fontSize: '11.5pt', 
+        lineHeight: '1.45',
+        padding: '12mm 18mm 16mm 18mm',
         backgroundColor: '#ffffff',
         color: '#000000',
-        border: '1px solid #e2e8f0'
+        border: '1px solid #cbd5e1'
       }}
     >
-        <div style={{ position: 'absolute', top: '20mm', left: '20mm' }}>
-          <img src="/images/logo_mimika.png" alt="Logo Kabupaten Mimika" style={{ width: '72px', height: 'auto' }} />
-        </div>
+        <KopSuratDishub />
 
-        <div style={{ textAlign: 'center', marginBottom: '30px', marginTop: '10px' }}>
-          <h2 style={{ margin: 0, fontSize: '14pt', fontWeight: 'bold', textDecoration: 'underline' }}>
+        <div style={{ textAlign: 'center', marginBottom: '20px', marginTop: '14px' }}>
+          <h2 style={{ margin: 0, fontSize: '13.5pt', fontWeight: 'bold', textDecoration: 'underline', letterSpacing: '0.5px' }}>
             SURAT PERJANJIAN KERJASAMA
           </h2>
-          <p style={{ margin: '5px 0 0', fontSize: '12pt' }}>
+          <p style={{ margin: '4px 0 0', fontSize: '11.5pt' }}>
             Nomor: {contract.contract_number}
           </p>
         </div>
@@ -81,22 +81,22 @@ const SuratPKS = forwardRef<HTMLDivElement, SuratPKSProps>(({ contract }, ref) =
               <tr>
                 <td style={{ verticalAlign: 'top', paddingLeft: '20px' }}>Diwakili Oleh (PIC)</td>
                 <td style={{ verticalAlign: 'top' }}>:</td>
-                <td style={{ verticalAlign: 'top' }}>{contract.tenants?.pic || '..........................................'}</td>
+                <td style={{ verticalAlign: 'top' }}>{contract.tenants?.pic || '-'}</td>
               </tr>
               <tr>
                 <td style={{ verticalAlign: 'top', paddingLeft: '20px' }}>NIB</td>
                 <td style={{ verticalAlign: 'top' }}>:</td>
-                <td style={{ verticalAlign: 'top' }}>{contract.tenants?.nib || '..........................................'}</td>
+                <td style={{ verticalAlign: 'top' }}>{contract.tenants?.nib || '-'}</td>
               </tr>
               <tr>
                 <td style={{ verticalAlign: 'top', paddingLeft: '20px' }}>NPWP</td>
                 <td style={{ verticalAlign: 'top' }}>:</td>
-                <td style={{ verticalAlign: 'top' }}>{contract.tenants?.npwp || '..........................................'}</td>
+                <td style={{ verticalAlign: 'top' }}>{contract.tenants?.npwp || '-'}</td>
               </tr>
               <tr>
                 <td style={{ verticalAlign: 'top', paddingLeft: '20px' }}>Alamat Perusahaan</td>
                 <td style={{ verticalAlign: 'top' }}>:</td>
-                <td style={{ verticalAlign: 'top' }}>{contract.tenants?.alamat || '..........................................'}</td>
+                <td style={{ verticalAlign: 'top' }}>{contract.tenants?.alamat || '-'}</td>
               </tr>
             </tbody>
           </table>
@@ -120,7 +120,10 @@ const SuratPKS = forwardRef<HTMLDivElement, SuratPKSProps>(({ contract }, ref) =
                     .join(', ')
                 : `${contract.assets?.nama_aset || '-'} (Kode: ${contract.assets?.kode_aset || '-'})`}
             </strong>{' '}
-            seluas <strong>{contract.luas || contract.assets?.luas} m²</strong> kepada Pihak Kedua dengan tujuan untuk {contract.jenis_pemanfaatan || 'operasional penerbangan/bandara'}. Masa sewa berlaku selama periode yang dihitung mulai tanggal <strong>{contract.start_date ? dayjs(contract.start_date).format('DD MMMM YYYY') : '-'}</strong> sampai dengan tanggal <strong>{contract.end_date ? dayjs(contract.end_date).format('DD MMMM YYYY') : '-'}</strong>.
+            {contract.luas || contract.assets?.luas
+              ? <>seluas <strong>{contract.luas || contract.assets?.luas} m²</strong> </>
+              : null}
+            kepada Pihak Kedua dengan tujuan untuk {contract.jenis_pemanfaatan || 'operasional penerbangan/bandara'}. Masa sewa berlaku selama periode yang dihitung mulai tanggal <strong>{contract.start_date ? dayjs(contract.start_date).format('DD MMMM YYYY') : '-'}</strong> sampai dengan tanggal <strong>{contract.end_date ? dayjs(contract.end_date).format('DD MMMM YYYY') : '-'}</strong>.
           </p>
         </div>
 
@@ -155,41 +158,25 @@ const SuratPKS = forwardRef<HTMLDivElement, SuratPKSProps>(({ contract }, ref) =
                 <td style={{ width: '50%', verticalAlign: 'top' }}>
                   <p style={{ marginBottom: '10px' }}>Pihak Pertama,</p>
                   <div style={{ height: '80px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '10px' }}>
-                    {adminSig ? (
-                      /^(data:image\/|https?:\/\/|\/)/i.test(adminSig) || /\.(png|jpe?g|webp|svg)$/i.test(adminSig) ? (
-                        <img src={adminSig} alt="TTE Admin" style={{ height: '80px', objectFit: 'contain' }} />
-                      ) : (
-                        <div style={{ border: '1px dashed #3c8dbc', padding: '6px 10px', fontSize: '8.5pt', color: '#1e3a5f', backgroundColor: '#f8fafc', maxWidth: '240px', lineHeight: 1.3 }}>
-                          <strong>TTE Digital Terverifikasi</strong><br />
-                          <span>{adminSig}</span>
-                        </div>
-                      )
-                    ) : (
-                      <span style={{ fontStyle: 'italic', color: '#ccc', fontSize: '10pt' }}>(Tanda Tangan TTE)</span>
-                    )}
+                    {adminSig && (/^(data:image\/|https?:\/\/|\/)/i.test(adminSig) || /\.(png|jpe?g|webp|svg)$/i.test(adminSig)) ? (
+                      <img src={adminSig} alt="Tanda Tangan Pihak Pertama" style={{ height: '80px', objectFit: 'contain' }} />
+                    ) : null}
                   </div>
                   <p>
-                    ({upbuOfficial?.nama_lengkap || '..........................................'})<br/>
-                    {upbuOfficial?.jabatan || 'Admin Bandara'}
+                    ({upbuOfficial?.nama_lengkap || OFFICIAL_DISHUB_SIGNATORIES.kepalaBidang.nama})<br/>
+                    {upbuOfficial?.jabatan || OFFICIAL_DISHUB_SIGNATORIES.kepalaBidang.jabatan}
                     {upbuOfficial?.nip && (<><br/>NIP. {upbuOfficial.nip}</>)}
                   </p>
                 </td>
                 <td style={{ width: '50%', verticalAlign: 'top' }}>
                   <p style={{ marginBottom: '10px' }}>Pihak Kedua,</p>
                   <div style={{ height: '80px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '10px', position: 'relative' }}>
-                    <div style={{ position: 'absolute', fontSize: '10pt', color: '#666', zIndex: 0 }}>(Materai 10000)</div>
-                    {contract.tenant_signature && (
-                      /^(data:image\/|https?:\/\/|\/)/i.test(contract.tenant_signature) || /\.(png|jpe?g|webp|svg)$/i.test(contract.tenant_signature) ? (
-                        <img src={contract.tenant_signature} alt="TTE Tenant" style={{ height: '80px', objectFit: 'contain', zIndex: 1, position: 'relative', mixBlendMode: 'multiply' }} />
-                      ) : (
-                        <div style={{ position: 'relative', zIndex: 1, border: '1px dashed #059669', padding: '6px 10px', fontSize: '8.5pt', color: '#064e3b', backgroundColor: 'rgba(240, 253, 244, 0.92)', maxWidth: '240px', lineHeight: 1.3 }}>
-                          <strong>Disetujui Tenant (TTE)</strong><br />
-                          <span>{contract.tenant_signature}</span>
-                        </div>
-                      )
-                    )}
+                    <div style={{ position: 'absolute', fontSize: '9.5pt', color: '#888', zIndex: 0 }}>(Materai 10000)</div>
+                    {contract.tenant_signature && (/^(data:image\/|https?:\/\/|\/)/i.test(contract.tenant_signature) || /\.(png|jpe?g|webp|svg)$/i.test(contract.tenant_signature)) ? (
+                      <img src={contract.tenant_signature} alt="Tanda Tangan Pihak Kedua" style={{ height: '80px', objectFit: 'contain', zIndex: 1, position: 'relative', mixBlendMode: 'multiply' }} />
+                    ) : null}
                   </div>
-                  <p>({contract.tenants?.pic || contract.tenants?.nama_perusahaan})</p>
+                  <p>({contract.tenants?.pic || contract.tenants?.nama_perusahaan || 'Pihak Kedua'})</p>
                 </td>
               </tr>
             </tbody>

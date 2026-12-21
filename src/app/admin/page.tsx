@@ -182,26 +182,27 @@ export default function AdminExecutiveDashboard() {
                         isFull || isPartial || hasContract ? 'border-[#3c8dbc]' : 'border-[#d2d6de]'
                       }`}
                     >
-                      {/* Badge status pojok kanan */}
-                      <div className={`absolute top-0 right-0 text-white px-2.5 py-1 text-[10px] font-bold uppercase ${
-                        isFull 
-                          ? 'bg-[#3c8dbc]' 
-                          : (isPartial || hasContract)
-                            ? 'bg-[#00c0ef]' 
-                            : 'bg-slate-400'
-                      }`}>
-                        {isFull
-                          ? 'Terisi Penuh (100%)'
-                          : isPartial
-                            ? `Terisi Sebagian (${asset.occupancy_percent}%)`
-                            : hasContract
-                              ? 'Kontrak Aktif'
-                              : 'Tersedia'}
+                      {/* Header Kartu Responsif (Judul + Badge Status tidak saling menimpa di mobile) */}
+                      <div className="flex items-start justify-between gap-2 mb-1">
+                        <h4 className="font-bold text-[17px] text-[#333] leading-snug">
+                          {asset.nama_aset}
+                        </h4>
+                        <span className={`shrink-0 text-white px-2.5 py-1 text-[10px] font-bold uppercase ${
+                          isFull 
+                            ? 'bg-[#3c8dbc]' 
+                            : (isPartial || hasContract)
+                              ? 'bg-[#00c0ef]' 
+                              : 'bg-slate-400'
+                        }`}>
+                          {isFull
+                            ? 'Terisi Penuh (100%)'
+                            : isPartial
+                              ? `Terisi Sebagian (${asset.occupancy_percent}%)`
+                              : hasContract
+                                ? 'Kontrak Aktif'
+                                : 'Tersedia'}
+                        </span>
                       </div>
-
-                      <h4 className="font-bold text-[17px] text-[#333] flex items-center gap-1.5">
-                        {asset.nama_aset}
-                      </h4>
                       <p className="text-[11.5px] text-[#666] mb-3">
                         Kode: <span className="font-mono font-bold text-slate-700">{asset.kode_aset}</span> • Luas: {asset.luas_total.toLocaleString('id-ID')} m² 
                         {isAviation && ` (Tersisa: ${asset.sisa_luas.toLocaleString('id-ID')} m²)`}

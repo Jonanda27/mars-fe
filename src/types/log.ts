@@ -12,6 +12,10 @@ export interface OperationalLog {
   billing_status?: string;
   created_at: string;
   contracts?: any;
+  rental_applications?: {
+    id?: number;
+    end_date?: string;
+  } | null;
   tenants?: {
     id: number;
     nama_perusahaan: string;

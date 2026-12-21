@@ -176,7 +176,7 @@ export default function DinasPeringatanPage() {
       tanggal_surat: dayjs(warn.created_at || Date.now()).format('YYYY-MM-DD'),
       tenant_name: tenant?.nama_perusahaan || 'Operator Armada / Wajib Retribusi',
       pic_name: tenant?.pic || 'Pimpinan / Direktur Operasional',
-      phone_email: `${tenant?.no_telepon || '(0901) 321778'} / ${tenant?.email || 'operator@bandara.com'}`,
+      phone_email: `${tenant?.nomor_telepon || tenant?.no_telepon || '(0901) 321778'} / ${tenant?.email || 'operator@bandara.com'}`,
       address: tenant?.alamat || 'Kawasan Bandara Mozes Kilangin, Timika',
       npwdr: (tenant as any)?.npwdr || tenant?.npwp || '91.823.412.5-953.000',
       skrd_number: inv?.invoice_number || 'SKRD/2026/09/019',
@@ -211,7 +211,7 @@ export default function DinasPeringatanPage() {
       tanggal_surat: dayjs(warn.created_at || Date.now()).format('YYYY-MM-DD'),
       tenant_name: tenant?.nama_perusahaan || 'Operator Armada / Wajib Retribusi',
       pic_name: tenant?.pic || 'Pimpinan / Direktur Operasional',
-      phone_email: `${tenant?.no_telepon || '(0901) 321778'} / ${tenant?.email || 'operator@bandara.com'}`,
+      phone_email: `${tenant?.nomor_telepon || tenant?.no_telepon || '(0901) 321778'} / ${tenant?.email || 'operator@bandara.com'}`,
       address: tenant?.alamat || 'Kawasan Bandara Mozes Kilangin, Timika',
       npwdr: (tenant as any)?.npwdr || tenant?.npwp || '91.823.412.5-953.000',
       skrd_number: inv?.invoice_number || 'SKRD/2026/09/019',
@@ -240,7 +240,7 @@ export default function DinasPeringatanPage() {
     const tenant = warn.tenants;
     const baseAmount = Number(inv?.amount) || 0;
     const paidAmount = Number(inv?.paid_amount) || 0;
-    const sanksiDenda = Number(inv?.penalty_amount) || Math.round(baseAmount * 0.01); // Sanksi bunga 1% per bulan (Pasal 21 ayat 8)
+    const sanksiDenda = Number(inv?.penalty_amount) || Math.round(Math.max(0, baseAmount - paidAmount) * 0.01); // Sanksi bunga 1% per bulan (Pasal 21 ayat 8)
     const totalObligation = baseAmount + sanksiDenda;
     const remainingBalance = Math.max(0, totalObligation - paidAmount);
 
@@ -263,7 +263,7 @@ export default function DinasPeringatanPage() {
       strd_number: warn.warning_number || 'STRD/2026/10/001',
       retribution_type: inv?.invoice_type || 'Pemanfaatan Barang Milik Daerah (Hanggar & Apron)',
       tenant_name: tenant?.nama_perusahaan || 'PT Wajib Retribusi',
-      phone_fax_email: `${tenant?.no_telepon || '(0901) 321778'} / ${tenant?.email || 'operator@bandara.com'}`,
+      phone_fax_email: `${tenant?.nomor_telepon || tenant?.no_telepon || '(0901) 321778'} / ${tenant?.email || 'operator@bandara.com'}`,
       address: tenant?.alamat || 'Bandara Mozes Kilangin, Timika',
       npwdr: (tenant as any)?.npwdr || tenant?.npwp || '91.823.412.5-953.000',
       items: [
@@ -620,20 +620,20 @@ export default function DinasPeringatanPage() {
           <div className="bg-[#ecf0f5] border border-slate-300 shadow-2xl max-w-5xl w-full max-h-[95vh] flex flex-col rounded-none print:max-w-none print:max-h-none print:shadow-none print:border-none">
             
             {/* Modal Header */}
-            <div className="bg-slate-900 text-white p-3 sm:p-4 flex items-center justify-between print:hidden">
-              <div className="flex items-center gap-2">
-                <FileText className="w-5 h-5 text-blue-400" />
-                <div>
-                  <h3 className="font-bold text-sm">
+            <div className="bg-slate-900 text-white p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2 print:hidden">
+              <div className="flex items-center gap-2 min-w-0">
+                <FileText className="w-5 h-5 text-blue-400 shrink-0" />
+                <div className="min-w-0">
+                  <h3 className="font-bold text-sm truncate">
                     Pratinjau Dokumen Naskah Dinas Resmi: {selectedDoc.warning_number}
                   </h3>
-                  <p className="text-[11px] text-slate-300 mt-0.5">
+                  <p className="text-[11px] text-slate-300 mt-0.5 truncate">
                     Tipe: <span className="font-semibold text-amber-300">{selectedDoc.type}</span> &bull; Wajib Retribusi: {selectedDoc.tenants?.nama_perusahaan}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => handleSendEmail(selectedDoc)}

@@ -102,7 +102,11 @@ export default function AdminTagihanOverstayPage() {
                     <div className="font-bold text-[#333]">{log.contracts?.contract_number || '-'}</div>
                   </td>
                   <td className="py-4 px-5">
-                    <span className="text-[#333]">{log.contracts?.end_date ? dayjs(log.contracts.end_date).format('DD MMM YYYY') : '-'}</span>
+                    <span className="text-[#333]">
+                      {(log.rental_applications?.end_date || log.contracts?.end_date)
+                        ? dayjs(log.rental_applications?.end_date || log.contracts?.end_date).format('DD MMM YYYY')
+                        : '-'}
+                    </span>
                   </td>
                   <td className="py-4 px-5">
                     <span className="font-bold text-red-600">{log.exit_time ? dayjs(log.exit_time).format('DD MMM YYYY HH:mm') : '-'}</span>

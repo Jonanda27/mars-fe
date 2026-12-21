@@ -96,6 +96,7 @@ export interface RoomListSectionProps {
 
 export interface RoomDetailsScheduleProps {
   readonly selectedAsset: Asset;
+  readonly selectedAssets?: Asset[];
   readonly formData: Step2AssetFormProps['formData'];
   readonly handleChange: Step2AssetFormProps['handleChange'];
   readonly isExtension: boolean;
@@ -110,6 +111,7 @@ export interface RoomFormSectionProps {
   readonly handleChange: Step2AssetFormProps['handleChange'];
   readonly availableAssets: Step2AssetFormProps['availableAssets'];
   readonly selectedAsset: Asset | undefined;
+  readonly selectedAssets?: Asset[];
   readonly isExtension: boolean;
   readonly roomZone: string;
   readonly setRoomZone: (val: string) => void;

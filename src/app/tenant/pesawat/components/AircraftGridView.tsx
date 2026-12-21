@@ -1,7 +1,7 @@
 import React from 'react';
 import { Aircraft } from '@/types/aircraft';
 import StatusBadge from '@/components/StatusBadge';
-import { MapPin, Edit, Trash2 } from 'lucide-react';
+import { MapPin, Edit, Trash2, Plane } from 'lucide-react';
 
 interface AircraftGridViewProps {
   filteredArmada: Aircraft[];
@@ -19,11 +19,20 @@ export const AircraftGridView: React.FC<AircraftGridViewProps> = ({
       {filteredArmada.map((item) => (
         <div key={item.id} className="bg-white shadow-sm border border-[#d2d6de] hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col group">
           <div className="relative h-[200px] bg-slate-800 overflow-hidden">
-            <img 
-              src={item.foto || "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=800&q=80"} 
-              alt={item.aircraft_types?.jenis_pesawat || 'Aircraft'} 
-              className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-            />
+            {item.foto && !item.foto.includes('photo-1540959733332-eab4deabeeaf') ? (
+              <img 
+                src={item.foto} 
+                alt={item.aircraft_types?.jenis_pesawat || 'Aircraft'} 
+                className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+              />
+            ) : (
+              <div className="w-full h-full bg-gradient-to-br from-[#0f2942] via-[#1c4670] to-[#2c669b] flex flex-col items-center justify-center text-sky-100/80">
+                <Plane className="w-16 h-16 stroke-[1.5] opacity-75" />
+                <span className="text-[11px] font-mono uppercase tracking-widest mt-2 text-sky-200/70">
+                  Armada Terdaftar
+                </span>
+              </div>
+            )}
             <div className="absolute top-3 left-3 bg-black/80 backdrop-blur-sm text-white px-3 py-1 font-mono font-bold text-[16px] tracking-wider border border-white/20 shadow-md">
               {item.registration_number}
             </div>

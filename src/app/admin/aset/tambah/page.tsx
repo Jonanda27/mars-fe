@@ -178,8 +178,43 @@ export default function TambahAsetPage() {
     }));
   };
 
+  const validateStep = (step: number): boolean => {
+    if (step === 1) {
+      if (!formData.kode_aset.trim()) {
+        toast.error('Kode Aset wajib diisi.');
+        setActiveTab(1);
+        return false;
+      }
+      if (!formData.nama_aset.trim()) {
+        toast.error('Nama Aset wajib diisi.');
+        setActiveTab(1);
+        return false;
+      }
+      if (!formData.airport_id) {
+        toast.error('Bandara Induk wajib dipilih.');
+        setActiveTab(1);
+        return false;
+      }
+      if (!formData.lokasi.trim()) {
+        toast.error('Lokasi Fisik wajib diisi.');
+        setActiveTab(1);
+        return false;
+      }
+    }
+    if (step === 2) {
+      const parsedLuas = Number.parseFloat(formData.luas);
+      if (!formData.luas || !Number.isFinite(parsedLuas) || parsedLuas <= 0) {
+        toast.error('Luas Area (m²) wajib diisi dan lebih besar dari 0.');
+        setActiveTab(2);
+        return false;
+      }
+    }
+    return true;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!validateStep(1) || !validateStep(2)) return;
     setLoading(true);
     try {
       // Dapatkan spesifikasi_detail sesuai jenis aset yang dipilih
@@ -285,6 +320,7 @@ export default function TambahAsetPage() {
   ];
 
   const handleNext = () => {
+    if (!validateStep(activeTab)) return;
     if (activeTab < tabs.length) setActiveTab(activeTab + 1);
   };
 
@@ -330,7 +366,11 @@ export default function TambahAsetPage() {
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => {
+                    if (tab.id > activeTab && !validateStep(activeTab)) return;
+                    if (tab.id === 3 && !validateStep(1)) return;
+                    setActiveTab(tab.id);
+                  }}
                   className={`flex-1 py-3.5 px-3 sm:px-6 flex items-center justify-center gap-2.5 border-t-[3px] cursor-pointer transition-all
                     ${isActive
                       ? 'border-[#3c8dbc] bg-white text-[#3c8dbc]'

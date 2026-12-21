@@ -6,6 +6,25 @@ const nextConfig: NextConfig = {
       html2canvas: 'html2canvas-pro',
     },
   },
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        ],
+      },
+      {
+        source: '/manualbook/:path*',
+        headers: [
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Content-Disposition', value: 'inline' },
+        ],
+      },
+    ];
+  },
   async redirects() {
     return [
       { source: '/penyewa', destination: '/admin/verifikasi', permanent: false },

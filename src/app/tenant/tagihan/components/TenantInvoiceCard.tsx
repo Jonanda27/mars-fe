@@ -26,11 +26,23 @@ export const TenantInvoiceCard: React.FC<TenantInvoiceCardProps> = ({
   onOpenWarningDoc,
   onOpenSsrd,
 }) => {
+  const detailsObj = (() => {
+    if (!invoice.details) return {};
+    if (typeof invoice.details === 'string') {
+      try {
+        return JSON.parse(invoice.details);
+      } catch {
+        return {};
+      }
+    }
+    return invoice.details;
+  })();
+
   const isMiniAirport = propIsMiniAirport ?? Boolean(
     invoice.invoice_type === 'Mini Airport' ||
     invoice.invoice_number?.includes('MAP') ||
-    invoice.details?.type === 'MINI_AIRPORT_LANDING' ||
-    invoice.details?.airport_code
+    detailsObj?.type === 'MINI_AIRPORT_LANDING' ||
+    detailsObj?.airport_code
   );
 
   const isApron = !isDenda && !isMiniAirport && !isRuangan && Boolean(
@@ -42,12 +54,12 @@ export const TenantInvoiceCard: React.FC<TenantInvoiceCardProps> = ({
 
   const isScheduled = invoice.status === 'Scheduled';
   const isCancelled = invoice.status === 'Cancelled' || invoice.status === 'Dibatalkan';
-  const isExtension = invoice.details?.type === 'EXTENSION_SKRD';
-  const periodStart = isExtension && invoice.details?.extension_period_start
-    ? invoice.details.extension_period_start
+  const isExtension = detailsObj?.type === 'EXTENSION_SKRD';
+  const periodStart = isExtension && detailsObj?.extension_period_start
+    ? detailsObj.extension_period_start
     : invoice.contracts?.start_date;
-  const periodEnd = isExtension && invoice.details?.extension_period_end
-    ? invoice.details.extension_period_end
+  const periodEnd = isExtension && detailsObj?.extension_period_end
+    ? detailsObj.extension_period_end
     : invoice.contracts?.end_date;
 
   // Deteksi Surat Naskah Dinas Terkait
@@ -55,22 +67,17 @@ export const TenantInvoiceCard: React.FC<TenantInvoiceCardProps> = ({
   const teguranWarning = invoice.warnings?.find(w => (w.type || '').toUpperCase().includes('TEGURAN'));
   const pemberitahuanWarning = invoice.warnings?.find(w => (w.type || '').toUpperCase().includes('PEMBERITAHUAN'));
 
-  // Perhitungan Keterlambatan dan Sanksi Bunga Administrasi
+  // Perhitungan Keterlambatan dan Sanksi Bunga Administrasi (selaras dengan batas max UploadSTSModal)
   const dueDate = invoice.due_date ? dayjs(invoice.due_date) : null;
   const today = dayjs();
   const overdueDays = dueDate ? Math.max(0, today.diff(dueDate, 'day')) : 0;
 
-  // Hitung jumlah bulan kalender keterlambatan (sanksi 1% per bulan baru berlaku mulai H+14 sesuai cron BE)
   const monthsOverdue = overdueDays >= 14 ? Math.max(1, Math.min(24, Math.ceil(overdueDays / 30))) : 0;
   const penaltyRatePercent = monthsOverdue * 1;
 
   const baseAmount = Number(invoice.amount || 0);
   const paidAmount = Number(invoice.paid_amount || 0);
-  const remainingPrincipal = Math.max(0, baseAmount - paidAmount);
-
-  const penaltyAmount = Number(invoice.penalty_amount || 0) > 0 
-    ? Number(invoice.penalty_amount) 
-    : (penaltyRatePercent > 0 ? Math.round((remainingPrincipal * penaltyRatePercent) / 100) : 0);
+  const penaltyAmount = Number(invoice.penalty_amount || 0);
 
   const totalObligation = baseAmount + penaltyAmount;
   const remainingObligation = Math.max(0, totalObligation - paidAmount);
@@ -268,40 +275,40 @@ export const TenantInvoiceCard: React.FC<TenantInvoiceCardProps> = ({
                     Sanksi Administratif Bunga (1%/Bulan)
                   </div>
                   <div className="text-[11px] text-slate-700">
-                    Ref SKRD Pokok: <strong className="text-slate-900 font-mono">{invoice.details?.principal_invoice_number || '-'}</strong>
+                    Ref SKRD Pokok: <strong className="text-slate-900 font-mono">{detailsObj?.principal_invoice_number || '-'}</strong>
                   </div>
                   <div className="text-[11px] text-slate-700">
-                    Pokok Tertunggak: <strong className="text-slate-900">{formatRupiah(Number(invoice.details?.principal_amount || 0))}</strong>
+                    Pokok Tertunggak: <strong className="text-slate-900">{formatRupiah(Number(detailsObj?.principal_amount || 0))}</strong>
                   </div>
                   <div className="text-[10px] text-slate-500 pt-1 border-t border-slate-200">
-                    Keterlambatan: <strong>{invoice.details?.overdue_days || 0} Hari</strong> ({invoice.details?.months_overdue || 1} Bulan Kalender)
+                    Keterlambatan: <strong>{detailsObj?.overdue_days || 0} Hari</strong> ({detailsObj?.months_overdue || 1} Bulan Kalender)
                   </div>
                 </div>
               ) : isMiniAirport ? (
                 <div className="space-y-1.5">
                   <div className="font-bold text-slate-900 text-xs flex items-center justify-between gap-1">
-                    <span className="truncate">{invoice.details?.airport_name || 'Mini Airport Perintis'}</span>
+                    <span className="truncate">{detailsObj?.airport_name || 'Mini Airport Perintis'}</span>
                     <span className="font-mono text-[10px] bg-slate-200 text-slate-800 font-bold px-1.5 py-0.5 shrink-0">
-                      {invoice.details?.allocated_stand || 'STAND 01'}
+                      {detailsObj?.allocated_stand || 'STAND 01'}
                     </span>
                   </div>
 
                   <div className="text-[11px] text-slate-700 flex justify-between gap-2">
                     <span>Armada:</span>
                     <span className="font-mono font-bold text-slate-900 text-right truncate">
-                      {invoice.details?.registration_number || '-'} ({invoice.details?.aircraft_type || 'Pesawat'})
+                      {detailsObj?.registration_number || '-'} ({detailsObj?.aircraft_type || 'Pesawat'})
                     </span>
                   </div>
 
                   <div className="text-[11px] text-slate-700 flex justify-between">
                     <span>Penumpang:</span>
-                    <strong className="text-slate-900">{invoice.details?.passengers_count ?? 0} Orang</strong>
+                    <strong className="text-slate-900">{detailsObj?.passengers_count ?? 0} Orang</strong>
                   </div>
 
                   <div className="text-[11px] text-slate-700 flex justify-between">
                     <span>Penempatan:</span>
                     <strong className="text-slate-900">
-                      {invoice.details?.is_overnight ? `Menginap (${invoice.details?.overnight_nights || 1} Malam)` : 'Parkir Transit Siang'}
+                      {detailsObj?.is_overnight ? `Menginap (${detailsObj?.overnight_nights || 1} Malam)` : 'Parkir Transit Siang'}
                     </strong>
                   </div>
                 </div>
@@ -332,9 +339,9 @@ export const TenantInvoiceCard: React.FC<TenantInvoiceCardProps> = ({
               ) : (
                 <div>
                   {(() => {
-                    const detailItems = Array.isArray(invoice.details)
-                      ? invoice.details
-                      : (Array.isArray(invoice.details?.items) ? invoice.details.items : []);
+                    const detailItems = Array.isArray(detailsObj)
+                      ? detailsObj
+                      : (Array.isArray(detailsObj?.items) ? detailsObj.items : []);
                     return detailItems.length > 0 ? (
                     <div className="space-y-1.5">
                       <div className="font-bold text-slate-900 text-xs">

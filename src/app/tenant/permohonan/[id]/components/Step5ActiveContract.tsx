@@ -93,11 +93,13 @@ export const Step5ActiveContract: React.FC<Step5ActiveContractProps> = ({
       const count = Math.max(1, approvedAircrafts.length);
       const totalPerMalam = rate * count;
       return {
-        totalTarifPerMalam: totalPerMalam,
-        totalBiaya: totalPerMalam * totalMalam,
+        durasiMalam: totalMalam,
+        totalPerMalam,
+        totalEstimasi: totalPerMalam * totalMalam,
         breakdown: approvedAircrafts.map((ac: any) => ({
           aircraft: ac,
-          tarif: rate,
+          tarifPerMalam: rate,
+          durasiMalam: totalMalam,
           subtotal: rate * totalMalam
         }))
       };

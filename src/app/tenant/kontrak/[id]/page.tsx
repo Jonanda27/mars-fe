@@ -87,19 +87,23 @@ export default function TenantKontrakDetailPage() {
 
   const handleDownloadPDF = async () => {
     if (!pksRef.current || !contract) return;
-    
-    const html2pdf = (await import('html2pdf.js')).default;
-    const element = pksRef.current;
-    const safeNum = (contract.contract_number || String(contract.id || 'Dokumen')).replace(/[/\\:]/g, '_');
-    const opt = {
-      margin:       0,
-      filename:     `PKS_${safeNum}.pdf`,
-      image:        { type: 'jpeg' as const, quality: 0.98 },
-      html2canvas:  { scale: 2, useCORS: true },
-      jsPDF:        { unit: 'mm' as const, format: 'a4' as const, orientation: 'portrait' as const }
-    };
+    try {
+      const html2pdf = (await import('html2pdf.js')).default;
+      const element = pksRef.current;
+      const safeNum = (contract.contract_number || String(contract.id || 'Dokumen')).replace(/[/\\:]/g, '_');
+      const opt = {
+        margin:       0,
+        filename:     `PKS_${safeNum}.pdf`,
+        image:        { type: 'jpeg' as const, quality: 0.98 },
+        html2canvas:  { scale: 2, useCORS: true },
+        jsPDF:        { unit: 'mm' as const, format: 'a4' as const, orientation: 'portrait' as const }
+      };
 
-    await html2pdf().set(opt).from(element).save();
+      await html2pdf().set(opt).from(element).save();
+    } catch (error) {
+      console.error('Error downloading PKS PDF:', error);
+      toast.error('Gagal mengunduh dokumen PDF PKS. Silakan coba lagi.');
+    }
   };
 
   if (isLoading) {
@@ -246,7 +250,7 @@ export default function TenantKontrakDetailPage() {
                       <p className="text-sm text-slate-700">Akan diperpanjang hingga {dayjs(newEndDate).format('DD MMM YYYY')}</p>
                     </div>
                     <div className="bg-white text-[#00a65a] font-bold px-3 py-1.5 rounded text-lg border border-emerald-200 shadow-sm">
-                      {Math.max(0, dayjs(newEndDate).diff(dayjs(contract.end_date).add(1, 'day'), 'day'))} Malam
+                      {Math.max(0, dayjs(newEndDate).diff(dayjs(contract.end_date), 'day'))} Malam
                     </div>
                   </div>
                 )}

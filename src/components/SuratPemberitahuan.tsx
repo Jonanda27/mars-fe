@@ -336,7 +336,7 @@ export const SuratPemberitahuan = forwardRef<HTMLDivElement, SuratPemberitahuanP
             <div className="text-[7pt] text-black leading-tight font-sans">
               <span className="font-bold block uppercase">VERIFIKASI DOKUMEN:</span>
               <span className="block font-mono text-[6.5pt]">SISTEM MARS KAB. MIMIKA</span>
-              <span className="block">Dokumen Sah Naskah Dinas Elektronik</span>
+              <span className="block">Dokumen Resmi Naskah Dinas</span>
               <span className="block italic mt-0.5">Ref: PERDA MMK 4/2023 &amp; PERBUP 25/2024 PS.21</span>
             </div>
           </div>

@@ -38,6 +38,7 @@ export interface SsrdData {
   // Metadata register
   register_no?: string;
   ntpn_no?: string;
+  is_partially_paid?: boolean;
 }
 
 export const defaultSsrdDummy: SsrdData = {
@@ -96,15 +97,17 @@ export const convertInvoiceToSsrdData = (invoice: Invoice): SsrdData => {
 
   const paidAmount = Number(invoice.paid_amount || latestPayment?.amount || 0);
   const penaltyAmount = Number(invoice.penalty_amount || 0);
-  const principalPaid = Math.min(Number(invoice.amount || 0), paidAmount);
+  const principalAmount = Number(invoice.amount || 0);
+  const principalPaid = Math.min(principalAmount, paidAmount);
+  const penaltyPaid = Math.max(0, Math.min(penaltyAmount, paidAmount - principalPaid));
 
-  // Items untuk tabel rincian tahun
+  // Items untuk tabel rincian tahun (Kolom 2 + Kolom 3 === Kolom 4)
   const items: SsrdRowItem[] = [
     {
       year: currentYear,
       retribusi_terhutang: principalPaid,
-      sanksi_denda: penaltyAmount,
-      jumlah_terhutang: paidAmount
+      sanksi_denda: penaltyPaid,
+      jumlah_terhutang: principalPaid + penaltyPaid
     },
     { year: String(Number(currentYear) - 1), retribusi_terhutang: 0, sanksi_denda: 0, jumlah_terhutang: 0 },
     { year: String(Number(currentYear) - 2), retribusi_terhutang: 0, sanksi_denda: 0, jumlah_terhutang: 0 },
@@ -135,7 +138,8 @@ export const convertInvoiceToSsrdData = (invoice: Invoice): SsrdData => {
     penyetor_name: tenant?.pic || tenant?.penanggung_jawab || tenant?.nama_perusahaan || 'Penyetor Wajib Retribusi',
     city: 'Timika',
     register_no: registerNo,
-    ntpn_no: ntpnNo
+    ntpn_no: ntpnNo,
+    is_partially_paid: (invoice.status || '').toLowerCase() === 'partially paid' || paidAmount < (principalAmount + penaltyAmount)
   };
 };
 
@@ -468,8 +472,10 @@ export const SuratSSRD = forwardRef<HTMLDivElement, SuratSSRDProps>(({ data, inv
                         <div className="flex"><span className="w-11 text-slate-500 shrink-0">REK</span><span>: KAS DAERAH KAB. MIMIKA</span></div>
                         <div className="flex"><span className="w-11 text-slate-500 shrink-0">REG</span><span className="font-semibold truncate">: {d.register_no || '-'}</span></div>
                         <div className="flex"><span className="w-11 text-slate-500 shrink-0">NTPN</span><span className="font-semibold truncate">: {d.ntpn_no || '-'}</span></div>
-                        <div className="text-center font-bold text-emerald-700 pt-0.5 tracking-wider text-[6.5pt]">
-                          [ TERVERIFIKASI LUNAS ]
+                        <div className={`text-center font-bold pt-0.5 tracking-wider text-[6.5pt] ${
+                          d.is_partially_paid ? 'text-amber-700' : 'text-emerald-700'
+                        }`}>
+                          {d.is_partially_paid ? '[ PEMBAYARAN PARSIAL / CICILAN ]' : '[ TERVERIFIKASI LUNAS ]'}
                         </div>
                       </div>
                     </td>

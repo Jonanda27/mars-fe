@@ -89,7 +89,7 @@ export default function EditContractModal({ contract, onClose, onSuccess }: Edit
             <div>
               <label className="block text-sm font-bold text-gray-700 mb-1">Periode Pembayaran <span className="text-red-500">*</span></label>
               <select name="periode_pembayaran" value={formData.periode_pembayaran} onChange={handleChange} className="w-full border border-gray-300 px-3 py-2 rounded outline-none focus:border-blue-500">
-                <option value="Sekaligus">Sekaligus (Lump Sum)</option>
+                <option value="Sekaligus di Awal">Sekaligus di Awal (Lump Sum)</option>
                 <option value="Harian">Harian</option>
                 <option value="Bulanan">Bulanan</option>
                 <option value="Tahunan">Tahunan</option>
